@@ -47,7 +47,8 @@ module*/slides/
 /notes/
 /CLAUDE.md
 /module2/planning.md
-/module2/sim/drones/cad/
 *.pdf
 *.docx
 *.xlsx
+# Public: specification sheet of the class drone (Module 2, Meeting 4)
+!/module2/sim/drones/cad/*.xlsx
