@@ -19,7 +19,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Module 2 Meeting 1: Build a scene and fly · ME 4080 / 8243</title>
-<meta name="description" content="Module 2 Meeting 1: build a scene in Gazebo, connect PX4 and QGroundControl, and fly. All commands.">
+<meta name="description" content="Module 2 Meeting 1: start with plain Gazebo, build a scene, add a drone, start PX4 and QGroundControl by hand, then with one launch file, and fly.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,21 +46,37 @@
     <span class="section-code">Module 2 · Meeting 1</span>
     <h1>Build a scene and fly</h1>
     <span class="callout-label">Goal of this meeting</span>
-    <p>Build a scene in the Gazebo simulator, save it, reopen it, add a drone, connect the PX4 autopilot and QGroundControl, and fly.</p>
-    <span class="callout-label">Two ways to do it</span>
+    <p>Start with an empty Gazebo window, build a scene, add a drone, and connect the PX4 autopilot and QGroundControl. First you type every command yourself, then one launch file does it all, and you fly.</p>
     <ol>
-      <li><a href="#with-launcher">With the course launcher</a> (recommended in class): one short command for each step.</li>
-      <li><a href="#without-launcher">Without the launcher</a>: type the full commands yourself and see what the launcher does for you.</li>
+      <li><a href="#open-gazebo">Open plain Gazebo</a></li>
+      <li><a href="#window">The window</a></li>
+      <li><a href="#shapes">Box and sphere</a></li>
+      <li><a href="#online-models">Online models</a></li>
+      <li><a href="#build-scene">Our models: build and save a scene</a></li>
+      <li><a href="#add-drone">Add the drone</a></li>
+      <li><a href="#start-px4">Start PX4</a></li>
+      <li><a href="#qgroundcontrol">QGroundControl</a></li>
+      <li><a href="#launch-file">The launch file</a></li>
+      <li><a href="#fly">Fly the drone</a></li>
+      <li><a href="#check-stop">Check the data and stop</a></li>
     </ol>
   </section>
 
-  <p><b>New to Gazebo?</b> Start with <a href="../module2-gazebo-intro/">Get to know Gazebo</a> (10 minutes): the window, moving the view, play and pause, and working with models.</p>
+  <table class="ref">
+    <thead><tr><th>Program</th><th>Its job</th></tr></thead>
+    <tbody>
+      <tr><td>Gazebo</td><td>The world: the scene, how the drone moves (physics), cameras and sensors</td></tr>
+      <tr><td>PX4</td><td>The autopilot: reads the sensors and drives the motors, the same software as on a real drone</td></tr>
+      <tr><td>QGroundControl</td><td>The ground station: map, take-off, missions, landing</td></tr>
+    </tbody>
+  </table>
 
   <div class="callout">
-    <span class="callout-label">Before every step</span>
-    Open a terminal (<span class="ui">Ctrl+Alt+T</span>) and go to the simulation folder:
-    <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim</pre></div>
-    New terminal tab: <span class="ui">Ctrl+Shift+T</span> (then run the <code>cd</code> again). Paste: <span class="ui">Ctrl+Shift+V</span>. Several terminals in one window (Terminator): <span class="ui">Ctrl+Shift+O</span> splits it into top and bottom, <span class="ui">Ctrl+Shift+E</span> into left and right.
+    <span class="callout-label">Terminals</span>
+    Open a terminal: <span class="ui">Ctrl+Alt+T</span>. New tab: <span class="ui">Ctrl+Shift+T</span>. Paste: <span class="ui">Ctrl+Shift+V</span>. Several terminals in one window (Terminator): <span class="ui">Ctrl+Shift+O</span> splits it into top and bottom, <span class="ui">Ctrl+Shift+E</span> into left and right.
+    <p><b>Laptops with Ubuntu 22.04:</b> Gazebo and PX4 are installed in a container, a small Ubuntu 24.04 inside the laptop. Enter it first, in <b>every new terminal</b>:</p>
+    <div class="cmd"><pre>~/.local/bin/distrobox enter module2sim</pre></div>
+    On Ubuntu 24.04 you don't need this line. <code>lsb_release -r</code> shows the version.
   </div>
 
   <details class="more big">
@@ -84,115 +100,327 @@ bash setup/install_all.sh</pre></div>
     </div>
   </details>
 
-  <!-- ================= Launcher ================= -->
-  <h2 id="with-launcher">With the course launcher</h2>
-  <p><code>./module2</code> is a script in the simulation folder. Each command below does one step.</p>
-  <p>To see all available commands, run <code>./module2 help</code> or go to the <a href="#commands">Command reference</a> at the end of this page.</p>
 
-  <h3 id="build-scene">Build and save a scene</h3>
+  <!-- ================= 1 ================= -->
+  <h2 id="open-gazebo">1. Open plain Gazebo</h2>
   <ol class="steps">
-    <li>Open the empty world (sky only).
-      <div class="cmd"><pre>./module2 new_world</pre></div></li>
-    <li>Add models: <span class="ui">Model library</span> panel (bottom right) → first folder (<code>…/module2/sim/models</code>) → click a model → click in the scene. Add <code>module2_terrain</code> first, then <code>module2_launch_pad</code>, trees and forest patches.
-      <details class="more"><summary>How to zoom, move, copy or remove</summary><div>
-        <ul>
-          <li><b>Zoom:</b> scroll. <b>Move the view:</b> left-drag. <b>Turn the view:</b> middle-drag, or Shift + left-drag.</li>
-          <li><b>Copy:</b> select the model → copy and paste (page icons in the toolbar) → click to place. <b>Remove:</b> right-click its name → <span class="ui">Remove</span>.</li>
-          <li><b>Zoom does not work?</b> The view is following a model. Click in the scene and press <b>Esc</b>.</li>
-          <li>Everything else: <a href="../module2-gazebo-intro/#view">Get to know Gazebo</a>.</li>
-        </ul>
-      </div></details></li>
-    <li>Put terrain and launch pad at 0, 0, 0: click the model in the <span class="ui">Entity Tree</span> → open <span class="ui">Pose</span> in the panel above → type X, Y, Z and press <span class="ui">Enter</span> after each. Keep about 45 m around the launch pad free of trees.</li>
-    <li>Save: <span class="ui">☰ menu</span> (top left) → <span class="ui">Save world as…</span> → <span class="ui">Browse</span> → open your group's folder, <code>module2/sim/worlds/saved/G2</code> for group 2 → type a name ending in <code>.sdf</code>, e.g. <code>my_scene.sdf</code>.
-      <details class="more"><summary>OK stays grey?</summary><div>
-        <p>The location must look like <code>file:///home/…/module2/sim/worlds/saved/G2/my_scene.sdf</code> and end in <code>.sdf</code>. You can also type it into the Location box directly.</p>
-      </div></details></li>
-    <li><b>Untick <span class="ui">Expand include tags</span></b>, then click <span class="ui">OK</span>. The file then only lists which model goes where. (Ticked, every model is copied into the file, and it becomes very large.)</li>
-    <li>Close the Gazebo window. Reopen your saved scene (group folder / name):
-      <div class="cmd"><pre>./module2 open_world G2/my_scene</pre></div></li>
+    <li>In a terminal (in the container, see above):
+      <div class="cmd"><pre>gz sim</pre></div></li>
+    <li>Click <span class="ui">Empty</span>, then <span class="ui">Run</span>.</li>
+  </ol>
+  <figure>
+    <img src="img/start_window.jpg" width="960" height="540" alt="The Gazebo start window with the Empty world selected and the Run button.">
+    <figcaption>The start window: choose Empty, then Run.</figcaption>
+  </figure>
+  <p>A new world opens. The <span class="ui">Entity Tree</span> on the right lists what is in it: <code>default</code>, <code>ground_plane</code> (the floor) and <code>sun</code> (the light).</p>
+
+  <!-- ================= 2 ================= -->
+  <h2 id="window">2. The window</h2>
+  <figure>
+    <img src="img/window.jpg" width="1680" height="1050" alt="The plain Gazebo window with numbers on its parts: scene, toolbar, Entity Tree, Pose, play and pause, speed, and menu.">
+    <figcaption>The Gazebo window, here with a box and a sphere from step 3.</figcaption>
+  </figure>
+  <table class="ref">
+    <thead><tr><th>No.</th><th>Part</th><th>What it is for</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Scene</td><td>The world. Look around with the mouse</td></tr>
+      <tr><td>2</td><td>Toolbar</td><td>Upper row: add a box, sphere, cone, …, and lights. Lower row: select, move, turn, …, copy, paste</td></tr>
+      <tr><td>3</td><td>Entity Tree</td><td>List of everything in the world. Click a name to select it, right-click for more</td></tr>
+      <tr><td>4</td><td>Pose</td><td>Position and rotation of the selected model. Click <span class="ui">Pose</span> to open it</td></tr>
+      <tr><td>5</td><td>Play / pause</td><td>Runs or stops time in the world. Next to it: one step, and reset</td></tr>
+      <tr><td>6</td><td>Speed</td><td>100 % = the simulation runs as fast as real time. 50 % = half as fast</td></tr>
+      <tr><td>7</td><td>☰ Menu</td><td>Save the world</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="view">Move the view</h3>
+  <table class="ref">
+    <thead><tr><th>To do this</th><th>Mouse in the scene</th></tr></thead>
+    <tbody>
+      <tr><td>Zoom</td><td>Scroll, or right-drag. It zooms to the point under the mouse</td></tr>
+      <tr><td>Move sideways</td><td>Left-drag</td></tr>
+      <tr><td>Turn around a point</td><td>Middle-drag, or <span class="ui">Shift</span> + left-drag</td></tr>
+      <tr><td>Jump to a model</td><td>Right-click it in the Entity Tree → <span class="ui">Move To</span></td></tr>
+    </tbody>
+  </table>
+  <p><b>Zoom does not work?</b> The view is following a model (<span class="ui">Follow Options</span> in the same right-click menu). Click in the scene and press <span class="ui">Esc</span>.</p>
+
+  <h3 id="play">Play and pause</h3>
+  <p>The orange button at the bottom left. ▶ means the world is <b>paused</b> (click to play). ❚❚ means it is <b>playing</b> (click to pause). Opened with <code>gz sim</code>, a world starts paused.</p>
+  <table class="ref">
+    <thead><tr><th>What you do</th><th>Playing</th><th>Paused</th></tr></thead>
+    <tbody>
+      <tr><td>Add, copy or remove models</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Type a position in Pose, also for the drone</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Drag terrain, launch pad or trees with the move tool</td><td>✓</td><td>✓</td></tr>
+      <tr><td><b>Drag the drone</b> with the move tool</td><td>–</td><td>✓</td></tr>
+      <tr><td><b>PX4, flying, cameras, sensors</b></td><td>✓</td><td>–</td></tr>
+    </tbody>
+  </table>
+  <p>Do not press reset (the round arrow): it sets the world back to the start and pauses it.</p>
+
+  <!-- ================= 3 ================= -->
+  <h2 id="shapes">3. Box and sphere</h2>
+  <ol class="steps">
+    <li><b>Add:</b> click the box in the upper toolbar row, then click in the scene. Do the same with the sphere.</li>
+    <li><b>Find the origin:</b> click <code>box</code> in the <span class="ui">Entity Tree</span> → open <span class="ui">Pose</span> → type 0 for X and 0 for Y, and press <span class="ui">Enter</span> after each. The box is now at the centre of the grid. This is the origin of the world: x = 0, y = 0. Z shows 0.5, because the position is the middle of the box and the box is 1 m high.</li>
+    <li><b>Move and turn by hand:</b> move tool (four arrows) or turn tool (round arrows) → click the box → drag a coloured arrow or ring. Afterwards, click the select tool (the arrow at the left of the lower row).</li>
+    <li><b>Gravity:</b> type 4 for Z, press <span class="ui">Enter</span>, then ▶. The box falls and stops on the ground.</li>
+    <li><b>Look inside:</b> right-click <code>box</code> in the Entity Tree → <span class="ui">View</span>. Click an entry again to switch it off.
+  <table class="ref">
+    <thead><tr><th>Entry</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td>Collisions</td><td>The shape Gazebo uses for contact, in orange. It can be simpler than the shape you see</td></tr>
+      <tr><td>Transparent</td><td>Makes the box see-through. Switch it on first to see the next two</td></tr>
+      <tr><td>Center of Mass</td><td>The point where the weight acts</td></tr>
+      <tr><td>Frames</td><td>The box's own x, y and z axes</td></tr>
+    </tbody>
+  </table>
+    </li>
+    <li><b>Mass:</b> click just left of the icon of <code>box</code> in the Entity Tree, which opens the list of its parts → click <code>box_link</code> → open <span class="ui">Inertial</span> in the panel above. The box has a mass of 1 kg.</li>
+  </ol>
+  <figure>
+    <img src="img/view_menu.jpg" width="1089" height="570" alt="Left: the right-click menu of the box with the View entries. Right: the see-through box with its axes and centre of mass.">
+    <figcaption>Right-click → View (left). The box with Transparent, Center of Mass and Frames on (right).</figcaption>
+  </figure>
+  <figure>
+    <img src="img/move_turn.jpg" width="908" height="320" alt="Left: the drone with a red, a green and a blue arrow. Right: the launch pad with coloured rings around it.">
+    <figcaption>Move tool (left) and turn tool (right), here on the drone and the launch pad. Red is x, green is y, blue is z.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Copy:</b> select it → copy and paste (page icons in the toolbar) → click where it should go. <b>Remove:</b> right-click its name → <span class="ui">Remove</span>.</li>
+    <li><b>There is no undo.</b></li>
+  </ul>
+  <details class="more"><summary>Words you will see</summary><div>
+    <ul>
+      <li><b>World:</b> everything together: models, light, physics. Saved in one file ending in <code>.sdf</code>.</li>
+      <li><b>Model:</b> one thing in the world, such as a tree, the terrain or the drone.</li>
+      <li><b>Entity:</b> Gazebo's word for anything in the world: a model, a light, a sensor.</li>
+      <li><b>Pose:</b> position (X, Y, Z in metres) and rotation (roll, pitch, yaw in radians; 1.57 is 90°).</li>
+      <li><b>Static:</b> a model that never moves by itself, such as terrain and trees. The drone is not static.</li>
+      <li><b>Plugin:</b> a small program inside Gazebo, for example a sensor.</li>
+    </ul>
+</div></details>
+
+  <!-- ================= 4 ================= -->
+  <h2 id="online-models">4. Online models</h2>
+  <p>Open Robotics, the makers of Gazebo, offer more than 1000 free models online. You can add them to the open window.</p>
+  <ol class="steps">
+    <li>Click ⋮ (top right), type <code>resource</code> and click <span class="ui">Resource Spawner</span>. The panel opens at the bottom right: scroll the right side down.</li>
+    <li><b>A tree:</b> type <code>tree</code> into the search field, left of <span class="ui">Most Recent</span>. Click the cloud on a card to download the model, click the card, then click in the scene.</li>
+    <li><b>Terrain:</b> search for <code>harmonic terrain</code> and add it the same way (58 MB). It is 1.2 km wide: zoom out to see it. The grey floor hides a part of it, so right-click <code>ground_plane</code> → <span class="ui">Remove</span>.</li>
+    <li>Close the Gazebo window. You don't need to save this world.</li>
+  </ol>
+  <figure>
+    <img src="img/online_models.jpg" width="1680" height="1050" alt="Gazebo with the Resource Spawner panel, a search for tree, and a pine tree and an oak tree in the scene.">
+    <figcaption>The Resource Spawner after a search for "tree".</figcaption>
+  </figure>
+  <figure>
+    <img src="img/harmonic_terrain.jpg" width="920" height="560" alt="Green and brown hills next to a flat, sandy area.">
+    <figcaption>Harmonic Terrain, seen from above, without the grey floor.</figcaption>
+  </figure>
+  <details class="more"><summary>A terrain does not appear, or Gazebo closes by itself?</summary><div>
+    <ul>
+      <li>Some older online terrains no longer load. <code>harmonic terrain</code> does.</li>
+      <li>In rare cases Gazebo closes while it adds a large terrain. Start it again.</li>
+    </ul>
+</div></details>
+
+  <!-- ================= 5 ================= -->
+  <h2 id="build-scene">5. Our models: build and save a scene</h2>
+  <p>Now with the models of this course, which are already on the laptop. Type these three lines:</p>
+  <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim
+export GZ_SIM_RESOURCE_PATH=$PWD/models
+gz sim worlds/empty.sdf</pre></div>
+  <table class="ref">
+    <thead><tr><th>Line</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>cd …</code></td><td>Goes to the simulation folder of the course</td></tr>
+      <tr><td><code>export GZ_SIM_RESOURCE_PATH=…</code></td><td>Tells Gazebo in which folder our models are. <code>$PWD</code> is the folder you are in. Gazebo reads this when it starts, and it only counts in this terminal</td></tr>
+      <tr><td><code>gz sim worlds/empty.sdf</code></td><td>Opens our empty world: only sky and sun, no floor</td></tr>
+    </tbody>
+  </table>
+  <ol class="steps">
+    <li>Open the <span class="ui">Resource Spawner</span> again (⋮). Our folder, <code>…/module2/sim/models</code>, is now under <span class="ui">Local resources</span>. Click it.</li>
+    <li>Add <code>module2_terrain</code> first, then <code>module2_launch_pad</code>, trees and forest patches: click a model, then click in the scene.</li>
+    <li>Put terrain and launch pad at 0, 0, 0: click the model in the <span class="ui">Entity Tree</span> → <span class="ui">Pose</span> (scroll the right side up) → type X, Y, Z and press <span class="ui">Enter</span> after each. Keep about 45 m around the launch pad free of trees.</li>
+    <li>Save: <span class="ui">☰ menu</span> (top left) → <span class="ui">Save world as…</span> → <span class="ui">Browse</span> → open your group's folder, <code>module2/sim/worlds/saved/G2</code> for group 2 → type <code>my_scene.sdf</code>. <span class="ui">Expand include tags</span> must <b>not</b> be ticked. Click <span class="ui">OK</span>.
+      <details class="more"><summary>OK stays grey, or the saved scene does not open?</summary><div>
+    <ul>
+      <li><b>OK stays grey:</b> the location must look like <code>file:///home/…/module2/sim/worlds/saved/G2/my_scene.sdf</code> and end in <code>.sdf</code>. You can also type it into the Location box directly.</li>
+      <li><b>The scene does not open:</b> it was probably saved with <span class="ui">Expand include tags</span> ticked. The file then holds a copy of every model instead of a list of which model goes where. Build it again, or go back to your last good file, and save without the tick.</li>
+    </ul>
+</div></details></li>
+    <li>Close the Gazebo window.</li>
   </ol>
 
-  <h3 id="add-drone">Add the drone and connect</h3>
-  <ol class="steps" start="7">
-    <li>Model library → second folder (<code>…/PX4-Autopilot/…</code>) → <code>x500_gimbal</code> → place it on the pad. Pose: 0, 0, 0.3. It drops onto the pad, so Z then shows about 0.09.
+  <!-- ================= 6 ================= -->
+  <h2 id="add-drone">6. Add the drone</h2>
+  <p>The drone, <code>x500_gimbal</code>, comes with PX4. Gazebo needs three more things: where PX4's models are, where its plugins are, and which sensors to simulate. It reads them only when it starts, so open your saved scene again with these lines (G2: your group):</p>
+  <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim
+PX4=$HOME/px4-module2/PX4-Autopilot
+export GZ_SIM_RESOURCE_PATH=$PWD/models:$PX4/Tools/simulation/gz/models
+export GZ_SIM_SYSTEM_PLUGIN_PATH=$PX4/build/px4_sitl_default/src/modules/simulation/gz_plugins
+export GZ_SIM_SERVER_CONFIG_PATH=$PX4/Tools/simulation/gz/server.config
+gz sim worlds/saved/G2/my_scene.sdf</pre></div>
+  <table class="ref">
+    <thead><tr><th>Line</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>cd …</code></td><td>Goes to the simulation folder, as before</td></tr>
+      <tr><td><code>PX4=…</code></td><td>A short name for the PX4 folder, used in the next lines</td></tr>
+      <tr><td><code>GZ_SIM_RESOURCE_PATH</code></td><td>Where the models are: first ours, then (after the colon) PX4's drones</td></tr>
+      <tr><td><code>GZ_SIM_SYSTEM_PLUGIN_PATH</code></td><td>Where PX4's Gazebo plugins are, for example the one that sends the camera picture to QGroundControl</td></tr>
+      <tr><td><code>GZ_SIM_SERVER_CONFIG_PATH</code></td><td>The list of what Gazebo simulates: physics, and the drone's sensors (IMU, GPS, compass, air pressure, camera)</td></tr>
+      <tr><td><code>gz sim …my_scene.sdf</code></td><td>Opens your saved scene</td></tr>
+    </tbody>
+  </table>
+  <p><b>Do you have to type all of them again?</b> In the same terminal, <code>cd</code> is not needed again. <code>GZ_SIM_RESOURCE_PATH</code> is, because PX4's folder is new in it. For practice, we run them all.</p>
+  <ol class="steps">
+    <li>Open the <span class="ui">Resource Spawner</span> (⋮). Under <span class="ui">Local resources</span> there are now two folders. Click the second one, <code>…/PX4-Autopilot/…</code>.</li>
+    <li>Search for <code>x500_gimbal</code>, click it, then click on the launch pad. <span class="ui">Pose</span>: 0, 0, 0.3.</li>
+    <li><b>Press ▶.</b> The drone drops onto the pad, and Z then shows about 0.09. PX4 runs on Gazebo's clock and waits as long as the world is paused.
       <details class="more"><summary>The drone does not move?</summary><div>
-        <ul>
-          <li><b>Typing in Pose</b> always works. Press <span class="ui">Enter</span> after each value.</li>
-          <li><b>Dragging it with the move tool</b> only works while the world is paused: click ❚❚ (bottom left), drag the drone, click ▶.</li>
-        </ul>
-      </div></details></li>
-    <li><b>The world must be playing:</b> the orange button at the bottom left shows ❚❚. If it shows ▶, click it. PX4 runs on Gazebo's clock and waits as long as the world is paused.</li>
-    <li>Second terminal tab: start PX4 (the autopilot) for that drone.
-      <div class="cmd"><pre>./module2 start_px4</pre></div>
-      It is ready when you read <code>Startup script returned successfully</code>. Leave this terminal open. <span class="ui">Ctrl+C</span> stops PX4; Gazebo keeps running.
-      <details class="more"><summary>What you should see in the terminal</summary><div>
-        <p>Similar to this. Sizes, times and dates differ, and the first start shows a few more <code>curr → new</code> lines.</p>
-        <pre class="code">Starting PX4 for 'x500_gimbal' in world 'empty'. Ctrl+C stops it.
+    <ul>
+      <li><b>Typing in Pose</b> always works. Press <span class="ui">Enter</span> after each value.</li>
+      <li><b>Dragging it with the move tool</b> only works while the world is paused: click ❚❚, drag the drone, click ▶.</li>
+    </ul>
+</div></details></li>
+    <li>Save the scene with the drone, for the launch file in step 9: <span class="ui">☰ menu</span> → <span class="ui">Save world as…</span> → the same folder, with a new name: <code>my_scene_drone.sdf</code>. <span class="ui">Expand include tags</span> not ticked. Leave Gazebo open.</li>
+  </ol>
 
-______  __   __    ___
-| ___ \ \ \ / /   /   |
-| |_/ /  \ V /   / /| |
-|  __/   /   \  / /_| |
-| |     / /^\ \ \___  |
-\_|     \/   \/     |_/
-
-px4 starting.
+  <!-- ================= 7 ================= -->
+  <h2 id="start-px4">7. Start PX4</h2>
+  <p>PX4 is the autopilot. Open a <b>second terminal</b> (on Ubuntu 22.04: enter the container first):</p>
+  <div class="cmd"><pre>cd ~/px4-module2/PX4-Autopilot/build/px4_sitl_default/rootfs
+PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=empty PX4_GZ_MODEL_NAME=x500_gimbal \
+  PX4_SYS_AUTOSTART=4019 ../bin/px4 ../etc</pre></div>
+  <table class="ref">
+    <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>cd …/rootfs</code></td><td>Goes to PX4's working folder, where it keeps its settings and flight logs</td></tr>
+      <tr><td><code>PX4_GZ_STANDALONE=1</code></td><td>Gazebo is already running: connect to it, do not start another one</td></tr>
+      <tr><td><code>PX4_GZ_WORLD=empty</code></td><td>The name of the world. It is inside the file, not the file name: a scene built from <code>empty.sdf</code> keeps the name <code>empty</code></td></tr>
+      <tr><td><code>PX4_GZ_MODEL_NAME=x500_gimbal</code></td><td>The drone's name in the Entity Tree</td></tr>
+      <tr><td><code>PX4_SYS_AUTOSTART=4019</code></td><td>PX4's settings for the x500 with gimbal camera</td></tr>
+      <tr><td><code>../bin/px4 ../etc</code></td><td>Starts PX4 with its start-up files</td></tr>
+    </tbody>
+  </table>
+  <p>PX4 is ready when you read <code>Startup script returned successfully</code>. Leave this terminal open. <span class="ui">Ctrl+C</span> stops PX4; Gazebo keeps running.</p>
+  <details class="more"><summary>What you should see in the terminal</summary><div>
+    <p>Similar to this, shortened. Numbers differ.</p>
+    <pre class="code">px4 starting.
 
 INFO  [px4] startup script: /bin/sh etc/init.d-posix/rcS 0
 env SYS_AUTOSTART: 4019
-INFO  [param] selected parameter default file parameters.bson
-INFO  [param] importing from 'parameters.bson'
-INFO  [parameters] BSON document size 379 bytes, decoded 379 bytes (INT32:15, FLOAT:4)
-INFO  [param] selected parameter backup file parameters_backup.bson
-  MPC_JERK_AUTO: curr: 4.0000 -&gt; new: 20.0000
-  MPC_Z_VEL_MAX_DN: curr: 1.5000 -&gt; new: 3.0000
-  MPC_XY_TRAJ_P: curr: 0.5000 -&gt; new: 1.0000
-  MPC_ACC_HOR: curr: 3.0000 -&gt; new: 6.0000
-  MPC_Z_V_AUTO_DN: curr: 1.5000 -&gt; new: 3.0000
-  MPC_XY_CRUISE: curr: 5.0000 -&gt; new: 8.0000
-  RTL_RETURN_ALT: curr: 60.0000 -&gt; new: 30.0000
-INFO  [dataman] data manager file './dataman' size is 1208528 bytes
+...
 INFO  [init] Gazebo simulator
 INFO  [init] Standalone PX4 launch, waiting for Gazebo
 INFO  [init] Gazebo world is ready
 INFO  [init] PX4_GZ_MODEL_NAME set, PX4 will attach to existing model
 INFO  [gz_bridge] world: empty, model: x500_gimbal
-INFO  [lockstep_scheduler] setting initial absolute time to 31708000 us
+INFO  [lockstep_scheduler] setting initial absolute time to 8676000 us
 INFO  [commander] LED: open /dev/led0 failed (22)
 WARN  [health_and_arming_checks] Preflight Fail: ekf2 missing data
 WARN  [health_and_arming_checks] Preflight Fail: No connection to the ground control station
-INFO  [uxrce_dds_client] init UDP agent IP:127.0.0.1, port:8888
-INFO  [mavlink] mode: Normal, data rate: 4000000 B/s on udp port 18570 remote port 14550
-INFO  [mavlink] mode: Onboard, data rate: 4000000 B/s on udp port 14580 remote port 14540
-INFO  [mavlink] mode: Onboard, data rate: 4000 B/s on udp port 14280 remote port 14030
-INFO  [mavlink] mode: Gimbal, data rate: 400000 B/s on udp port 13030 remote port 13280
-INFO  [logger] logger started (mode=all)
-INFO  [logger] Start file log (type: full)
-INFO  [logger] [logger] ./log/2026-12-28/17_58_55.ulg
-INFO  [logger] Opened full log file: ./log/2026-12-28/17_58_55.ulg
-INFO  [mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)
-INFO  [mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)
+...
 INFO  [px4] Startup script returned successfully
-INFO  [tone_alarm] home set</pre>
-        <table class="ref">
-          <thead><tr><th>Line</th><th>What it means</th></tr></thead>
-          <tbody>
-            <tr><td><code>SYS_AUTOSTART: 4019</code></td><td>PX4 uses its settings for the x500 with gimbal camera</td></tr>
-            <tr><td><code>MPC_… curr → new</code></td><td>Our settings for quicker flights</td></tr>
-            <tr><td><code>world: empty, model: x500_gimbal</code></td><td>PX4 found the world and the drone</td></tr>
-            <tr><td><code>LED: open … failed</code></td><td>Normal: the simulated drone has no LED</td></tr>
-            <tr><td><code>Preflight Fail: ekf2 missing data</code></td><td>Normal in the first seconds, until the sensors have settled</td></tr>
-            <tr><td><code>Preflight Fail: No connection to the ground control station</code></td><td>Normal until QGroundControl is open</td></tr>
-            <tr><td><code>Startup script returned successfully</code></td><td><b>PX4 is running</b></td></tr>
-            <tr><td><code>Ready for takeoff!</code></td><td>Comes later, when QGroundControl is connected. <code>vehicle_command_ack lost</code> just before it is harmless</td></tr>
-          </tbody>
-        </table>
-        <p><b>It stops after <code>setting initial absolute time</code>?</b> The world is paused. Click ▶ in Gazebo and PX4 continues.</p>
-      </div></details></li>
-    <li>Start QGroundControl in a third tab:
-      <div class="cmd"><pre>./module2 start_qgc</pre></div>
-      It connects by itself. Wait for <span class="ui">Ready To Fly</span> in the top bar. The first start on a computer takes longer: the program is downloaded (181 MB). The settings are made for you.</li>
+pxh&gt;</pre>
+  <table class="ref">
+    <thead><tr><th>Line</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><code>SYS_AUTOSTART: 4019</code></td><td>PX4 uses its settings for the x500 with gimbal camera</td></tr>
+      <tr><td><code>world: empty, model: x500_gimbal</code></td><td>PX4 found the world and the drone</td></tr>
+      <tr><td><code>LED: open … failed</code></td><td>Normal: the simulated drone has no LED</td></tr>
+      <tr><td><code>Preflight Fail: ekf2 missing data</code></td><td>Normal in the first seconds, until the sensors have settled</td></tr>
+      <tr><td><code>Preflight Fail: No connection to the ground control station</code></td><td>Normal until QGroundControl is open</td></tr>
+      <tr><td><code>Startup script returned successfully</code></td><td><b>PX4 is running</b></td></tr>
+      <tr><td><code>pxh&gt;</code></td><td>PX4's own command line. <code>help</code> lists its commands</td></tr>
+      <tr><td><code>Ready for takeoff!</code></td><td>Comes later, when QGroundControl is connected. <code>vehicle_command_ack lost</code> just before it is harmless</td></tr>
+    </tbody>
+  </table>
+    <p><b>It stops after <code>setting initial absolute time</code>?</b> The world is paused. Click ▶ in Gazebo and PX4 continues.</p>
+</div></details>
+
+  <!-- ================= 8 ================= -->
+  <h2 id="qgroundcontrol">8. QGroundControl</h2>
+  <p>QGroundControl is the ground station. Here we only look around; flying comes in step 10.</p>
+  <ol class="steps">
+    <li>Open the <span class="ui">Files</span> app → <span class="ui">Downloads</span> → double-click <code>QGroundControl-x86_64.AppImage</code>. The first start shows a few messages (units, new version): click <span class="ui">Ok</span>.
+      <details class="more"><summary>The file is not there, or nothing opens?</summary><div>
+    <ul>
+      <li>There is a copy in the simulation folder, <code>module2/sim/qgc</code>.</li>
+      <li>Nothing opens: right-click the file → <span class="ui">Properties</span> → <span class="ui">Permissions</span> → allow running it as a program.</li>
+    </ul>
+</div></details></li>
+    <li>It connects to PX4 by itself. Wait for <span class="ui">Ready To Fly</span> in the top bar.</li>
+    <li>Look around:
+  <table class="ref">
+    <thead><tr><th>Where</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td>Top bar</td><td>Drone status, flight mode, GPS satellites, battery</td></tr>
+      <tr><td>Left</td><td><span class="ui">Takeoff</span> and <span class="ui">Return</span></td></tr>
+      <tr><td>Bottom right</td><td>Height, speed and distance, and the compass</td></tr>
+      <tr><td><span class="ui">Q icon</span>, top left</td><td><span class="ui">Plan Flight</span> (missions), <span class="ui">Analyze Tools</span> (logs), <span class="ui">Vehicle Configuration</span> (sensors, joystick, PX4 settings), <span class="ui">Application Settings</span></td></tr>
+    </tbody>
+  </table>
+    </li>
+    <li><b>Close everything:</b> close the QGroundControl window, press <span class="ui">Ctrl+C</span> in the PX4 terminal, and close the Gazebo window.</li>
   </ol>
+
+  <!-- ================= 9 ================= -->
+  <h2 id="launch-file">9. The launch file</h2>
+  <p>You have now started three programs with many lines. A <b>launch file</b> is a text file with the same lines in it, so that one command runs them all. Ours is <code>module2_intro</code>, in the simulation folder. In the first terminal:</p>
+  <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim
+./module2_intro worlds/saved/G2/my_scene_drone.sdf</pre></div>
+  <p>Gazebo opens your scene with the drone, QGroundControl opens, and PX4 starts in this terminal. Wait for <span class="ui">Ready To Fly</span>.</p>
+
+  <h3>What is in the file</h3>
+  <pre class="code">#!/bin/bash
+# Opens your saved scene, QGroundControl and PX4.
+# Use: ./module2_intro worlds/saved/G2/my_scene_drone.sdf     Stop: Ctrl+C
+trap 'kill 0' EXIT       # at the end, close what this file started
+
+# 1. Folders
+cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim
+PX4=$HOME/px4-module2/PX4-Autopilot
+
+# 2. Gazebo settings
+export GZ_SIM_RESOURCE_PATH=$PWD/models:$PX4/Tools/simulation/gz/models
+export GZ_SIM_SYSTEM_PLUGIN_PATH=$PX4/build/px4_sitl_default/src/modules/simulation/gz_plugins
+export GZ_SIM_SERVER_CONFIG_PATH=$PX4/Tools/simulation/gz/server.config
+
+# 3. Gazebo with your scene
+gz sim -r --gui-config gui/module2_gui.config "$1" &amp;
+
+# 4. QGroundControl with the course settings (transmitter, camera picture)
+./module2 start_qgc &amp;
+
+# 5. PX4
+cd $PX4/build/px4_sitl_default/rootfs
+PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=empty PX4_GZ_MODEL_NAME=x500_gimbal \
+  PX4_SYS_AUTOSTART=4019 ../bin/px4 ../etc</pre>
+  <table class="ref">
+    <thead><tr><th>Part of the file</th><th>You did this by hand in</th><th>What is new</th></tr></thead>
+    <tbody>
+      <tr><td>1. Folders</td><td><a href="#add-drone">Step 6: Add the drone</a>, first two lines</td><td>Nothing</td></tr>
+      <tr><td>2. Gazebo settings</td><td><a href="#add-drone">Step 6: Add the drone</a>, the three <code>export</code> lines</td><td>Nothing</td></tr>
+      <tr><td>3. Gazebo with your scene</td><td><a href="#add-drone">Step 6: Add the drone</a>, last line and ▶</td><td><code>-r</code>: the world starts playing. <code>--gui-config</code>: opens our window layout, with the Resource Spawner (here called Model library) already there. <code>&quot;$1&quot;</code>: the scene you typed after <code>./module2_intro</code>. <code>&amp;</code>: go on with the next line while Gazebo runs</td></tr>
+      <tr><td>4. QGroundControl</td><td><a href="#qgroundcontrol">Step 8: QGroundControl</a>, the double click</td><td>Opens it with the settings of this course: transmitter, flight values and camera picture</td></tr>
+      <tr><td>5. PX4</td><td><a href="#start-px4">Step 7: Start PX4</a></td><td>Nothing</td></tr>
+    </tbody>
+  </table>
+  <p>Lines that start with <code>#</code> are comments for the reader. The first line, <code>#!/bin/bash</code>, says that this file is run by the same program that reads your commands in the terminal. <code>trap</code> makes sure that Gazebo closes too when you stop PX4 with <span class="ui">Ctrl+C</span>.</p>
+  <details class="more"><summary>QGroundControl does not open, or the drone never becomes ready?</summary><div>
+    <ul>
+      <li>"QGroundControl is already open": close its window from step 8, then start the launch file again.</li>
+      <li>No drone in the scene: use the file you saved <b>with</b> the drone, <code>my_scene_drone.sdf</code>.</li>
+      <li>PX4 from step 7 is still running in the other terminal: stop it with <span class="ui">Ctrl+C</span>.</li>
+    </ul>
+</div></details>
+
+  <!-- ================= 10 ================= -->
+  <h2 id="fly">10. Fly the drone</h2>
+  <p>With the launch file from step 9 running.</p>
   <figure id="flight-view">
     <img src="img/flight_view.jpg" width="1480" height="362" alt="Lower part of the QGroundControl flight view: camera picture on the left, a bar with the flight values, compass on the right.">
     <figcaption>The flight view: the drone's camera, the flight values and the compass. Click the camera picture to swap it with the map.</figcaption>
@@ -213,7 +441,6 @@ INFO  [tone_alarm] home set</pre>
     </table>
   </div></details>
 
-  <h3 id="fly">Fly the drone</h3>
   <p>Three ways to fly. The drone must show <span class="ui">Ready To Fly</span> first, and QGroundControl stays open for all three.</p>
   <ol>
     <li><a href="#fly-transmitter">Manually with a transmitter</a></li>
@@ -227,7 +454,7 @@ INFO  [tone_alarm] home set</pre>
     </ul>
   </div></details>
 
-  <h4 id="fly-transmitter">1. Manually with a transmitter</h4>
+  <h3 id="fly-transmitter">1. Manually with a transmitter</h3>
   <p>You fly with the sticks. The transmitter plugs into the laptop by USB, and QGroundControl passes the stick positions on to PX4.</p>
   <ul>
     <li><b>Connect:</b> plug in the transmitter, switch it on and choose USB joystick mode on its screen.</li>
@@ -243,12 +470,12 @@ INFO  [tone_alarm] home set</pre>
       <li><b>Sticks (Mode 2, the most common):</b> left stick = throttle (up/down) and yaw (left/right); right stick = pitch (up/down) and roll (left/right).</li>
       <li><b>No Joystick page in QGroundControl?</b> It only appears while a transmitter is plugged in and the drone is connected.</li>
       <li><b>"Arming denied: switch to manual mode first"?</b> The drone is still in another mode, e.g. <span class="ui">Hold</span>. Click the mode name in the top bar → <span class="ui">Position</span>.</li>
-      <li><b>Calibration stuck at "Move the Throttle stick all the way down"?</b> QGroundControl was not started with <code>./module2 start_qgc</code>. Close it and use this command.</li>
+      <li><b>Calibration stuck at "Move the Throttle stick all the way down"?</b> QGroundControl was opened by double click. Close it and start it with <code>./module2_intro</code> or <code>./module2 start_qgc</code>.</li>
       <li><b>Transmitter unplugged in flight?</b> PX4 holds position for 5 s, then flies the drone home and lands.</li>
     </ul>
   </div></details>
 
-  <h4 id="fly-qgc">2. With QGroundControl</h4>
+  <h3 id="fly-qgc">2. With QGroundControl</h3>
   <p>You click where to go, and PX4 flies there.</p>
   <ul>
     <li><b>Take off:</b> <span class="ui">Takeoff</span> → slide to confirm.</li>
@@ -256,16 +483,17 @@ INFO  [tone_alarm] home set</pre>
     <li><b>Land:</b> <span class="ui">Return</span> (fly home and land) or <span class="ui">Land</span> (land here).</li>
   </ul>
 
-  <h4 id="fly-script">3. With a script</h4>
-  <p>A Python program flies for you: take off, a square, land.</p>
+  <h3 id="fly-script">3. With a script</h3>
+  <p>A Python program flies for you: take off, a square, land. In a second terminal, in the simulation folder:</p>
   <div class="cmd"><pre>./module2 fly_square</pre></div>
   <p>Another height and square size, in metres:</p>
   <div class="cmd"><pre>./module2 fly_square --alt 15 --side 40</pre></div>
 
-  <h3>Check the data and stop</h3>
-  <ol class="steps" start="11">
+  <!-- ================= 11 ================= -->
+  <h2 id="check-stop">11. Check the data and stop</h2>
+  <ol class="steps">
     <li>Look at position and attitude: in Gazebo, select the drone in the <span class="ui">Entity Tree</span> → <span class="ui">Pose</span>.</li>
-    <li>Let the Gazebo view follow the drone:
+    <li>Let the Gazebo view follow the drone (second terminal, simulation folder):
       <table class="ref">
         <thead><tr><th>Command</th><th>View</th></tr></thead>
         <tbody>
@@ -275,61 +503,12 @@ INFO  [tone_alarm] home set</pre>
           <tr><td><code>./module2 view_free</code></td><td>stops following, so you can move the view with the mouse again</td></tr>
         </tbody>
       </table></li>
-    <li>Stop: close the Gazebo window, or
-      <div class="cmd"><pre>./module2 stop_all</pre></div></li>
+    <li>Stop: press <span class="ui">Ctrl+C</span> in the terminal of the launch file. Gazebo and PX4 close. Close the QGroundControl window yourself.</li>
   </ol>
 
-  <details class="more"><summary>Shortcut: world + drone + PX4 in one command</summary><div>
-    <div class="cmd"><pre>./module2 start_sim                # supplied forest world, drone on the pad
-./module2 start_sim G2/my_scene    # your saved world</pre></div>
-    <p>If the world has no drone, one is placed on the launch pad. Then start QGroundControl (<code>./module2 start_qgc</code>).</p>
-  </div></details>
-
-  <!-- ================= Without the launcher ================= -->
-  <h2 id="without-launcher">Without the launcher</h2>
-  <p>The same steps, typed directly. On a laptop with Ubuntu 22.04, first type <code>~/.local/bin/distrobox enter module2sim</code> in every new terminal (<code>lsb_release -r</code> shows the version).</p>
-
-  <p class="term">Terminal 1 · Gazebo</p>
-  <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim
-PX4=$HOME/px4-module2/PX4-Autopilot
-export GZ_SIM_RESOURCE_PATH=$PWD/models:$PX4/Tools/simulation/gz/models
-export GZ_SIM_SYSTEM_PLUGIN_PATH=$PX4/build/px4_sitl_default/src/modules/simulation/gz_plugins
-export GZ_SIM_SERVER_CONFIG_PATH=$PWD/config/server.config
-gz sim --gui-config gui/module2_gui.config worlds/empty.sdf</pre></div>
-  <details class="more"><summary>What each line does</summary><div>
-    <ul>
-      <li><code>PX4=…</code>: a short name for the PX4 folder, used in the next two lines.</li>
-      <li><code>GZ_SIM_RESOURCE_PATH</code>: folders Gazebo searches for models. They become the Model library, and <code>model://name</code> links in world files are found there. First our models, then PX4's drones.</li>
-      <li><code>GZ_SIM_SYSTEM_PLUGIN_PATH</code>: PX4's Gazebo plugins (camera video stream, optical flow).</li>
-      <li><code>GZ_SIM_SERVER_CONFIG_PATH</code>: the systems every world gets: physics, sensors, scene broadcaster, smoke particles.</li>
-      <li><code>--gui-config gui/module2_gui.config</code>: our window layout, with the Model library and an editable Pose. Without it you get Gazebo's default layout (add panels from the ⋮ menu, top right).</li>
-      <li>The settings only last for this terminal. A new terminal needs them again.</li>
-      <li>Without <code>-r</code>, Gazebo starts paused: press ▶ (bottom left) to run.</li>
-    </ul>
-  </div></details>
-  <p>Build and save as above. Reopen with <code>gz sim --gui-config gui/module2_gui.config worlds/saved/G2/my_scene.sdf</code>. Add <code>x500_gimbal</code>, press ▶.</p>
-
-  <p class="term">Terminal 2 · PX4</p>
-  <div class="cmd"><pre>cd ~/px4-module2/PX4-Autopilot/build/px4_sitl_default/rootfs
-PX4_GZ_STANDALONE=1 \
-PX4_GZ_WORLD=empty \
-PX4_GZ_MODEL_NAME=x500_gimbal \
-PX4_SYS_AUTOSTART=4019 \
-../bin/px4 ../etc</pre></div>
-  <details class="more"><summary>What each setting does</summary><div>
-    <ul>
-      <li><code>PX4_GZ_STANDALONE=1</code>: Gazebo is already running; PX4 connects to it instead of starting its own.</li>
-      <li><code>PX4_GZ_WORLD</code>: the world's <em>name</em> (inside the file, shown under <span class="ui">World → Name</span>), not the file name. A world saved from <code>empty</code> keeps the name <code>empty</code>.</li>
-      <li><code>PX4_GZ_MODEL_NAME</code>: the drone's name in the Entity Tree. PX4 takes control of that model.</li>
-      <li><code>PX4_SYS_AUTOSTART=4019</code>: PX4's settings for the x500 with gimbal camera (4001 for the plain x500).</li>
-      <li>PX4 opens its own command line, <code>pxh&gt;</code>. Type <code>help</code> to list commands; <code>shutdown</code> stops PX4.</li>
-    </ul>
-  </div></details>
-
-  <p class="term">Terminal 3 · QGroundControl (the file is there after the first <code>./module2 start_qgc</code>)</p>
-  <div class="cmd"><pre>~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim/qgc/QGroundControl-x86_64.AppImage</pre></div>
-
-  <details class="more" open><summary>What <code>./module2</code> does for you</summary><div>
+  <h2 id="course-launcher">For the next meetings: ./module2</h2>
+  <p><code>./module2</code> is a larger launch file for the whole module. It does the same work as <code>module2_intro</code>, with one short command for each step, and it enters the container by itself. Meetings 2 to 4 use it.</p>
+  <details class="more"><summary>What <code>./module2</code> does for you</summary><div>
     <ul>
       <li>Sets the Gazebo settings in every terminal.</li>
       <li>Runs Gazebo on the NVIDIA graphics card, if the computer has one.</li>
@@ -342,7 +521,6 @@ PX4_SYS_AUTOSTART=4019 \
     </ul>
   </div></details>
 
-  <!-- ================= Reference ================= -->
   <h2 id="commands">Command reference</h2>
   <table class="ref">
     <thead><tr><th>Command</th><th>What it does</th></tr></thead>

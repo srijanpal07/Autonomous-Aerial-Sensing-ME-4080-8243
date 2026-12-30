@@ -1,0 +1,24 @@
+#!/bin/bash
+# Opens your saved scene, QGroundControl and PX4.
+# Use: ./module2_intro worlds/saved/G2/my_scene_drone.sdf     Stop: Ctrl+C
+trap 'kill 0' EXIT       # at the end, close what this file started
+
+# 1. Folders
+cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim
+PX4=$HOME/px4-module2/PX4-Autopilot
+
+# 2. Gazebo settings
+export GZ_SIM_RESOURCE_PATH=$PWD/models:$PX4/Tools/simulation/gz/models
+export GZ_SIM_SYSTEM_PLUGIN_PATH=$PX4/build/px4_sitl_default/src/modules/simulation/gz_plugins
+export GZ_SIM_SERVER_CONFIG_PATH=$PX4/Tools/simulation/gz/server.config
+
+# 3. Gazebo with your scene
+gz sim -r --gui-config gui/module2_gui.config "$1" &
+
+# 4. QGroundControl with the course settings (transmitter, camera picture)
+./module2 start_qgc &
+
+# 5. PX4
+cd $PX4/build/px4_sitl_default/rootfs
+PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=empty PX4_GZ_MODEL_NAME=x500_gimbal \
+  PX4_SYS_AUTOSTART=4019 ../bin/px4 ../etc
