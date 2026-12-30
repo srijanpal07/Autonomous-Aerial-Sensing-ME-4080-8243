@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* Light / dark theme: saved choice, else the system setting. Shared key across the site and tools. */
+(function () {
+  var K = 'me4080-theme', d = document.documentElement, m = matchMedia('(prefers-color-scheme: dark)');
+  function saved() { try { return localStorage.getItem(K); } catch (e) { return null; } }
+  function set(t) { d.setAttribute('data-theme', t); }
+  set(saved() || (m.matches ? 'dark' : 'light'));
+  m.addEventListener('change', function (e) { if (!saved()) set(e.matches ? 'dark' : 'light'); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-theme-toggle]')) return;
+    var t = d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    set(t); try { localStorage.setItem(K, t); } catch (err) {}
+  });
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hover endurance calculator · ME 4080 / 8243</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+/* Layout: engineering worksheet. Inputs rail on the left, results table + plots on the right, working steps below. Matches the Cascade PID bench look. */
+:root {
+  /* Course-site palette (University of Minnesota): maroon #7a0019, gold #ffcc33 on cream */
+  --paper: #fbf7f0; --panel: #fffdf9; --ink: #1d1517; --muted: #776466; --rule: #e7dccb; --well: #f5edde;
+  --accent: #8c6a00; --link: #640015; --inputbg: #fdf3d4; --inputline: #d8bf78;
+  --c1: #640015; --c2: #8c6a00; --c3: #245c63; --c4: #6a4c84;
+  --pass: #2f6b3f; --passbg: #e3eedf; --fail: #b3361f; --failbg: #f6e0d8; --hi: #ffcc33; --hiink: #3a2c00;
+  --bar: #5a0012; --bar-ink: #fbf1e3; --bar-muted: #e7c9a5; --bar-accent: #ffcc33;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ink-soft: #4a3b3e; --line-strong: #d3c19d; --surface: #fff;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #160407; --panel: #1c060a; --ink: #f3e9dc; --muted: #ad978d; --rule: #3a121a; --well: #26090f;
+  --accent: #f0c24b; --link: #f2d488; --inputbg: #3d2614; --inputline: #7a5a2a;
+  --c1: #ef8a9c; --c2: #f0c24b; --c3: #86c3cb; --c4: #b99ad0;
+  --pass: #7fcf98; --passbg: #1d3325; --fail: #ff8f73; --failbg: #3d1a1b; --hi: #ffcc33; --hiink: #2b2100;
+  --bar: #2e0810; --bar-ink: #f3e9dc; --bar-muted: #c9a98f; --bar-accent: #ffcc33;
+  --ink-soft: #dccbbb; --line-strong: #4f202a; --surface: #26090f;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 16px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
+
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; border-bottom: 1px solid var(--rule); padding: 12px 0 16px; }
+header h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; margin: 0; letter-spacing: -0.015em; text-wrap: balance; }
+header h1::after { content: ""; display: block; width: 32px; height: 2px; background: var(--accent); margin-top: 10px; }
+header p { margin: 10px 0 0; color: var(--ink-soft); max-width: 70ch; font-size: 15px; }
+.hctl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.lbl { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: transparent; padding: 6px 12px; cursor: pointer; border-right: 1px solid var(--rule); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); font-weight: 600; }
+.switch { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; font-weight: 500; }
+.switch input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+.grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.card h2 { font-family: var(--display); font-weight: 600; font-size: 20px; margin: 0 0 4px; }
+.card h3 { font-family: var(--display); font-weight: 600; font-size: 17px; margin: 14px 0 6px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.card .sub { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+
+/* course-site bar (links back to the course website) */
+.course-bar { background: var(--bar); border-bottom: 2px solid var(--bar-accent); }
+.course-bar .in { max-width: 1320px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.course-bar .brand { display: flex; flex-direction: column; line-height: 1.1; color: var(--bar-ink); text-decoration: none; }
+.course-bar .brand b { font-family: var(--display); font-weight: 600; font-size: 16px; }
+.course-bar .brand small { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--bar-muted); }
+.course-bar nav { display: flex; gap: 20px; align-items: center; }
+.course-bar nav a { color: var(--bar-muted); text-decoration: none; font-weight: 500; }
+.course-bar nav a:hover, .course-bar nav a[aria-current="page"] { color: var(--bar-accent); }
+.course-bar .theme-toggle { border-color: color-mix(in srgb, var(--bar-muted) 60%, transparent); color: var(--bar-muted); }
+.course-bar .theme-toggle:hover { border-color: var(--bar-accent); color: var(--bar-accent); }
+.kicker { display: block; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+/* light / dark toggle (same as the course site) */
+.theme-toggle { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; cursor: pointer; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; color: var(--ink-soft); }
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.theme-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="dark"] .theme-toggle .i-moon, :root:not([data-theme="dark"]) .theme-toggle .i-sun { display: none; }
+
+/* inputs */
+.field { display: grid; grid-template-columns: minmax(0, 1fr) 88px 40px; gap: 8px; align-items: center; padding: 3px 0; }
+.field label { font-size: 14px; }
+.field .u { font-size: 12px; color: var(--muted); }
+input[type=number] { width: 100%; padding: 3px 6px; border: 1px solid var(--inputline); background: var(--inputbg); border-radius: 6px; text-align: right; font-family: var(--mono); font-size: 13px; }
+.frac { display: grid; gap: 4px; padding: 6px 0 4px; }
+.frac .top { display: flex; justify-content: space-between; align-items: baseline; }
+.frac b { font-family: var(--display); font-size: 22px; }
+.frac input[type=range] { width: 100%; accent-color: var(--accent); }
+.frac .quick { display: flex; gap: 6px; }
+.btn { border: 1px solid var(--line-strong); background: var(--surface); padding: 4px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn:hover { border-color: var(--accent); }
+.mini { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mini th { font-weight: 500; color: var(--muted); font-size: 12px; text-align: right; padding: 2px 4px; }
+.mini th:first-child, .mini td:first-child { text-align: left; }
+.mini td { padding: 2px 4px; }
+.mini input { max-width: 82px; }
+.note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+
+/* results table */
+.scroll { overflow-x: auto; }
+table.res { width: 100%; border-collapse: collapse; min-width: 640px; }
+.res th, .res td { padding: 5px 10px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+.res thead th { font-family: var(--display); font-size: 16px; font-weight: 600; border-bottom: 2px solid var(--accent); vertical-align: bottom; }
+.res thead th small { display: block; font-family: var(--body); font-weight: 400; font-size: 12px; color: var(--muted); }
+.res th:first-child, .res td:first-child { text-align: left; }
+.res td:first-child { color: var(--ink); }
+.res td.u { color: var(--muted); font-size: 12px; text-align: left; }
+.res tr.sect td { border-bottom: 0; padding-top: 12px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.res tr.key td { font-weight: 600; }
+.res .dim { opacity: 0.38; }
+.res .sel { background: color-mix(in srgb, var(--hi) 16%, transparent); }
+.res thead th.sel { box-shadow: inset 0 -3px 0 var(--hi); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+.chip.pass { color: var(--pass); background: var(--passbg); }
+.chip.fail { color: var(--fail); background: var(--failbg); }
+.oor { color: var(--fail); font-weight: 600; font-size: 12px; }
+.res input.ans { width: 92px; text-align: right; }
+.mark { display: inline-block; width: 18px; text-align: center; font-weight: 700; }
+.mark.ok { color: var(--pass); } .mark.no { color: var(--fail); }
+.practice-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+
+/* plots */
+.plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.plot { position: relative; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plot .axis { stroke: var(--muted); stroke-width: 1; }
+.plot .gridl { stroke: var(--rule); stroke-width: 1; }
+.plot text { fill: var(--muted); font-size: 11px; font-family: var(--body); }
+.plot text.t { fill: var(--ink); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--panel); font-size: 12px; padding: 6px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -110%); line-height: 1.35; }
+.tip[hidden] { display: none !important; }
+
+/* working */
+.work { display: grid; gap: 0; counter-reset: step; }
+.step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-child { border-top: 0; }
+.step .n { font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--accent); }
+.step .what { font-weight: 600; }
+.step .why { color: var(--muted); font-size: 13px; }
+.step code { font-family: var(--mono); font-size: 12.5px; background: var(--well); padding: 6px 10px; border-radius: 6px; display: block; margin-top: 4px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+.workhead { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+
+footer { font-size: 12px; color: var(--muted); max-width: 90ch; }
+
+@media (max-width: 980px) { .grid { grid-template-columns: minmax(0, 1fr); } .plots { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="course-bar">
+  <div class="in">
+    <a class="brand" href="../../"><b>Autonomous Aerial Sensing</b><small>ME 4080 / 8243</small></a>
+    <nav aria-label="Course site">
+      <a href="../../">Home</a>
+      <a href="../../meetings/">Meetings</a>
+      <a href="../" aria-current="page">Tools</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Light / dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div>
+      <span class="kicker">Module 1 · Meeting 4</span>
+      <h1>Hover endurance calculator</h1>
+      <p>Can the quadcopter hover for 12 minutes with the payload? Change one choice at a time and watch what happens.</p>
+    </div>
+    <div class="hctl">
+      <span class="lbl" id="grpLbl">Your group</span>
+      <div class="seg" id="groupSeg" role="group" aria-labelledby="grpLbl">
+        <button data-g="all" aria-pressed="false">All</button>
+        <button data-g="A" aria-pressed="false">A</button>
+        <button data-g="B" aria-pressed="false">B</button>
+        <button data-g="C" aria-pressed="true">C</button>
+        <button data-g="D" aria-pressed="false">D</button>
+      </div>
+      <label class="switch"><input type="checkbox" id="practice" checked> Practice mode</label>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <aside class="card" aria-label="Inputs">
+      <h2>Given data</h2>
+      <p class="sub">Yellow cells are inputs. Values match the Meeting 4 slides.</p>
+
+      <div class="frac">
+        <div class="top"><label for="frac" class="lbl">Usable battery energy</label><b id="fracOut">80%</b></div>
+        <input type="range" id="frac" min="0.60" max="0.90" step="0.01" value="0.80">
+        <div class="quick"><button class="btn" data-f="0.80">80%</button><button class="btn" data-f="0.75">75%</button></div>
+      </div>
+
+      <h3>Aircraft and loads</h3>
+      <div class="field"><label for="dry">Dry aircraft mass</label><input type="number" id="dry" step="0.001" value="0.713"><span class="u">kg</span></div>
+      <div class="field"><label for="pm">Payload mass</label><input type="number" id="pm" step="0.001" value="0.150"><span class="u">kg</span></div>
+      <div class="field"><label for="pp">Payload power</label><input type="number" id="pp" step="0.1" value="8"><span class="u">W</span></div>
+      <div class="field"><label for="av">Avionics power</label><input type="number" id="av" step="0.1" value="5"><span class="u">W</span></div>
+      <div class="field"><label for="volt">Battery voltage (6S nominal)</label><input type="number" id="volt" step="0.1" value="22.2"><span class="u">V</span></div>
+      <div class="field"><label for="g">Gravity</label><input type="number" id="g" step="0.01" value="9.81"><span class="u">m/s²</span></div>
+
+      <h3>Battery packs</h3>
+      <table class="mini">
+        <thead><tr><th>Pack</th><th>Capacity (mAh)</th><th>Mass (kg)</th></tr></thead>
+        <tbody>
+          <tr><td>35</td><td><input type="number" id="cap35" value="3500" step="100" aria-label="3500 pack capacity"></td><td><input type="number" id="m35" value="0.522" step="0.001" aria-label="3500 pack mass"></td></tr>
+          <tr><td>45</td><td><input type="number" id="cap45" value="4500" step="100" aria-label="4500 pack capacity"></td><td><input type="number" id="m45" value="0.696" step="0.001" aria-label="4500 pack mass"></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Propeller power curves</h3>
+      <table class="mini">
+        <thead><tr><th>Thrust per rotor (N)</th><th>P1 (W)</th><th>P2 (W)</th></tr></thead>
+        <tbody id="curveBody"></tbody>
+      </table>
+      <table class="mini" style="margin-top:8px">
+        <thead><tr><th>Peak values</th><th>P1</th><th>P2</th></tr></thead>
+        <tbody>
+          <tr><td>Max thrust (N)</td><td><input type="number" id="tm1" value="12" step="0.1" aria-label="P1 max thrust"></td><td><input type="number" id="tm2" value="13" step="0.1" aria-label="P2 max thrust"></td></tr>
+          <tr><td>Max current (A)</td><td><input type="number" id="im1" value="30" step="0.1" aria-label="P1 max current"></td><td><input type="number" id="im2" value="34" step="0.1" aria-label="P2 max current"></td></tr>
+        </tbody>
+      </table>
+      <p class="note">P1 and P2 are illustrative 7-inch teaching propellers, not specific products.</p>
+
+      <h3>Limits</h3>
+      <div class="field"><label for="target">Hover time target</label><input type="number" id="target" step="0.5" value="12"><span class="u">min</span></div>
+      <div class="field"><label for="twmin">Minimum thrust to weight</label><input type="number" id="twmin" step="0.1" value="2.0"><span class="u">ratio</span></div>
+      <div class="field"><label for="esc">ESC current limit</label><input type="number" id="esc" step="1" value="45"><span class="u">A</span></div>
+      <div style="margin-top:12px"><button class="btn" id="resetAll">Reset to slide values</button></div>
+    </aside>
+
+    <!-- RESULTS -->
+    <div style="display:grid; gap:16px; min-width:0">
+      <section class="card" aria-label="Results">
+        <h2>Results for each configuration</h2>
+        <p class="sub" id="groupNote"></p>
+        <div class="scroll"><table class="res" id="resTable"></table></div>
+        <div class="practice-bar" id="practiceBar" hidden>
+          <span>Practice mode: type your own answers for your group's two columns. ✓ means within 0.5% of the calculated value.</span>
+          <button class="btn" id="reveal">Show answers</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Plots">
+        <div class="plots">
+          <div>
+            <h2>Hover time vs usable energy</h2>
+            <p class="sub">Each line is one configuration. Hover over the plot to read values.</p>
+            <div class="plot" id="p1"><svg id="svg1" viewBox="0 0 460 280" role="img" aria-label="Hover time against usable energy fraction for four configurations"></svg><div class="tip" id="tip1" hidden></div></div>
+            <div class="legend" id="leg1"></div>
+          </div>
+          <div>
+            <h2>Where each case sits on the power curve</h2>
+            <p class="sub">Dots mark the hover thrust per rotor. Power is read between the two nearest table points.</p>
+            <div class="plot" id="p2"><svg id="svg2" viewBox="0 0 460 280" role="img" aria-label="Power per rotor against thrust per rotor for P1 and P2, with hover points"></svg><div class="tip" id="tip2" hidden></div></div>
+            <div class="legend" id="leg2"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Step-by-step working">
+        <div class="workhead">
+          <h2>Step-by-step working</h2>
+          <div class="hctl"><span class="lbl" id="cfgLbl">Show</span><div class="seg" id="cfgSeg" role="group" aria-labelledby="cfgLbl"></div></div>
+        </div>
+        <p class="sub" id="workNote">The same steps you would write in the workbook, with the numbers filled in.</p>
+        <div class="work" id="work"></div>
+      </section>
+
+      <footer>Teaching model only. P1 and P2 curves and peak values are constructed examples, not measured data. Passing these screens does not confirm that a real battery, wiring or ESC setup is suitable.</footer>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const DEFAULTS = {};
+  const CURVE0 = [[3, 60, 64], [4, 88, 90], [5, 120, 119], [6, 158, 154]];
+  const CFGS = [
+    { key: '35-P1', pack: '35', prop: 1, color: 'var(--c1)' },
+    { key: '35-P2', pack: '35', prop: 2, color: 'var(--c2)' },
+    { key: '45-P1', pack: '45', prop: 1, color: 'var(--c3)' },
+    { key: '45-P2', pack: '45', prop: 2, color: 'var(--c4)' }
+  ];
+  const GROUPS = {
+    all: { cols: ['35-P1', '35-P2', '45-P1', '45-P2'], note: 'All four configurations.' },
+    A: { cols: ['35-P1', '45-P1'], note: 'Group A: compare the 3500 and 4500 mAh packs with propeller P1 held fixed.' },
+    B: { cols: ['35-P2', '45-P2'], note: 'Group B: compare the 3500 and 4500 mAh packs with propeller P2 held fixed.' },
+    C: { cols: ['35-P1', '35-P2'], note: 'Group C: compare propellers P1 and P2 with the 3500 mAh pack held fixed.' },
+    D: { cols: ['45-P1', '45-P2'], note: 'Group D: compare propellers P1 and P2 with the 4500 mAh pack held fixed.' }
+  };
+  let group = 'C', workCfg = '35-P1', practice = true, revealed = false;
+  const answers = {};
+
+  // build curve inputs
+  const cb = $('curveBody');
+  CURVE0.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r[0]}</td><td><input type="number" id="c1_${i}" value="${r[1]}" step="1" aria-label="P1 power at ${r[0]} N"></td><td><input type="number" id="c2_${i}" value="${r[2]}" step="1" aria-label="P2 power at ${r[0]} N"></td>`;
+    cb.appendChild(tr);
+  });
+  document.querySelectorAll('aside input').forEach(el => { DEFAULTS[el.id] = el.value; });
+
+  const num = id => parseFloat($(id).value);
+
+  function inputs() {
+    return {
+      frac: num('frac'), dry: num('dry'), pm: num('pm'), pp: num('pp'), av: num('av'), V: num('volt'), g: num('g'),
+      packs: { '35': { cap: num('cap35'), m: num('m35') }, '45': { cap: num('cap45'), m: num('m45') } },
+      curve: CURVE0.map((r, i) => [r[0], num('c1_' + i), num('c2_' + i)]),
+      tmax: { 1: num('tm1'), 2: num('tm2') }, imax: { 1: num('im1'), 2: num('im2') },
+      target: num('target'), twmin: num('twmin'), esc: num('esc')
+    };
+  }
+
+  function interp(curve, col, T) {
+    const xs = curve.map(r => r[0]);
+    if (!(T >= xs[0] && T <= xs[xs.length - 1])) return null;
+    let i = 0;
+    while (i < curve.length - 2 && T > curve[i + 1][0]) i++;
+    const a = curve[i], b = curve[i + 1];
+    const f = (T - a[0]) / (b[0] - a[0]);
+    return { lo: a[0], hi: b[0], plo: a[col], phi: b[col], f, p: a[col] + f * (b[col] - a[col]) };
+  }
+
+  function compute(I, c, fracOverride) {
+    const frac = fracOverride != null ? fracOverride : I.frac;
+    const pack = I.packs[c.pack];
+    const mass = I.dry + pack.m + I.pm;
+    const W = mass * I.g;
+    const T = W / 4;
+    const ip = interp(I.curve, c.prop, T);
+    const aux = I.pp + I.av;
+    const prot = ip ? ip.p : null;
+    const ptot = ip ? 4 * prot + aux : null;
+    const Enom = pack.cap / 1000 * I.V;
+    const Euse = Enom * frac;
+    const time = ptot ? Euse / ptot * 60 : null;
+    const tw = 4 * I.tmax[c.prop] / W;
+    const ipk = I.imax[c.prop];
+    return { c, pack, mass, W, T, ip, aux, prot, ptot, Enom, Euse, frac, time, tw, ipk,
+      okTime: time != null && time >= I.target, okTW: tw >= I.twmin, okEsc: ipk <= I.esc };
+  }
+
+  const ROWS = [
+    { sect: 'Mass and thrust' },
+    { k: 'mass', label: 'All-up mass', u: 'kg', d: 3 },
+    { k: 'W', label: 'Weight', u: 'N', d: 2 },
+    { k: 'T', label: 'Hover thrust per rotor', u: 'N', d: 3 },
+    { sect: 'Power' },
+    { k: 'prot', label: 'Electrical power per rotor', u: 'W', d: 2 },
+    { k: 'aux', label: 'Payload + avionics', u: 'W', d: 1, given: true },
+    { k: 'ptot', label: 'Total electrical power', u: 'W', d: 2 },
+    { sect: 'Energy and time' },
+    { k: 'Enom', label: 'Nominal battery energy', u: 'Wh', d: 2 },
+    { k: 'Euse', label: 'Usable battery energy', u: 'Wh', d: 2 },
+    { k: 'time', label: 'Estimated hover time', u: 'min', d: 2, key: true },
+    { sect: 'Checks' },
+    { k: 'tw', label: 'Thrust to weight', u: 'ratio', d: 2 },
+    { k: 'ipk', label: 'Peak current per ESC', u: 'A', d: 1, given: true },
+    { chk: 'okTime', label: 'Hover time ≥ target' },
+    { chk: 'okTW', label: 'Thrust to weight ≥ minimum' },
+    { chk: 'okEsc', label: 'ESC current ≤ limit' }
+  ];
+
+  function fmt(x, d) { return x == null || !isFinite(x) ? '—' : x.toFixed(d); }
+  function chip(ok) { return ok ? '<span class="chip pass">PASS</span>' : '<span class="chip fail">FAIL</span>'; }
+
+  function renderTable(I, R) {
+    const sel = GROUPS[group].cols;
+    const isSel = k => group === 'all' || sel.includes(k);
+    let h = '<thead><tr><th>Quantity</th>';
+    R.forEach(r => {
+      const p = r.c.pack === '35' ? I.packs['35'].cap : I.packs['45'].cap;
+      h += `<th class="${isSel(r.c.key) && group !== 'all' ? 'sel' : ''} ${isSel(r.c.key) ? '' : 'dim'}"><span class="swatch" style="background:${r.c.color}"></span>${r.c.key}<small>${p} mAh · P${r.c.prop}</small></th>`;
+    });
+    h += '<th>Unit</th></tr></thead><tbody>';
+    ROWS.forEach(row => {
+      if (row.sect) { h += `<tr class="sect"><td colspan="${R.length + 2}">${row.sect}</td></tr>`; return; }
+      h += `<tr class="${row.key ? 'key' : ''}"><td>${row.label}</td>`;
+      R.forEach(r => {
+        const cls = (isSel(r.c.key) ? '' : 'dim') + (isSel(r.c.key) && group !== 'all' ? ' sel' : '');
+        if (row.chk) {
+          const blank = practice && !revealed && isSel(r.c.key);
+          h += `<td class="${cls}">${blank ? '<span class="dim">?</span>' : (row.chk === 'okTime' && r.time == null ? '<span class="oor">OUT OF RANGE</span>' : chip(r[row.chk]))}</td>`;
+          return;
+        }
+        const v = r[row.k];
+        if (row.k === 'prot' && !r.ip) { h += `<td class="${cls}"><span class="oor">OUT OF RANGE</span></td>`; return; }
+        if (practice && !row.given && isSel(r.c.key)) {
+          const id = `ans_${r.c.key}_${row.k}`;
+          const prev = answers[id] != null ? answers[id] : '';
+          const shown = revealed ? fmt(v, row.d) : prev;
+          h += `<td class="${cls}"><input class="ans" type="number" step="any" id="${id}" data-v="${v}" value="${shown}" aria-label="${row.label}, ${r.c.key}"><span class="mark" id="m_${id}"></span></td>`;
+        } else {
+          h += `<td class="${cls}">${fmt(v, row.d)}</td>`;
+        }
+      });
+      h += `<td class="u">${row.u || ''}</td></tr>`;
+    });
+    h += '</tbody>';
+    $('resTable').innerHTML = h;
+    $('resTable').querySelectorAll('input.ans').forEach(inp => {
+      inp.addEventListener('input', () => { answers[inp.id] = inp.value; markAns(inp); });
+      markAns(inp);
+    });
+  }
+  function markAns(inp) {
+    const m = $('m_' + inp.id); if (!m) return;
+    const v = parseFloat(inp.dataset.v), a = parseFloat(inp.value);
+    if (inp.value === '' || !isFinite(a)) { m.textContent = ''; m.className = 'mark'; return; }
+    const ok = Math.abs(a - v) <= Math.max(0.005 * Math.abs(v), 0.006);
+    m.textContent = ok ? '✓' : '✗'; m.className = 'mark ' + (ok ? 'ok' : 'no');
+  }
+
+  // ---------- plots ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function niceTicks(lo, hi, n) {
+    const span = hi - lo, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag;
+    const step = (r >= 5 ? 10 : r >= 2 ? 5 : r >= 1 ? 2 : 1) * mag;
+    const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10));
+    return t;
+  }
+  const BOX = { L: 44, R: 14, T: 12, B: 36, W: 460, H: 280 };
+
+  function plotTime(I) {
+    const svg = $('svg1'); svg.innerHTML = '';
+    const fx0 = 0.6, fx1 = 0.9;
+    const series = CFGS.map(c => ({ c, pts: [] }));
+    for (let f = fx0; f <= fx1 + 1e-9; f += 0.01) series.forEach(s => { const r = compute(I, s.c, f); if (r.time != null) s.pts.push([f, r.time]); });
+    const ys = series.flatMap(s => s.pts.map(p => p[1])).concat([I.target]);
+    if (!ys.length) return;
+    let y0 = Math.floor(Math.min(...ys) - 0.5), y1 = Math.ceil(Math.max(...ys) + 0.5);
+    const px = f => BOX.L + (f - fx0) / (fx1 - fx0) * (BOX.W - BOX.L - BOX.R);
+    const py = t => BOX.T + (1 - (t - y0) / (y1 - y0)) * (BOX.H - BOX.T - BOX.B);
+    niceTicks(y0, y1, 5).forEach(t => { el('line', { x1: BOX.L, x2: BOX.W - BOX.R, y1: py(t), y2: py(t), class: 'gridl' }, svg); el('text', { x: BOX.L - 6, y: py(t) + 4, 'text-anchor': 'end' }, svg).textContent = t; });
+    [0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9].forEach(f => { el('text', { x: px(f), y: BOX.H - BOX.B + 16, 'text-anchor': 'middle' }, svg).textContent = Math.round(f * 100) + '%'; });
+    el('line', { x1: BOX.L, x2: BOX.W - BOX.R, y1: BOX.H - BOX.B, y2: BOX.H - BOX.B, class: 'axis' }, svg);
+    el('text', { x: (BOX.L + BOX.W - BOX.R) / 2, y: BOX.H - 4, 'text-anchor': 'middle' }, svg).textContent = 'Usable fraction of battery energy';
+    el('text', { x: 12, y: (BOX.T + BOX.H - BOX.B) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(BOX.T + BOX.H - BOX.B) / 2})` }, svg).textContent = 'Hover time (min)';
+    // target band
+    el('rect', { x: BOX.L, y: BOX.T, width: BOX.W - BOX.L - BOX.R, height: Math.max(0, py(I.target) - BOX.T), fill: 'var(--pass)', 'fill-opacity': 0.06 }, svg);
+    el('line', { x1: BOX.L, x2: BOX.W - BOX.R, y1: py(I.target), y2: py(I.target), stroke: 'var(--ink)', 'stroke-dasharray': '5 4', 'stroke-width': 1.5 }, svg);
+    el('text', { x: BOX.W - BOX.R - 4, y: py(I.target) - 5, 'text-anchor': 'end', class: 't' }, svg).textContent = `Target ${I.target} min`;
+    // current fraction marker
+    el('line', { x1: px(I.frac), x2: px(I.frac), y1: BOX.T, y2: BOX.H - BOX.B, stroke: 'var(--muted)', 'stroke-width': 1 }, svg);
+    const sel = GROUPS[group].cols;
+    series.forEach(s => {
+      const on = group === 'all' || sel.includes(s.c.key);
+      const d = s.pts.map((p, i) => (i ? 'L' : 'M') + px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1)).join(' ');
+      el('path', { d, fill: 'none', stroke: s.c.color, 'stroke-width': on ? 2.5 : 1.25, 'stroke-opacity': on ? 1 : 0.35 }, svg);
+      const r = compute(I, s.c);
+      if (r.time != null) el('circle', { cx: px(I.frac), cy: py(r.time), r: on ? 4.5 : 3, fill: s.c.color, stroke: 'var(--panel)', 'stroke-width': 1.5, 'fill-opacity': on ? 1 : 0.4 }, svg);
+    });
+    const hit = el('rect', { x: BOX.L, y: BOX.T, width: BOX.W - BOX.L - BOX.R, height: BOX.H - BOX.T - BOX.B, fill: 'transparent' }, svg);
+    const guide = el('line', { x1: 0, x2: 0, y1: BOX.T, y2: BOX.H - BOX.B, stroke: 'var(--accent)', 'stroke-width': 1, visibility: 'hidden' }, svg);
+    const tip = $('tip1');
+    function move(ev) {
+      const rect = svg.getBoundingClientRect(), sx = (ev.clientX - rect.left) / rect.width * BOX.W;
+      let f = fx0 + (sx - BOX.L) / (BOX.W - BOX.L - BOX.R) * (fx1 - fx0); f = Math.min(fx1, Math.max(fx0, Math.round(f * 100) / 100));
+      guide.setAttribute('x1', px(f)); guide.setAttribute('x2', px(f)); guide.setAttribute('visibility', 'visible');
+      const lines = CFGS.map(c => { const r = compute(I, c, f); return `<span style="color:${c.color}">■</span> ${c.key}: ${r.time != null ? r.time.toFixed(2) + ' min' : '—'}`; });
+      tip.innerHTML = `<b>${Math.round(f * 100)}% usable</b><br>` + lines.join('<br>');
+      tip.hidden = false; tip.style.left = (px(f) / BOX.W * rect.width) + 'px'; tip.style.top = (BOX.T / BOX.H * rect.height + 4) + 'px';
+      tip.style.transform = px(f) > BOX.W * 0.7 ? 'translate(-105%, 0)' : 'translate(5%, 0)';
+    }
+    hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+    hit.addEventListener('pointerleave', () => { tip.hidden = true; guide.setAttribute('visibility', 'hidden'); });
+    $('leg1').innerHTML = CFGS.map(c => `<span><span class="swatch" style="background:${c.color}"></span>${c.key}</span>`).join('') + '<span>Dashed line: target · Grey line: current usable %</span>';
+  }
+
+  function plotCurve(I) {
+    const svg = $('svg2'); svg.innerHTML = '';
+    const xs = I.curve.map(r => r[0]);
+    const x0 = xs[0], x1 = xs[xs.length - 1];
+    const ys = I.curve.flatMap(r => [r[1], r[2]]).filter(isFinite);
+    const y0 = Math.floor(Math.min(...ys) / 20) * 20, y1 = Math.ceil(Math.max(...ys) / 20) * 20;
+    const px = x => BOX.L + (x - x0) / (x1 - x0) * (BOX.W - BOX.L - BOX.R);
+    const py = y => BOX.T + (1 - (y - y0) / (y1 - y0)) * (BOX.H - BOX.T - BOX.B);
+    niceTicks(y0, y1, 5).forEach(t => { el('line', { x1: BOX.L, x2: BOX.W - BOX.R, y1: py(t), y2: py(t), class: 'gridl' }, svg); el('text', { x: BOX.L - 6, y: py(t) + 4, 'text-anchor': 'end' }, svg).textContent = t; });
+    xs.forEach(x => { el('line', { x1: px(x), x2: px(x), y1: BOX.T, y2: BOX.H - BOX.B, class: 'gridl' }, svg); el('text', { x: px(x), y: BOX.H - BOX.B + 16, 'text-anchor': 'middle' }, svg).textContent = x; });
+    el('line', { x1: BOX.L, x2: BOX.W - BOX.R, y1: BOX.H - BOX.B, y2: BOX.H - BOX.B, class: 'axis' }, svg);
+    el('text', { x: (BOX.L + BOX.W - BOX.R) / 2, y: BOX.H - 4, 'text-anchor': 'middle' }, svg).textContent = 'Thrust per rotor (N)';
+    el('text', { x: 12, y: (BOX.T + BOX.H - BOX.B) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(BOX.T + BOX.H - BOX.B) / 2})` }, svg).textContent = 'Electrical power per rotor (W)';
+    const PCOL = { 1: 'var(--ink)', 2: 'var(--muted)' };
+    [1, 2].forEach(col => {
+      const d = I.curve.map((r, i) => (i ? 'L' : 'M') + px(r[0]) + ' ' + py(r[col])).join(' ');
+      el('path', { d, fill: 'none', stroke: PCOL[col], 'stroke-width': 2, 'stroke-dasharray': col === 2 ? '6 4' : 'none' }, svg);
+      I.curve.forEach(r => el('rect', { x: px(r[0]) - 3, y: py(r[col]) - 3, width: 6, height: 6, fill: 'var(--panel)', stroke: PCOL[col], 'stroke-width': 1.5 }, svg));
+    });
+    const sel = GROUPS[group].cols, tip = $('tip2');
+    CFGS.forEach(c => {
+      const r = compute(I, c); if (!r.ip) return;
+      const on = group === 'all' || sel.includes(c.key);
+      const dot = el('circle', { cx: px(r.T), cy: py(r.prot), r: on ? 6 : 4, fill: c.color, stroke: 'var(--panel)', 'stroke-width': 2, 'fill-opacity': on ? 1 : 0.4, tabindex: 0 }, svg);
+      const show = () => {
+        const rect = svg.getBoundingClientRect();
+        tip.innerHTML = `<b>${c.key}</b><br>${r.T.toFixed(3)} N → ${r.prot.toFixed(2)} W per rotor<br>Between ${r.ip.lo} N (${r.ip.plo} W) and ${r.ip.hi} N (${r.ip.phi} W)`;
+        tip.hidden = false; tip.style.left = (px(r.T) / BOX.W * rect.width) + 'px'; tip.style.top = (py(r.prot) / BOX.H * rect.height - 8) + 'px'; tip.style.transform = 'translate(-50%, -100%)';
+      };
+      dot.addEventListener('pointerenter', show); dot.addEventListener('focus', show);
+      dot.addEventListener('pointerleave', () => tip.hidden = true); dot.addEventListener('blur', () => tip.hidden = true);
+    });
+    $('leg2').innerHTML = '<span><span class="swatch" style="background:var(--ink)"></span>P1 curve (solid)</span><span><span class="swatch" style="background:var(--muted)"></span>P2 curve (dashed)</span>' +
+      CFGS.map(c => `<span><span class="swatch" style="background:${c.color};border-radius:50%"></span>${c.key}</span>`).join('');
+  }
+
+  // ---------- working ----------
+  function renderWork(I) {
+    const c = CFGS.find(x => x.key === workCfg), r = compute(I, c);
+    const hide = practice && !revealed && (group === 'all' || GROUPS[group].cols.includes(c.key));
+    $('workNote').textContent = hide
+      ? 'Practice mode is on, so the numbers for your group are hidden. The method is shown; fill in the table above, then press Show answers.'
+      : 'The same steps you would write in the workbook, with the numbers filled in.';
+    const v = (x, d) => hide ? '?' : fmt(x, d);
+    const pct = Math.round(r.frac * 100);
+    const steps = [
+      ['Add up the mass', 'Everything the drone carries: frame and electronics, battery, payload.',
+        `mass = dry + battery + payload\n     = ${I.dry} + ${r.pack.m} + ${I.pm} = ${v(r.mass, 3)} kg`],
+      ['Convert mass to weight', 'Weight is the force the rotors must hold up.',
+        `weight = mass × g = ${v(r.mass, 3)} × ${I.g} = ${v(r.W, 2)} N`],
+      ['Split the weight over four rotors', 'In a steady hover each rotor carries a quarter of the weight.',
+        `thrust per rotor = weight ÷ 4 = ${v(r.W, 2)} ÷ 4 = ${v(r.T, 3)} N`],
+      ['Read the power from the curve', 'The P' + c.prop + ' table only has values at whole newtons, so interpolate between the two points on either side.',
+        r.ip ? `${r.ip.lo} N → ${r.ip.plo} W and ${r.ip.hi} N → ${r.ip.phi} W\nfraction = (${v(r.T, 3)} − ${r.ip.lo}) ÷ (${r.ip.hi} − ${r.ip.lo}) = ${v(r.ip.f, 3)}\npower per rotor = ${r.ip.plo} + ${v(r.ip.f, 3)} × (${r.ip.phi} − ${r.ip.plo}) = ${v(r.prot, 2)} W`
+             : `Thrust per rotor is outside the ${I.curve[0][0]}–${I.curve[I.curve.length - 1][0]} N table, so the curve cannot be used.`],
+      ['Add up the electrical load', 'Four rotors plus the payload and avionics, which also draw from the battery.',
+        `total power = 4 × rotor + payload + avionics\n            = 4 × ${v(r.prot, 2)} + ${I.pp} + ${I.av} = ${v(r.ptot, 2)} W`],
+      ['Find the battery energy', 'Capacity is in mAh, so divide by 1000 to get Ah, then multiply by voltage.',
+        `nominal energy = (${r.pack.cap} ÷ 1000) Ah × ${I.V} V = ${v(r.Enom, 2)} Wh`],
+      ['Keep only the usable part', 'A LiPo is not drained to zero. Use ' + pct + '% of the nominal energy.',
+        `usable energy = ${r.frac.toFixed(2)} × ${v(r.Enom, 2)} = ${v(r.Euse, 2)} Wh`],
+      ['Work out the hover time', 'Energy ÷ power gives hours; multiply by 60 for minutes.',
+        `hover time = usable energy ÷ total power × 60\n           = ${v(r.Euse, 2)} ÷ ${v(r.ptot, 2)} × 60 = ${v(r.time, 2)} min`],
+      ['Check the limits', 'Thrust to weight compares the maximum thrust of all four rotors with the weight.',
+        `hover time ${v(r.time, 2)} min vs target ${I.target} min → ${hide ? '?' : (r.okTime ? 'PASS' : 'FAIL')}\nthrust to weight = 4 × ${I.tmax[c.prop]} ÷ ${v(r.W, 2)} = ${v(r.tw, 2)} vs ${I.twmin} → ${hide ? '?' : (r.okTW ? 'PASS' : 'FAIL')}\npeak ESC current ${r.ipk} A vs limit ${I.esc} A → ${r.okEsc ? 'PASS' : 'FAIL'}`]
+    ];
+    $('work').innerHTML = steps.map((s, i) => `<div class="step"><div class="n">${i + 1}</div><div><div class="what">${s[0]}</div><div class="why">${s[1]}</div><code>${s[2]}</code></div></div>`).join('');
+  }
+
+  function renderCfgSeg() {
+    const seg = $('cfgSeg');
+    const list = group === 'all' ? CFGS.map(c => c.key) : GROUPS[group].cols;
+    if (!list.includes(workCfg)) workCfg = list[0];
+    seg.innerHTML = list.map(k => `<button data-c="${k}" aria-pressed="${k === workCfg}">${k}</button>`).join('');
+    seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { workCfg = b.dataset.c; renderAll(); }));
+  }
+
+  function renderAll() {
+    const I = inputs();
+    $('fracOut').textContent = Math.round(I.frac * 100) + '%';
+    $('groupNote').textContent = GROUPS[group].note + ' Usable energy is set to ' + Math.round(I.frac * 100) + '%.';
+    $('practiceBar').hidden = !practice;
+    $('reveal').textContent = revealed ? 'Hide answers' : 'Show answers';
+    const R = CFGS.map(c => compute(I, c));
+    renderTable(I, R); plotTime(I); plotCurve(I); renderCfgSeg(); renderWork(I);
+  }
+
+  // events
+  document.querySelectorAll('aside input').forEach(inp => inp.addEventListener('input', renderAll));
+  document.querySelectorAll('.quick .btn').forEach(b => b.addEventListener('click', () => { $('frac').value = b.dataset.f; renderAll(); }));
+  $('groupSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    group = b.dataset.g;
+    $('groupSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderAll();
+  }));
+  $('practice').addEventListener('change', e => { practice = e.target.checked; revealed = false; renderAll(); });
+  $('reveal').addEventListener('click', () => { revealed = !revealed; renderAll(); });
+  $('resetAll').addEventListener('click', () => { for (const id in DEFAULTS) $(id).value = DEFAULTS[id]; renderAll(); });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

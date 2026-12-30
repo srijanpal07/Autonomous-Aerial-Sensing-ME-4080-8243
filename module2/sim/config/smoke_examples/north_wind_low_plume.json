@@ -1,0 +1,9 @@
+{
+  "_comment": "Module 2 smoke and PM sensor settings. Load in Gazebo (panel Smoke and PM sensor > Load) or with ./module2 smoke load FILE. Settings left out = defaults.",
+  "smoke": {
+    "flow_direction_deg": 0.0,
+    "source_east_m": 120.0,
+    "source_north_m": 40.0,
+    "rise_angle_deg": 8.0
+  }
+}

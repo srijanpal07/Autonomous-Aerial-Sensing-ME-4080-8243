@@ -1,0 +1,569 @@
+#!/usr/bin/env bash
+# module2 – starts the Module 2 simulation.   List of commands: ./module2 help
+#
+# Three programs work together:
+#   Gazebo           the simulated world and the drone's physics
+#   PX4              the autopilot software that flies the drone
+#   QGroundControl   the ground station: map, take-off, landing
+#
+# Everything below can also be typed by hand; the Meeting 1 web page shows how.
+# Sections:  1 Folders            4 Commands: PX4 and QGroundControl   7 Our plugins and panels
+#            2 Gazebo settings    5 Commands: everything in one step   8 Helpers
+#            3 Commands: worlds   6 Commands: view, record and stop    9 Help   10 Run the command
+
+
+# ==== 1. Folders ==============================================================
+
+SIM="$(cd "$(dirname "$0")" && pwd)"                 # this folder (module2/sim)
+PX4="${PX4_DIR:-$HOME/px4-module2/PX4-Autopilot}"    # PX4, downloaded and built once
+PX4_BUILD="$PX4/build/px4_sitl_default"              # the built PX4 program
+PLUGINS="$SIM/build/plugins/lib"                     # our own Gazebo plugins (section 7)
+GUI="$SIM/gui/module2_gui.config"                    # layout of the Gazebo window
+mkdir -p "$SIM/logs"
+
+# Ubuntu 22.04: Gazebo and PX4 are in a container with Ubuntu 24.04 (setup/container_2204.sh). Go on in there.
+CONTAINER="${MODULE2_CONTAINER:-module2sim}"
+if [ ! -e /run/.containerenv ] && command -v podman >/dev/null && podman container exists "$CONTAINER"; then
+  [ "$1" != check ] || export MODULE2_POWER_MODE="$(powerprofilesctl get 2>/dev/null)"     # cannot be seen from inside
+  # The container cannot open the web browser or a picture. It writes them into this list; they are opened out here.
+  export MODULE2_OPEN_LIST="$SIM/logs/.open.$$"
+  env -u PYTHONPATH -u LD_LIBRARY_PATH PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+    distrobox enter "$CONTAINER" -- "$SIM/module2" "$@"
+  code=$?
+  if [ -f "$MODULE2_OPEN_LIST" ]; then
+    while read -r what; do xdg-open "$what" >/dev/null 2>&1 & done < "$MODULE2_OPEN_LIST"
+    rm -f "$MODULE2_OPEN_LIST"
+  fi
+  exit $code
+fi
+
+
+# ==== 2. Gazebo settings ======================================================
+# Gazebo reads these when it starts. By hand: type them in every new terminal.
+
+# Where to find models: ours first, then PX4's drones. Both appear in the Model library.
+export GZ_SIM_RESOURCE_PATH="$SIM/models:$PX4/Tools/simulation/gz/models"
+# Where to find plugins: PX4's (camera video, optical flow), then ours (smoke, PM sensor).
+export GZ_SIM_SYSTEM_PLUGIN_PATH="$PX4_BUILD/src/modules/simulation/gz_plugins:$PLUGINS"
+export GZ_GUI_PLUGIN_PATH="$PLUGINS"
+# What every world gets: physics, sensors, smoke particles.
+export GZ_SIM_SERVER_CONFIG_PATH="$SIM/config/server.config"
+# Talk only to programs on this computer, not to other laptops in the room.
+export GZ_IP=127.0.0.1
+# Folder where the smoke panel's Load / Save buttons open.
+export MODULE2_SIM="$SIM"
+
+# The fire models need this folder's full path written into them.
+# (Only when it changed, and in one move: a starting Gazebo must never read a half-written file.)
+for t in "$SIM"/models/*/model.sdf.in; do
+  sed "s#@MODULE2_DIR@#$SIM#g" "$t" > "$t.$$"
+  if cmp -s "$t.$$" "${t%.in}"; then rm -f "$t.$$"; else mv -f "$t.$$" "${t%.in}"; fi
+done
+
+# The course laptops have two graphics chips. Draw on the faster one, the NVIDIA card.
+# (Does nothing on a computer without one.)
+use_nvidia() {
+  local nvidia=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+  nvidia-smi >/dev/null 2>&1 && [ -f "$nvidia" ] || return 0
+  export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __EGL_VENDOR_LIBRARY_FILENAMES="$nvidia"
+}
+
+
+# ==== 3. Commands: worlds =====================================================
+
+# new_world: the empty world, to build a scene
+cmd_new_world() {
+  [ -z "$1" ] || { echo "new_world takes no name. To open '$1': ./module2 open_world $1" >&2; exit 1; }
+  cmd_open_world empty
+}
+
+# open_world NAME: a supplied or saved world, without PX4
+cmd_open_world() {
+  [ -n "$1" ] || { echo "Which world?  ./module2 open_world NAME" >&2; list_worlds >&2; exit 1; }
+  local file; file=$(world_file "$1") || exit 1
+  stop_all; fix_saved_worlds; build_plugins; check_drone; use_nvidia
+  trap fix_saved_worlds EXIT                         # also when the window closes, after saving
+  load_settings "$SETTINGS"
+  gz sim -r --gui-config "$(gui_config "$file")" "$file"        # -r: start running, not paused
+}
+
+
+# ==== 4. Commands: PX4 and QGroundControl =====================================
+
+# start_px4: PX4 for the drone in the open world
+cmd_start_px4() {
+  local world drone
+  # start_sim runs PX4 itself. Stopping that one here would close Gazebo too.
+  if pgrep -x px4 >/dev/null && pgrep -f '/module2 start_sim' >/dev/null; then
+    echo "PX4 is already running: start_sim started it, in its own terminal. Next: ./module2 start_qgc"; exit 0
+  fi
+  world=$(running_world)
+  [ -n "$world" ] || { echo "No world open. First: ./module2 new_world  or  ./module2 open_world NAME"; exit 1; }
+  drone=$(drone_in "$world")
+  [ -n "$drone" ] || { echo "No drone in '$world'. Add x500_gimbal (PX4 folder) or class_quad from the Model library, press play."; exit 1; }
+  # PX4 runs on Gazebo's clock. In a paused world it would stop halfway through its start and wait.
+  if timeout 5 gz topic -e -n1 -t "/world/$world/stats" | grep -q 'paused: true'; then
+    echo "The world was paused. Starting it: PX4 needs a running world."
+    gz service -s "/world/$world/control" --reqtype gz.msgs.WorldControl --reptype gz.msgs.Boolean --timeout 3000 --req 'pause: false' >/dev/null
+  fi
+  pkill -x px4; while pgrep -x px4 >/dev/null; do sleep 0.5; done    # a leftover PX4 blocks a new one
+  run_px4 "$world" "$drone"
+}
+
+# Run PX4 in this terminal until Ctrl+C:   run_px4 WORLD DRONE
+run_px4() {
+  local airframe=4001                                # PX4's settings for the x500 drone
+  [[ $2 == x500_gimbal* ]] && airframe=4019          # ... for the x500 with gimbal camera
+  if [[ $2 == class_quad* ]]; then                   # ... for our own drone (Meeting 4): PX4 needs a copy
+    airframe=22001
+    cp "$SIM/drones/22001_gz_class_quad" "$PX4_BUILD/etc/init.d-posix/airframes/" || exit 1
+  fi
+  echo "Starting PX4 for '$2' in world '$1'. Ctrl+C stops it."
+  cd "$PX4_BUILD/rootfs" || exit 1
+  # PX4 keeps the last mission, and how far it got, in this file. The same plan uploaded again after a restart
+  # would go on from there: after a finished flight the drone arms, but does not take off.
+  rm -f dataman
+  # Quicker flights than PX4's normal values, so class time is not spent waiting. PX4_PARAM_X sets
+  # PX4's parameter X at every start; QGroundControl shows them (Vehicle Configuration > Parameters).
+  export PX4_PARAM_MPC_ACC_HOR=6 PX4_PARAM_MPC_JERK_AUTO=20 PX4_PARAM_MPC_XY_TRAJ_P=1   # brisk corners (3, 4, 0.5)
+  export PX4_PARAM_MPC_XY_CRUISE=8       # m/s, speed of missions and of the return (5)
+  export PX4_PARAM_MPC_Z_V_AUTO_DN=3 PX4_PARAM_MPC_Z_VEL_MAX_DN=3    # m/s, way down (1.5)
+  export PX4_PARAM_RTL_RETURN_ALT=30     # m, height of the return; the trees are 17.5 m (60)
+  # STANDALONE = Gazebo is already running: connect to it, do not start another one.
+  PX4_GZ_STANDALONE=1 PX4_GZ_WORLD="$1" PX4_GZ_MODEL_NAME="$2" PX4_SYS_AUTOSTART=$airframe \
+    "$PX4_BUILD/bin/px4" -d "$PX4_BUILD/etc"
+}
+
+# start_qgc: QGroundControl; it finds PX4 by itself
+cmd_start_qgc() {
+  local app
+  if pgrep -f '/usr/bin/QGroundControl' >/dev/null; then echo "QGroundControl is already open. To start it again, close it first."; exit 1; fi
+  app=$(qgc_file) || exit 1
+  run_script qgc_settings.py                         # flight view, units, camera video
+  mkdir -p "$SIM"/missions/saved/{G1,G2,G3,G4,GTA}   # the groups save their plans here
+  chmod a-w "$SIM"/missions/*.plan                   # the supplied plans cannot be overwritten by mistake
+  # An OpenTX / EdgeTX transmitter on USB: QGroundControl takes it for a game controller and its throttle
+  # for a trigger, which has no lower half. This puts the four stick channels (roll, pitch, throttle, yaw)
+  # where QGroundControl expects the sticks of Mode 2.
+  export SDL_GAMECONTROLLERCONFIG="0300000009120000544f000011010000,Transmitter,\
+leftx:a3,lefty:a2~,rightx:a0,righty:a1~,\
+a:b0,b:b1,x:b3,y:b4,back:b10,guide:b12,start:b11,leftstick:b13,rightstick:b14,\
+leftshoulder:b6,rightshoulder:b7,platform:Linux"
+  echo "Starting $app (takes a few seconds)"
+  cd "$SIM/missions" || exit 1                       # its Open window first shows the folder it was started in
+  APPIMAGE_EXTRACT_AND_RUN=1 "$app"                  # unpack and run: works without FUSE
+}
+
+
+# ==== 5. Commands: everything in one step =====================================
+
+# start_sim [NAME] [--drone class_quad]: world + drone on the pad + PX4
+cmd_start_sim() {
+  local file world drone gazebo up=0.3               # up: start height; the launch pad is 0.1 m high
+  case "$DRONE" in ""|x500|x500_gimbal|class_quad) ;; *) echo "--drone: x500, x500_gimbal or class_quad" >&2; exit 1 ;; esac
+  file=$(world_file "${1:-forest}") || exit 1
+  stop_all; build_plugins; check_drone; use_nvidia
+
+  # Gazebo runs in the background; its messages go to logs/gazebo.log.
+  gz sim -r --gui-config "$(gui_config "$file")" "$file" > "$SIM/logs/gazebo.log" 2>&1 &
+  gazebo=$!
+  trap stop_all EXIT                                 # Ctrl+C here stops everything
+  wait_for_world
+
+  world=$(running_world); drone=$(drone_in "$world")
+  [ -n "$drone" ] || { drone="${DRONE:-x500_gimbal}"; [ "$drone" = class_quad ] && up=0.45; add_model "$world" "$drone" 0 0 $up; }
+  if [[ $drone == class_quad* ]] && ! grep -q 'model://gimbal' "$file"; then
+    add_model "$world" gimbal 1 0 0.5                # it jumps onto the drone
+  fi
+  if grep -q 'module2_plume' "$file"; then           # smoke world: everything for Meeting 2
+    grep -q 'module2_pm_sensor' "$file"   || add_model "$world" module2_pm_sensor 2 0 0.5
+    grep -q 'module2_camera_top' "$file"  || add_model "$world" module2_camera_top 145 130 190
+    grep -q 'module2_camera_side' "$file" || add_model "$world" module2_camera_side 145 10 45
+  fi
+
+  # Closing the Gazebo window stops PX4 too.
+  ( while kill -0 $gazebo 2>/dev/null; do sleep 1; done; pkill -x px4 ) &
+  load_settings "$SETTINGS"
+  run_px4 "$world" "$drone"
+}
+
+# Put a model from the Model library into the world:   add_model WORLD MODEL EAST NORTH UP
+add_model() {
+  gz service -s "/world/$1/create" --reqtype gz.msgs.EntityFactory --reptype gz.msgs.Boolean --timeout 10000 \
+    --req "sdf_filename: \"model://$2\", name: \"$2\", pose: {position: {x: $3, y: $4, z: $5}}" >/dev/null
+}
+
+
+# ==== 6. Commands: view, record and stop ======================================
+
+# view_follow [near|far|top]: the Gazebo view follows the drone. Same places as the follow camera (Cameras.cc).
+cmd_view_follow() {
+  local drone view="${1:-near}" back up              # metres behind and above the drone
+  case "$view" in
+    near) back=-6   up=3 ;;
+    far)  back=-30  up=15 ;;
+    top)  back=-0.1 up=40 ;;
+    *)    echo "view_follow: near, far or top"; exit 1 ;;
+  esac
+  drone=$(drone_in "$(running_world)")
+  [ -n "$drone" ] || { echo "No drone found."; exit 1; }
+  gz topic -t /gui/track -m gz.msgs.CameraTrack -p "track_mode: FOLLOW_LOOK_AT, \
+follow_target: {name: \"$drone\"}, track_target: {name: \"$drone\"}, \
+follow_offset: {x: $back, z: $up}, follow_pgain: 1, track_pgain: 1"
+  echo "The Gazebo view follows the drone: $view.  Other views: near, far, top.  Release: ./module2 view_free"
+}
+
+# view_free: move the view with the mouse again
+cmd_view_free() {
+  gz topic -t /gui/track -m gz.msgs.CameraTrack -p "track_mode: NONE"
+  # Without this the view stays tied to the drone, and zooming does nothing.
+  gz service -s /gui/follow --reqtype gz.msgs.StringMsg --reptype gz.msgs.Boolean --timeout 2000 --req 'data: ""' >/dev/null
+}
+
+# view_camera NAME: live picture of one camera, in its own window
+cmd_view_camera() {
+  local name="${1:-drone}" world topic window
+  world=$(running_world)
+  [ -n "$world" ] || { echo "No world open."; exit 1; }
+  topic=$(camera_topics "$world" | awk -v n="$name" '$1 == n { print $2; exit }')
+  [ -n "$topic" ] || { echo "No camera '$name' in the world. Cameras: $(camera_topics "$world" | cut -d' ' -f1 | paste -sd' ')"; exit 1; }
+  build_plugins; use_nvidia
+  window="$SIM/logs/.view_$name.config"
+  sed "s#@TOPIC@#$topic#; s#@NAME@#$name#g; s#@TITLE@#${name^} camera#" "$SIM/gui/camera_view.config" > "$window"
+  echo "Camera '$name' opens in its own window. Close the window when done."
+  gz gui -c "$window" > "$SIM/logs/view_$name.log" 2>&1 &
+}
+
+# view_pm: live PM readings in the web browser (in the background until stop_all)
+cmd_view_pm() {
+  pgrep -x px4 >/dev/null || { echo "PX4 is not running. First: ./module2 start_px4"; exit 1; }
+  pkill -f '/scripts/pm_l(ive|ogger)\.py'                 # an older live view
+  rm -f "$SIM"/logs/live_pm*
+  run_script pm_logger.py --out "$SIM/logs/live_pm.csv" > "$SIM/logs/live_pm.log" 2>&1 &
+  run_script pm_live.py --csv "$SIM/logs/live_pm.csv" "$@" > "$SIM/logs/live_view.log" 2>&1 &
+  echo "Live PM readings:  http://localhost:8765"
+  sleep 2
+  if [ -n "$MODULE2_NO_OPEN" ]; then return
+  elif [ -n "$MODULE2_OPEN_LIST" ]; then echo http://localhost:8765 >> "$MODULE2_OPEN_LIST"
+  else xdg-open http://localhost:8765 >/dev/null 2>&1 & fi
+}
+
+# record_camera, record_pm, record_all GROUP: scripts/record.py, in the background until
+# stop_record. With --duration it stays in this terminal until it has finished.
+cmd_record() {
+  local log="$SIM/logs/record.log" pid
+  [ -z "$(recording)" ] || { echo "Already recording. First: ./module2 stop_record"; exit 1; }
+  if [[ " $* " =~ \ (--duration|--help|-h)[\ =] ]]; then run_script record.py "$@"; return; fi
+  nohup "$SIM/.venv/bin/python" "$SIM/scripts/record.py" "$@" > "$log" 2>&1 &
+  pid=$!
+  while kill -0 $pid 2>/dev/null && ! grep -q '^Stop and save' "$log"; do sleep 0.2; done
+  grep -v '^nohup:' "$log"
+  kill -0 $pid 2>/dev/null                           # false (= error) when it stopped by itself
+}
+
+# stop_record: stop everything that is being recorded (all cameras and the PM sensor) and save it
+cmd_stop_record() {
+  local pid; pid=$(recording)
+  if [ -z "$pid" ]; then echo "Nothing is being recorded."; sed -n '/^Saved/,$p' "$SIM/logs/record.log" 2>/dev/null | sed '1s/^/Last one: /'; return; fi
+  kill -INT $pid
+  while [ -n "$(recording)" ]; do sleep 0.2; done
+  grep '^Could not' "$SIM/logs/record.log"
+  sed -n '/^Saved/,$p' "$SIM/logs/record.log"
+}
+
+# check: does everything of the four meetings work on this laptop? (scripts/check.py)
+cmd_check() {
+  [ -x "$SIM/.venv/bin/python" ] || { echo "Not installed yet. First:  bash setup/install_all.sh"; exit 1; }
+  use_nvidia                                         # the same graphics card as for Gazebo
+  cd "$SIM" || exit 1
+  exec .venv/bin/python scripts/check.py "$@"        # short path: stop_all must not find (and stop) it
+}
+
+# Process number of a running recording (empty if none).
+recording() { pgrep -f '/module2/sim/\.venv/bin/python .*/scripts/record\.py'; }
+
+# stop_all: scripts, PX4, Gazebo and camera windows - every one on this computer
+stop_all() {
+  pkill -f '^[^ ]*/module2/sim/\.venv/'; pkill -x px4; pkill -f '^gz sim'; pkill -f '^gz gui'
+  for _ in $(seq 20); do                             # give them 10 s to close properly
+    pgrep -x px4 >/dev/null || pgrep -f '^gz sim' >/dev/null || return
+    sleep 0.5
+  done
+  pkill -9 -x px4; pkill -9 -f '^gz sim'             # still there: force
+}
+
+
+# ==== 7. Our plugins and panels ===============================================
+# Cameras, smoke and PM sensor (plugins/).
+
+# Compile our plugins (plugins/) when they are missing or changed.   build_plugins [force]
+build_plugins() {
+  local src="$SIM/plugins" out="$SIM/build/plugins"
+  local built="$out/.built"                          # its date = the last good build
+  if [ "$1" != force ] && [ -f "$built" ] && [ -z "$(find "$src" -newer "$built")" ]; then return; fi
+
+  echo "Building our Gazebo plugins (cameras, smoke, PM sensor) ..."
+  # A build made when the repo was in another folder cannot be reused: start it again.
+  if [ -f "$out/CMakeCache.txt" ] && ! grep -qxF "CMAKE_HOME_DIRECTORY:INTERNAL=$src" "$out/CMakeCache.txt"; then
+    rm -rf "$SIM/build/plugins"
+  fi
+  cmake -S "$src" -B "$out" >/dev/null && cmake --build "$out" -j4 >/dev/null \
+    || { echo "Plugin build failed (see: cmake --build build/plugins)" >&2; return 1; }
+  touch "$built"
+}
+
+# Say so when the class quad's values were changed but not built (Meeting 4).
+check_drone() {
+  local list made
+  [ -f "$SIM/drones/class_quad.json" ] && [ -f "$SIM/models/class_quad/model.sdf" ] || run_script build_drone.py >/dev/null
+  made=$(grep -oP 'made from values \K\w+' "$SIM/models/class_quad/model.sdf")
+  for list in class_quad class_quad_finished; do      # built from the students' list, or from the finished one
+    [ $list = class_quad_finished ] && [ "$SIM/drones/class_quad.json" -nt "$SIM/models/class_quad/model.sdf" ] && continue
+    [ "$(md5sum < "$SIM/drones/$list.json" | cut -d' ' -f1)" = "$made" ] && return
+  done
+  echo "Note: drones/class_quad.json was changed. To use the new values:  ./module2 build_drone"
+}
+
+# Window layout for a world file. Extra panels: all with --panels, else those the world needs.
+gui_config() {
+  local out="$SIM/logs/.gui_panels.config" extra=()
+  if [ -n "$PANELS" ] || grep -q 'module2_camera' "$1"; then extra+=("$SIM/gui/camera_panel.xml"); fi
+  if [ -n "$PANELS" ] || grep -q 'module2_plume' "$1"; then extra+=("$SIM/gui/smoke_panel.xml"); fi
+  [ ${#extra[@]} -gt 0 ] || { echo "$GUI"; return; }
+  { sed '/<!-- Inspector -->/,$d' "$GUI"; cat "${extra[@]}"; sed -n '/<!-- Inspector -->/,$p' "$GUI"; } > "$out"
+  echo "$out"
+}
+
+# --settings FILE: wait until the smoke runs, then load the file (in the background).
+load_settings() {
+  [ -n "$1" ] || return 0
+  [ -f "$1" ] || { echo "Settings file '$1' not found." >&2; exit 1; }
+  local file; file=$(realpath "$1")
+  ( for _ in $(seq 60); do run_script smoke.py show >/dev/null 2>&1 && break; sleep 1; done
+    run_script smoke.py load "$file" ) &
+}
+
+
+# ==== 8. Helpers ==============================================================
+
+# Run one of our Python scripts:   run_script NAME.py [options]
+run_script() { "$SIM/.venv/bin/python" "$SIM/scripts/$1" "${@:2}"; }
+
+# Full path of a world file:   forest (supplied) | G2/my_scene (saved by group G2)
+world_file() {
+  local f
+  for f in "$SIM/worlds/$1.sdf" "$SIM/worlds/saved/$1.sdf" "$SIM/worlds/saved/$1" "$1"; do
+    [ -f "$f" ] && { realpath "$f"; return; }
+  done
+  echo "World '$1' not found." >&2; list_worlds >&2; exit 1
+}
+
+# Names that open_world and start_sim accept.
+list_worlds() {
+  echo "Supplied: $(cd "$SIM/worlds" && ls *.sdf | sed 's/\.sdf$//' | paste -sd' ')"
+  echo "Saved:"
+  find "$SIM/worlds/saved" -name '*.sdf' -printf '  %P\n' | sed 's/\.sdf$//' | sort
+}
+
+# Name of the world Gazebo is running (empty if none).
+running_world() { gz topic -l | grep -m1 -oP '^/world/\K[^/]+(?=/clock$)'; }
+
+# First drone (x500... or class_quad...) in a world:   drone_in WORLD
+drone_in() { gz topic -l | grep -oP "^/world/$1/model/\K(x500|class_quad)[^/]*" | sort -u | head -1; }
+
+# Cameras in a world, one "NAME TOPIC" per line; same names as the Cameras panel:   camera_topics WORLD
+camera_topics() {
+  gz topic -l | grep -E "^/world/$1/model/.*/image$|^/module2/camera/[^/]*$" | sort | while read -r topic; do
+    case "$topic" in
+      */camera_info)                 ;;
+      */model/x500*|*/model/class_quad*|*/model/gimbal*) echo "drone $topic" ;;
+      /module2/camera/*)             echo "${topic##*/} $topic" ;;
+      *)                             echo "$(sed 's#.*/model/\([^/]*\)/.*#\1#' <<<"$topic") $topic" ;;
+    esac
+  done
+}
+
+# Wait until Gazebo runs (at most a minute).
+wait_for_world() {
+  for _ in $(seq 60); do [ -n "$(running_world)" ] && return; sleep 1; done
+  echo "Gazebo did not start. See logs/gazebo.log" >&2; exit 1
+}
+
+# "Save world as" writes this computer's paths; make them model:// links that work anywhere.
+# (With "Expand include tags" ticked there are hundreds, inside the copied models.)
+fix_saved_worlds() {
+  grep -rlE --include='*.sdf' '>file://[^<]*/models/|>materials/textures/ground\.png<' "$SIM/worlds/saved" | while read -r f; do
+    sed -i -E -e 's#>file://[^<]*/models/([^<]+)<#>model://\1<#g' -e 's#(>model://[^/<]+)/(model\.sdf)?<#\1<#g' \
+        -e 's#>(materials/textures/ground\.png)<#>model://module2_terrain/\1<#g' "$f"
+  done
+}
+
+# The QGroundControl program, in qgc/ (not in git: 181 MB). The first time it is copied from the home or
+# Downloads folder, or downloaded. The checksum makes sure that it is complete and the tested version.
+qgc_file() {
+  local file=QGroundControl-x86_64.AppImage f new
+  local url="https://github.com/mavlink/qgroundcontrol/releases/download/v5.0.8/$file"
+  local sum=06969c67ef58ea063def0a8271447a1cc385438c4a7df36813315b4475146737
+  [ -x "$SIM/qgc/$file" ] && { echo "$SIM/qgc/$file"; return; }
+  mkdir -p "$SIM/qgc"; new="$SIM/qgc/.new"
+  for f in {"$HOME","/home/$USER"}{,/Downloads}"/$file"; do
+    [ -f "$f" ] && echo "$sum  $f" | sha256sum -c --status && cp "$f" "$new" && break
+  done
+  if [ ! -f "$new" ] || ! echo "$sum  $new" | sha256sum -c --status; then
+    echo "Downloading QGroundControl (181 MB, only the first time) ..." >&2
+    wget -q --show-progress -O "$new" "$url" >&2 && echo "$sum  $new" | sha256sum -c --status \
+      || { rm -f "$new"; echo "The download failed. Check the internet connection and try again." >&2; return 1; }
+  fi
+  chmod +x "$new" && mv "$new" "$SIM/qgc/$file" && echo "$SIM/qgc/$file"
+}
+
+
+# ==== 9. Help =================================================================
+
+# help: the commands of the four meetings.   help all: also the rarely used ones
+# (At most 80 characters per line, the width of a normal terminal window.)
+usage() {
+  local b="" n=""                                    # bold headings, only on a screen
+  [ -t 1 ] && { b=$'\e[1m'; n=$'\e[0m'; }
+  cat <<EOF
+Module 2 simulation.   Type:  ./module2 COMMAND
+
+${b}MEETING 1   Build a scene and fly${n}
+ Start and stop
+  new_world                Empty world, to build your own scene
+  open_world NAME          Supplied or saved world, without PX4
+  start_px4                PX4 for the drone in the open world  (2nd tab)
+  start_qgc                QGroundControl, with the supplied missions  (3rd tab)
+  start_sim [NAME]         World, drone and PX4 in one step
+  stop_all                 Stop Gazebo, PX4 and scripts
+ Fly and watch
+  fly_square               Take off, fly a square, land  (--alt --side)
+  view_follow [near|far|top]        Gazebo view follows the drone  [near]
+  view_free                Stop following
+
+${b}MEETING 2   Cameras, PM sensor and smoke${n}
+ Start
+  open_world forest --panels        Also show the Cameras and Smoke panels
+  start_sim smoke_plume --panels    Everything of Meetings 2 and 3 in place
+ Watch
+  view_camera [NAME]       Live video: drone, top, side or follow  [drone]
+  view_pm                  Live PM readings in the web browser
+ Record
+  record_all GROUP         Photos, PM readings, position and attitude
+  record_camera GROUP      Only photos
+  record_pm GROUP          Only PM readings
+      --camera NAMES       drone, top, side or follow; two: top,side  [all]
+                           (record_all, record_camera)
+      --size 640x360       smaller photos (record_all, record_camera)
+      --name NAME          name of the recording (all three)
+      --rate N             times per second (all three)
+      --duration S         stop after S seconds (all three)
+  stop_record              Stop all of it and save in recordings/GROUP
+ Fly a survey
+  survey                   Lines across the smoke you set  (--alt --speed --spacing)
+ Maps from a recording
+  pm_path GROUP            Flight path coloured by the PM reading  (--photos)
+  pm_map GROUP             Smoke map of a survey
+      --recording NAME     an older recording (both; normally the newest)
+
+${b}MEETING 3   Fly a sensing mission${n}
+ Missions are planned and flown in QGroundControl. Record as in Meeting 2.
+  stitch GROUP             One large picture from the high flight's photos
+      --recording NAME     an older recording (normally the newest)
+  overlay GROUP            PM readings on the stitched picture  (--lines ns|ew)
+                           Flight with a low and a high part (Meeting 4): two pictures
+
+${b}MEETING 4   Model the class quadcopter${n}
+  build_drone              Make class_quad from drones/class_quad.json
+      --check              only show the numbers
+      --finished           use the finished list, drones/class_quad_finished.json
+      --start-again        put the x500's numbers back into class_quad.json
+  start_sim smoke_plume --panels --drone class_quad
+                           Everything of Meeting 4 in place
+
+GROUP   G1, G2, G3 or G4
+Worlds  empty, forest, forest_fire, smoke_plume; your own: GROUP/NAME
+Test    ./module2 check    Does everything work on this laptop?  (--quick)
+More    ./module2 help all
+EOF
+  [ "$1" = all ] || return 0
+  cat <<EOF
+
+${b}SMOKE AND SENSOR SETTINGS FROM THE TERMINAL${n}
+  smoke show               Show all settings
+  smoke set NAME=VALUE     Change one
+  smoke save FILE          Save all to a file
+  smoke load FILE          Load them again
+  smoke reset              Back to the start values
+      --settings FILE      with open_world or start_sim: start with this file
+
+${b}FOR TESTING${n}
+  plume_pass               One pass across the smoke, then return
+  pm                       Write the PM readings to logs/
+  pm_live                  Live view of those readings
+  pm_ref                   Reference sensor in Python, to check ours  (--noise)
+  build                    Rebuild our Gazebo plugins (normally automatic)
+  get_qgc                  Download QGroundControl without starting it
+EOF
+}
+
+
+# ==== 10. Run the command =====================================================
+
+# Take --settings FILE, --panels (open_world, start_sim) and --drone NAME (start_sim) out of the options.
+ARGS=() SETTINGS="" PANELS="" DRONE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --settings)   [ -n "$2" ] || { echo "--settings needs a file." >&2; exit 1; }
+                  SETTINGS="$2"; shift 2 ;;
+    --settings=*) SETTINGS="${1#*=}"; shift ;;
+    --panels)     PANELS=yes; shift ;;
+    --drone)      [ -n "$2" ] || { echo "--drone needs a name." >&2; exit 1; }
+                  DRONE="$2"; shift 2 ;;
+    --drone=*)    DRONE="${1#*=}"; shift ;;
+    *)            ARGS+=("$1"); shift ;;
+  esac
+done
+set -- "${ARGS[@]}"
+COMMAND="$1"; shift
+
+case "$COMMAND" in
+  # Meeting 1
+  new_world)    cmd_new_world "$1" ;;
+  open_world)   cmd_open_world "$1" ;;
+  start_px4)    cmd_start_px4 ;;
+  start_qgc)    cmd_start_qgc ;;
+  start_sim)    cmd_start_sim "$1" ;;
+  fly_square)   run_script demo_flight.py "$@" ;;
+  view_follow)  cmd_view_follow "$1" ;;
+  view_free)    cmd_view_free ;;
+  stop_all)     stop_all; echo "Stopped." ;;
+
+  # Meeting 2: cameras, PM sensor, recording
+  view_camera)  cmd_view_camera "$1" ;;
+  view_pm)      cmd_view_pm "$@" ;;
+  record_camera|record_pm|record_all)  cmd_record "${COMMAND#record_}" "$@" ;;
+  stop_record)  cmd_stop_record ;;
+
+  # Smoke and flights across it
+  smoke)        run_script smoke.py "$@" ;;
+  pm)           run_script pm_logger.py "$@" ;;
+  pm_live)      run_script pm_live.py "$@" ;;
+  plume_pass)   run_script plume_pass.py "$@" ;;
+  survey)       run_script pm_survey.py "$@" ;;
+  pm_map)       run_script pm_map.py "$@" ;;
+  pm_path)      run_script pm_path.py "$@" ;;
+  pm_ref)       run_script pm_sensor.py "$@" ;;
+
+  # Meetings 3 and 4: photos of the high flight, our own drone
+  build_drone)  run_script build_drone.py "$@" ;;
+  stitch)       run_script stitch.py "$@" ;;
+  overlay)      run_script overlay.py "$@" ;;
+
+  build)        build_plugins force && echo "Built build/plugins/lib" ;;
+  get_qgc)      qgc_file ;;
+  check)        cmd_check "$@" ;;
+
+  ""|help|-h|--help)  usage "$1" ;;
+  *)            echo "Unknown command '$COMMAND'. List of commands: ./module2 help" >&2; exit 1 ;;
+esac

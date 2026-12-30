@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* Light / dark theme: saved choice, else the system setting. Shared key across the site and tools. */
+(function () {
+  var K = 'me4080-theme', d = document.documentElement, m = matchMedia('(prefers-color-scheme: dark)');
+  function saved() { try { return localStorage.getItem(K); } catch (e) { return null; } }
+  function set(t) { d.setAttribute('data-theme', t); }
+  set(saved() || (m.matches ? 'dark' : 'light'));
+  m.addEventListener('change', function (e) { if (!saved()) set(e.matches ? 'dark' : 'light'); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-theme-toggle]')) return;
+    var t = d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    set(t); try { localStorage.setItem(K, t); } catch (err) {}
+  });
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 2 Meeting 2: Cameras, PM sensor and smoke · ME 4080 / 8243</title>
+<meta name="description" content="Module 2 Meeting 2: add cameras, a PM sensor and a smoke plume in Gazebo, fly two surveys across the smoke, record everything and make smoke maps.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../"><span class="title">Autonomous Aerial Sensing</span><span class="sub">ME 4080 / 8243</span></a>
+    <nav aria-label="Main">
+      <a href="../../">Home</a>
+      <a href="../" aria-current="page">Meetings</a>
+      <a href="../../tools/">Tools</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Light / dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="guide">
+  <section class="page-intro">
+    <p class="back"><a href="../#module2">← Module 2</a></p>
+    <span class="section-code">Module 2 · Meeting 2</span>
+    <h1>Cameras, PM sensor and smoke</h1>
+    <span class="callout-label">Goal of this meeting</span>
+    <p>Put cameras and a smoke-particle (PM) sensor into the simulation, add a smoke plume, fly two surveys across it while recording everything, and turn the recordings into maps of the smoke.</p>
+    <span class="callout-label">Steps</span>
+    <ol>
+      <li><a href="#scene">Open the forest and add the drone</a></li>
+      <li><a href="#cameras">Cameras</a></li>
+      <li><a href="#pm-sensor">PM sensor</a></li>
+      <li><a href="#smoke">Smoke plume</a></li>
+      <li><a href="#surveys">Fly two surveys and record</a></li>
+      <li><a href="#maps">Make the smoke maps</a></li>
+    </ol>
+    <p>All commands: <a href="#commands">Command reference</a>.</p>
+  </section>
+
+  <div class="callout">
+    <span class="callout-label">Before every step</span>
+    Open a terminal (<span class="ui">Ctrl+Alt+T</span>) and go to the simulation folder:
+    <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim</pre></div>
+    New terminal tab: <span class="ui">Ctrl+Shift+T</span> (then run the <code>cd</code> again). Paste: <span class="ui">Ctrl+Shift+V</span>.
+  </div>
+
+  <!-- ================= 1 Scene ================= -->
+  <h2 id="scene">1. Open the forest and add the drone</h2>
+  <p>Every group uses the same supplied scene, so the results can be compared.</p>
+  <ol class="steps">
+    <li>Open the forest with the two extra panels, <span class="ui">Cameras</span> and <span class="ui">Smoke and PM sensor</span>:
+      <div class="cmd"><pre>./module2 open_world forest --panels</pre></div></li>
+    <li>Add the drone <code>x500_gimbal</code> on the launch pad (Pose 0, 0, 0.3), start PX4 and QGroundControl, as in <a href="../module2-meeting1/#add-drone">Meeting 1: Add the drone and connect</a>.
+      <div class="cmd"><pre>./module2 start_px4     # second tab
+./module2 start_qgc     # third tab</pre></div>
+      Keep the world playing (❚❚ at the bottom left of Gazebo): smoke, cameras and sensors stand still while it is paused. See <a href="../module2-gazebo-intro/#play">Play and pause</a>.</li>
+  </ol>
+  <details class="more"><summary>Short of time? Everything in one command</summary><div>
+    <div class="cmd"><pre>./module2 start_sim smoke_plume --panels</pre></div>
+    <p>Forest, drone, PX4, both fixed cameras, PM sensor and smoke are already in place. Then start QGroundControl.</p>
+  </div></details>
+
+  <!-- ================= 2 Cameras ================= -->
+  <h2 id="cameras">2. Cameras</h2>
+  <p>Three ways to watch the flight:</p>
+  <ol>
+    <li><a href="#fixed-cameras">Fixed cameras</a>: stand still and see the whole smoke plume from the top and from the side.</li>
+    <li><a href="#drone-camera">Camera on the drone</a>: flies along, on a gimbal that can point it up, down and to the side.</li>
+    <li><a href="#following-view">Following the drone</a>: from behind or from above, with a camera or with the Gazebo window itself.</li>
+  </ol>
+
+  <h3 id="fixed-cameras">Fixed cameras</h3>
+  <ol class="steps">
+    <li><span class="ui">Model library</span> → first folder (<code>…/module2/sim/models</code>) → <code>module2_camera_top</code> → click in the scene. Do the same with <code>module2_camera_side</code>.</li>
+    <li>Select each camera in the <span class="ui">Entity Tree</span> → <span class="ui">Pose</span> → type its position (metres from the launch pad):
+      <table class="ref">
+        <thead><tr><th>Camera</th><th>x (east)</th><th>y (north)</th><th>z (up)</th><th>Looks</th></tr></thead>
+        <tbody>
+          <tr><td><code>module2_camera_top</code></td><td>145</td><td>130</td><td>190</td><td>straight down, north is up in the picture</td></tr>
+          <tr><td><code>module2_camera_side</code></td><td>145</td><td>10</td><td>45</td><td>north, across the smoke</td></tr>
+        </tbody>
+      </table></li>
+    <li>See the live video. Each camera opens in its own window:
+      <div class="cmd"><pre>./module2 view_camera top
+./module2 view_camera side</pre></div>
+      The name of the camera is at the top of its window. A pink marker shows where the drone is.</li>
+  </ol>
+  <figure>
+    <img src="img/cameras.jpg" width="1600" height="450" alt="Left: view from the top camera, the smoke plume over the forest. Right: view from the side camera, the plume rising to the right.">
+    <figcaption>Top camera (left) and side camera (right) with the smoke of section 4. The pink dot is the drone.</figcaption>
+  </figure>
+  <details class="more"><summary>Move, turn or zoom a camera</summary><div>
+    <ul>
+      <li>Type another position in <span class="ui">Pose</span>, or drag the camera with the move tool (four arrows in the toolbar). The live window follows at once.</li>
+      <li>Turn it in the <span class="ui">Cameras</span> panel: <span class="ui">Camera</span> → <code>top</code> or <code>side</code>, then <span class="ui">Tilt</span> and <span class="ui">Pan</span>. Tilt −90° looks straight down, 0° looks to the horizon.</li>
+      <li>Zoom with <span class="ui">Field of view</span> in the same panel. The picture changes while you move the slider.</li>
+      <li><span class="ui">↺</span> at the end of a row puts that setting back to its start value.</li>
+      <li>Nothing changes in the picture? The world is paused: press play.</li>
+      <li>There is one top and one side camera. To watch from a third place, move one of them.</li>
+      <li>Higher up, or with a larger field of view, you see more ground, but the drone gets smaller.</li>
+    </ul>
+  </div></details>
+
+  <h3 id="drone-camera">Camera on the drone</h3>
+  <p><code>x500_gimbal</code> already has a camera on a gimbal, a motorised mount that points the camera. (On a real drone it also keeps the camera steady when the drone tilts. In this simulation the camera tilts with the drone, about 5° at 8 m/s.) In Meeting 3 its pictures become one large picture of the forest.</p>
+  <ol class="steps">
+    <li>Live video in its own window (also in QGroundControl, bottom left):
+      <div class="cmd"><pre>./module2 view_camera drone</pre></div></li>
+    <li>Change the settings in the <span class="ui">Cameras</span> panel, with <span class="ui">Camera</span> → <code>drone</code>, and watch the video:
+      <table class="ref">
+        <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Field of view</td><td>Small = zoomed in, large = wide angle</td></tr>
+          <tr><td>Tilt</td><td>Up or down. −90° = straight down</td></tr>
+          <tr><td>Pan</td><td>Left or right</td></tr>
+          <tr><td>Picture size</td><td>Pixels, e.g. 1280x720. The camera restarts: open its live video again with <code>./module2 view_camera drone</code>. QGroundControl shows video only at 1280x720</td></tr>
+          <tr><td>Marker above the drone</td><td>Pink marker, to find the drone in the fixed cameras</td></tr>
+        </tbody>
+      </table>
+      <span class="ui">↺</span> puts a setting back to its start value. The gimbal needs about 3 s to turn.</li>
+  </ol>
+  <figure>
+    <img src="img/camera_panel.png" width="740" height="381" alt="The Cameras panel: camera choice, then field of view, tilt, pan and picture size, each with a reset button, and the marker switch.">
+    <figcaption>The Cameras panel, on the right of the Gazebo window.</figcaption>
+  </figure>
+  <details class="more"><summary>Add a gimbal and camera to a drone that has none</summary><div>
+    <ol class="steps">
+      <li>Close Gazebo and open the forest again: <code>./module2 open_world forest --panels</code></li>
+      <li>Model library → second folder (<code>…/PX4-Autopilot/…</code>) → <code>x500</code>, the plain drone → place it on the pad. Pose: 0, 0, 0.3.</li>
+      <li>Same folder → <code>gimbal</code> → click anywhere in the scene. It jumps to the drone and is fixed under it.</li>
+      <li>Look through it with <code>./module2 view_camera drone</code> and turn it in the <span class="ui">Cameras</span> panel.</li>
+    </ol>
+    <p>For the rest of the meeting go back to <code>x500_gimbal</code>: there PX4 controls the gimbal, as on a real drone.</p>
+  </div></details>
+
+  <h3 id="following-view">Following the drone</h3>
+  <p><b>Follow camera.</b> Every drone has a second camera called <code>follow</code>. It flies behind the drone and always looks at it. You do not have to add it. This opens its live video in a separate window; the Gazebo window does not move:</p>
+  <div class="cmd"><pre>./module2 view_camera follow</pre></div>
+  <p>It starts near the drone, 6 m behind and 3 m above. For another place: <span class="ui">Cameras</span> panel, <span class="ui">Camera</span> → <code>follow</code>, then <span class="ui">View</span> → <code>near</code>, <code>far</code> or <code>top</code>. In <code>far</code> and <code>top</code> the pink marker shows where the drone is.</p>
+  <p><b>Gazebo window.</b> To make the Gazebo window itself follow the drone, use <code>view_follow</code>. It has the same three views. This cannot be recorded; for pictures use the follow camera.</p>
+  <table class="ref">
+    <thead><tr><th>Command</th><th>View</th></tr></thead>
+    <tbody>
+      <tr><td><code>./module2 view_follow</code></td><td><b>near</b> (the default): 6 m behind the drone, 3 m above</td></tr>
+      <tr><td><code>./module2 view_follow far</code></td><td><b>far</b>: 30 m behind, 15 m above</td></tr>
+      <tr><td><code>./module2 view_follow top</code></td><td><b>top</b>: straight down from 40 m above</td></tr>
+      <tr><td><code>./module2 view_free</code></td><td>stops following, so you can move the view with the mouse again</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="record-pictures">Record pictures</h3>
+  <p>Give your group name; without it the command does not run. One picture per second is taken from each camera until you stop the recording.</p>
+  <ol class="steps">
+    <li>Start. Without <code>--camera</code>, <b>all cameras in the world</b> are recorded at the same time:
+      <table class="ref">
+        <thead><tr><th>Command</th><th>Records</th></tr></thead>
+        <tbody>
+          <tr><td><code>./module2 record_camera G2</code></td><td>all cameras: drone, top, side and follow</td></tr>
+          <tr><td><code>./module2 record_camera G2 --camera top</code></td><td>one camera: <code>drone</code>, <code>top</code>, <code>side</code> or <code>follow</code></td></tr>
+          <tr><td><code>./module2 record_camera G2 --camera top,side</code></td><td>two cameras: names with a comma, no space</td></tr>
+        </tbody>
+      </table>
+      The terminal shows which cameras are recorded:
+      <div class="cmd output"><pre>Recording pictures, 1 per second.
+Cameras: drone, top, side, follow
+Folder: recordings/G2/20261228-192112_camera
+Stop and save:  ./module2 stop_record</pre></div></li>
+    <li>Stop. This ends the whole recording, with all its cameras:
+      <div class="cmd"><pre>./module2 stop_record</pre></div>
+      It shows what was saved. Each camera has its own folder:
+      <div class="cmd output"><pre>Saved in recordings/G2/20261228-192112_camera  (stopped)
+  images/drone    46 pictures
+  images/top      46 pictures
+  images/side     46 pictures
+  images/follow   46 pictures</pre></div></li>
+  </ol>
+  <details class="more"><summary>Faster, for a fixed time, smaller pictures</summary><div>
+    <div class="cmd"><pre>./module2 record_camera G2 --rate 2 --duration 30   # 2 per second, stops after 30 s
+./module2 record_camera G2 --size 640x360           # smaller pictures</pre></div>
+    <p>The options can be combined, also with <code>--camera</code>.</p>
+  </div></details>
+
+  <!-- ================= 3 PM sensor ================= -->
+  <h2 id="pm-sensor">3. PM sensor</h2>
+  <p>PM means particulate matter: tiny particles in the air, such as smoke. The sensor draws in air and counts the particles in it. A reading is the number of particles in 0.1 litre of air, once per second.</p>
+  <ol class="steps">
+    <li>Add it: <span class="ui">Model library</span> → first folder → <code>module2_pm_sensor</code> → click anywhere in the scene. The orange box jumps onto the drone and stays there. Do this while the drone is on the ground.</li>
+    <li>See the readings: top of the <span class="ui">Smoke and PM sensor</span> panel, or as a graph and map in the web browser:
+      <div class="cmd"><pre>./module2 view_pm</pre></div>
+      If the browser does not open: <a href="http://localhost:8765">http://localhost:8765</a></li>
+    <li>What the readings mean:
+      <table class="ref">
+        <thead><tr><th>Reading</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>about 150</td><td>Clean air. Never exactly the same, because every sensor has noise</td></tr>
+          <tr><td>several hundred to 1,500</td><td>Edge of the smoke</td></tr>
+          <tr><td>thousands</td><td>Inside the smoke. Highest near the fire, lower where the smoke has spread out</td></tr>
+        </tbody>
+      </table></li>
+    <li>Two settings in the panel, under <span class="ui">PM sensor</span>:
+      <ul>
+        <li><b>Noise</b> (start value 0.4): 0 = perfect sensor, 1 = very noisy.</li>
+        <li><b>Response time</b> (start value 1 s): how long the reading takes to follow a change. A slow sensor on a fast drone shows the smoke too late.</li>
+      </ul></li>
+    <li>Record only the PM readings:
+      <div class="cmd"><pre>./module2 record_pm G2 --duration 30</pre></div>
+      They are in <code>recordings/G2/&lt;date-time&gt;_pm/pm.csv</code>. Without <code>--duration</code> it records until <code>./module2 stop_record</code>.</li>
+  </ol>
+
+  <!-- ================= 4 Smoke ================= -->
+  <h2 id="smoke">4. Smoke plume</h2>
+  <ol class="steps">
+    <li>Add it: <span class="ui">Model library</span> → first folder → <code>module2_plume</code> → click anywhere in the scene. The fire goes to its place by itself, 90 m east and 130 m north of the launch pad. The smoke needs about 30 s to spread out.</li>
+    <li>Keep the top and side cameras open, change these settings in the <span class="ui">Smoke and PM sensor</span> panel, and watch what happens. They work at once, but smoke already in the air keeps going the way it left.
+      <table class="ref">
+        <thead><tr><th>Setting</th><th>Start value</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Smoke on</td><td>on</td><td>Smoke on or off</td></tr>
+          <tr><td>Flow direction</td><td>90°</td><td>Compass direction the smoke flows <em>toward</em>: 0 north, 90 east, 180 south, 270 west</td></tr>
+          <tr><td>Rise angle</td><td>15°</td><td>Small = flat along the ground, large = climbs steeply</td></tr>
+          <tr><td>Smoke speed</td><td>3.5 m/s</td><td>How fast the smoke travels, about the wind speed</td></tr>
+          <tr><td>Dispersal time</td><td>32 s</td><td>How long the smoke stays in the air. Longer = longer plume</td></tr>
+          <tr><td>Density</td><td>14 /s</td><td>How thick the smoke <em>looks</em>. It does not change the PM reading</td></tr>
+          <tr><td>Colour</td><td>grey</td><td>Smoke colour</td></tr>
+        </tbody>
+      </table></li>
+    <li>Let the wind change. Under <span class="ui">Changing wind</span>, set <span class="ui">Swing ±</span> to 30° and <span class="ui">Swing period</span> to 60 s: the smoke now swings 30° to both sides, once a minute.</li>
+  </ol>
+  <figure>
+    <img src="img/panel.png" width="742" height="700" alt="The Smoke and PM sensor panel: status line, Load settings, Save settings and Reset buttons, then the normal settings with sliders. Advanced settings are folded away.">
+    <figcaption>The Smoke and PM sensor panel. Hold the mouse over a name to see what the setting does.</figcaption>
+  </figure>
+  <details class="more"><summary>Advanced settings, and settings files</summary><div>
+    <p>Click <span class="ui">Advanced</span> next to a heading in the panel to see the rest, e.g. where the fire is, how fast the smoke spreads, random wander of the wind, and how the sensor counts. All of them are explained in the guide <a href="../module2-smoke-sensor/">Smoke plume and PM sensor</a>.</p>
+    <p><span class="ui">Save settings…</span> writes all values to a file and <span class="ui">Load settings…</span> brings them back. A new start always begins with the start values.</p>
+  </div></details>
+
+  <!-- ================= 5 Surveys ================= -->
+  <h2 id="surveys">5. Fly two surveys and record</h2>
+  <p>A script flies the drone in straight lines across the smoke, 25 m above the ground, then returns and lands. You fly it twice: once in steady smoke, once while the smoke changes direction. Before each flight you set the smoke yourself and check where it is.</p>
+  <p><b>Get ready:</b> QGroundControl shows <span class="ui">Ready To Fly</span>, and the PM sensor and the smoke are in the world. Put the top camera, the side camera and the live readings next to each other on the screen:</p>
+  <div class="cmd"><pre>./module2 view_camera top
+./module2 view_camera side
+./module2 view_pm</pre></div>
+  <p id="survey-smoke"><b>Smoke settings for the two flights</b>, in the <span class="ui">Smoke and PM sensor</span> panel. Leave the other settings at their start values.</p>
+  <table class="ref">
+    <thead><tr><th>Setting</th><th>Flight 1, steady</th><th>Flight 2, changing</th></tr></thead>
+    <tbody>
+      <tr><td>Flow direction</td><td>90°</td><td>90°</td></tr>
+      <tr><td>Rise angle</td><td>15°</td><td>15°</td></tr>
+      <tr><td>Smoke speed</td><td>3.5 m/s</td><td>3.5 m/s</td></tr>
+      <tr><td>Dispersal time</td><td>32 s</td><td>32 s</td></tr>
+      <tr><td>Swing ±</td><td>0°</td><td><b>30°</b></td></tr>
+      <tr><td>Swing period</td><td>no effect</td><td><b>60 s</b></td></tr>
+    </tbody>
+  </table>
+  <h3 id="flight-steady">Flight 1: steady smoke</h3>
+  <ol class="steps">
+    <li><b>Set</b> the values for flight 1.</li>
+    <li><b>Check</b> the smoke after about 30 s. Top camera: it flows from the fire to the east. Side camera: it climbs, and passes 25 m, a little above the trees, about 90 m from the fire.</li>
+    <li><b>Fly.</b> Start the recording, then the flight:
+      <div class="cmd"><pre>./module2 record_all G2 --name steady
+./module2 survey</pre></div>
+      The script shows your smoke settings and waits 10 s before take-off. If one is wrong, press <span class="ui">Ctrl+C</span>, correct it, and run <code>./module2 survey</code> again.</li>
+    <li>When the script says <code>Landed</code> (after about 4½ minutes), stop the recording:
+      <div class="cmd"><pre>./module2 stop_record</pre></div></li>
+  </ol>
+  <h3 id="flight-changing">Flight 2: smoke changing direction</h3>
+  <ol class="steps">
+    <li><b>Set</b> the values for flight 2: <span class="ui">Swing ±</span> and <span class="ui">Swing period</span> are different.</li>
+    <li><b>Check</b> with the top camera for one minute: the smoke swings to both sides.</li>
+    <li><b>Fly:</b>
+      <div class="cmd"><pre>./module2 record_all G2 --name changing
+./module2 survey</pre></div>
+      and after landing <code>./module2 stop_record</code>.</li>
+  </ol>
+  <details class="more"><summary>What is recorded</summary><div>
+    <p>Each flight gets its own folder, <code>recordings/G2/&lt;date-time&gt;_steady</code>:</p>
+    <ul>
+      <li><code>images/</code>: one picture per second from every camera, in a folder for each: <code>drone</code>, <code>top</code>, <code>side</code>, <code>follow</code>.</li>
+      <li><code>data.csv</code>: one row per second with the time, position from the launch pad (x east, y north, z up), latitude, longitude, altitude, roll, pitch, yaw, camera angles, PM reading, and the names of the pictures taken at that moment.</li>
+      <li><code>data_settings.json</code>: the smoke and sensor settings during the flight.</li>
+      <li><code>survey_plan.json</code>: the planned lines.</li>
+    </ul>
+    <p>Position and attitude are what PX4 estimates from its own sensors, as on a real drone.</p>
+  </div></details>
+  <details class="more"><summary>Fly faster, or with other lines</summary><div>
+    <div class="cmd"><pre>./module2 survey --speed 10 --spacing 15</pre></div>
+    <ul>
+      <li><code>--speed</code>: m/s, 1 to 12 [8]. The sensor reads once per second, so at 8 m/s there is one reading every 8 m.</li>
+      <li><code>--spacing</code>: metres between two lines [10].</li>
+      <li><code>--alt</code>: height in metres [25]. The trees are up to about 18 m tall.</li>
+    </ul>
+    <p><code>record_all</code> has the same options as <code>record_camera</code>, e.g. <code>--camera drone</code> for the drone's pictures only.</p>
+  </div></details>
+
+  <!-- ================= 6 Maps ================= -->
+  <h2 id="maps">6. Make the smoke maps</h2>
+  <p>Both commands use your group's newest recording. Add <code>--recording steady</code> or <code>--recording changing</code> to choose the flight.</p>
+  <h3>Flight path with the readings</h3>
+  <div class="cmd"><pre>./module2 pm_path G2 --recording steady</pre></div>
+  <p>The path of the drone from above, coloured by the PM reading. With <code>--photos</code> it also marks where the pictures were taken, with their numbers.</p>
+  <figure>
+    <img src="img/path.png" width="1100" height="935" alt="Flight path seen from above: lines across the smoke, coloured by the PM reading.">
+    <figcaption>Flight path in steady smoke, coloured by the PM reading.</figcaption>
+  </figure>
+  <h3>Smoke map</h3>
+  <div class="cmd"><pre>./module2 pm_map G2 --recording steady
+./module2 pm_map G2 --recording changing</pre></div>
+  <p>The readings are filled in between the lines, next to the true smoke from the simulation.</p>
+  <figure>
+    <img src="img/map_steady.png" width="1200" height="760" alt="Smoke map of the steady flight: flight track, measured map, true smoke, and the reading over time.">
+    <figcaption>Steady smoke. a) the readings along the lines, b) the map made from them, c) the true smoke at that height, d) the reading over the flight.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/map_changing.png" width="1200" height="760" alt="Smoke map of the flight in changing smoke: true smoke when the drone passed, measured map, true smoke averaged over the flight, and the reading over time.">
+    <figcaption>Changing smoke. a) the true smoke at the moment the drone passed, b) the map made from the readings, c) the true smoke averaged over the whole flight.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Why does the changing map look so different?</b> The drone flies one line after another, so each line sees the smoke where it was at that moment. The map is a patchwork of moments.</li>
+    <li><b>Why is the smoke shifted up on one line and down on the next?</b> The sensor needs about 1 s to follow a change. At 8 m/s the drone is then 8 m further along its line, and the lines go in opposite directions.</li>
+    <li><b>Why is there no smoke on the first lines?</b> The smoke climbs away from the fire. Near the fire it is still below the drone.</li>
+  </ul>
+  <p>The figures open by themselves and are saved in the folder of that recording. When you are finished:</p>
+  <div class="cmd"><pre>./module2 stop_all</pre></div>
+
+  <details class="more"><summary>Something does not work?</summary><div>
+    <ul>
+      <li><b>"Which group?"</b> Add your group name: <code>./module2 record_all G2</code>.</li>
+      <li><b>"Already recording":</b> run <code>./module2 stop_record</code> first.</li>
+      <li><b>Deleted the drone?</b> Close Gazebo and open the world again. A second drone in the same session does not get ready to fly.</li>
+      <li><b>PM reading "–":</b> there is no PM sensor on the drone. Add <code>module2_pm_sensor</code>.</li>
+      <li><b>PM reading stays at about 150 in the smoke:</b> check in the side view that the drone is as high as the smoke. The smoke climbs away from the fire.</li>
+      <li><b>Drone video in QGroundControl stops:</b> set <span class="ui">Picture size</span> back to 1280x720.</li>
+      <li><b>No Cameras or Smoke panel:</b> open the world with <code>--panels</code>.</li>
+    </ul>
+  </div></details>
+
+  <!-- ================= Reference ================= -->
+  <h2 id="commands">Command reference</h2>
+  <table class="ref">
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>./module2 open_world forest --panels</code></td><td>Forest with the Cameras and the Smoke and PM sensor panels</td></tr>
+      <tr><td><code>./module2 start_sim smoke_plume --panels</code></td><td>Everything of this meeting already in place</td></tr>
+      <tr><td><code>./module2 view_camera NAME</code></td><td>Live video in its own window: <code>drone</code>, <code>top</code>, <code>side</code> or <code>follow</code></td></tr>
+      <tr><td><code>./module2 view_follow</code></td><td>Gazebo view follows the drone from near. Other views: <code>view_follow far</code>, <code>view_follow top</code></td></tr>
+      <tr><td><code>./module2 view_free</code></td><td>Stop following</td></tr>
+      <tr><td><code>./module2 view_pm</code></td><td>Live PM readings in the web browser</td></tr>
+      <tr><td><code>./module2 record_camera GROUP</code></td><td>Record pictures from all cameras</td></tr>
+      <tr><td><code>./module2 record_pm GROUP</code></td><td>Record PM readings</td></tr>
+      <tr><td><code>./module2 record_all GROUP</code></td><td>Record pictures from all cameras, PM readings, time, position, altitude and attitude</td></tr>
+      <tr><td>Options for the three</td><td><code>--rate 1</code> per second, <code>--duration 30</code> seconds, <code>--name steady</code> folder name; with pictures also <code>--camera top</code> or <code>--camera top,side</code> for only these cameras, and <code>--size 640x360</code></td></tr>
+      <tr><td><code>./module2 stop_record</code></td><td>Stop the whole recording and save it</td></tr>
+      <tr><td><code>./module2 survey</code></td><td>Script: fly lines across the smoke you have set. Options: <code>--speed</code>, <code>--spacing</code>, <code>--alt</code></td></tr>
+      <tr><td><code>./module2 pm_path GROUP</code></td><td>Flight path coloured by the PM reading. <code>--photos</code> marks where pictures were taken</td></tr>
+      <tr><td><code>./module2 pm_map GROUP</code></td><td>Smoke map next to the true smoke</td></tr>
+      <tr><td><code>./module2 stop_all</code></td><td>Stop Gazebo, PX4 and scripts</td></tr>
+    </tbody>
+  </table>
+  <p>GROUP is <code>G1</code>, <code>G2</code>, <code>G3</code> or <code>G4</code>. Commands for building a scene and flying: <a href="../module2-meeting1/#commands">Meeting 1</a>.</p>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span class="name">ME 4080 / 8243 · Autonomous Aerial Sensing</span>
+    <nav aria-label="Footer">
+      <a href="../../">Home</a>
+      <a href="../">Meetings</a>
+      <a href="../../tools/">Tools</a>
+    </nav>
+  </div>
+</footer>
+<script>
+/* Copy button on every command box */
+document.querySelectorAll('.cmd:not(.output)').forEach(function (box) {
+  var b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    navigator.clipboard.writeText(box.querySelector('pre').innerText).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    });
+  });
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

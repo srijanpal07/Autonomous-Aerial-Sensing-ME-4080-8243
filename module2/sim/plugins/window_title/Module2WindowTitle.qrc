@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="Module2WindowTitle/">
+    <file>Module2WindowTitle.qml</file>
+  </qresource>
+</RCC>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* Light / dark theme: saved choice, else the system setting. Shared key across the site and tools. */
+(function () {
+  var K = 'me4080-theme', d = document.documentElement, m = matchMedia('(prefers-color-scheme: dark)');
+  function saved() { try { return localStorage.getItem(K); } catch (e) { return null; } }
+  function set(t) { d.setAttribute('data-theme', t); }
+  set(saved() || (m.matches ? 'dark' : 'light'));
+  m.addEventListener('change', function (e) { if (!saved()) set(e.matches ? 'dark' : 'light'); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-theme-toggle]')) return;
+    var t = d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    set(t); try { localStorage.setItem(K, t); } catch (err) {}
+  });
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoke plume and PM sensor · Module 2 · ME 4080 / 8243</title>
+<meta name="description" content="Module 2 guide: the smoke plume and the simulated PM sensor in Gazebo. Every setting, settings files, and how the smoke map is made.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../"><span class="title">Autonomous Aerial Sensing</span><span class="sub">ME 4080 / 8243</span></a>
+    <nav aria-label="Main">
+      <a href="../../">Home</a>
+      <a href="../" aria-current="page">Meetings</a>
+      <a href="../../tools/">Tools</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Light / dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="guide">
+  <section class="page-intro">
+    <p class="back"><a href="../#module2">← Module 2</a></p>
+    <span class="section-code">Module 2 · Guide</span>
+    <h1>Smoke plume and PM sensor</h1>
+    <p>All settings of the smoke plume and the PM sensor used in <a href="../module2-meeting2/">Module 2 Meeting 2</a>. A fire sends a smoke plume downwind. The drone carries a simulated PM sensor: a particle counter that reports, once a second, how many smoke particles it finds in 0.1 L of air.</p>
+    <p>You can change the smoke and the sensor while the simulation runs, from a panel in the Gazebo window, and load a settings file in one click.</p>
+  </section>
+
+  <div class="callout">
+    <span class="callout-label">Before every step</span>
+    Open a terminal (<span class="ui">Ctrl+Alt+T</span>) and go to the simulation folder:
+    <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim</pre></div>
+    New terminal tab: <span class="ui">Ctrl+Shift+T</span> (then run the <code>cd</code> again).
+  </div>
+
+  <!-- ================= Start ================= -->
+  <h2>Start</h2>
+  <ol class="steps">
+    <li>World, drone and PX4 in one command:
+      <div class="cmd"><pre>./module2 start_sim smoke_plume</pre></div>
+      Smoke, PM sensor and both fixed cameras are already in place. To add them yourself, see <a href="../module2-meeting2/">Meeting 2</a>.<br>
+      With a settings file you were given:
+      <div class="cmd"><pre>./module2 start_sim smoke_plume --settings FILE.json</pre></div>
+      <details class="more"><summary>The first start takes longer</summary><div>
+        <p>The first time, <code>./module2</code> compiles its Gazebo plugins (1–2 minutes; "Building our Gazebo plugins …"). After that it starts straight away.</p>
+      </div></details></li>
+    <li>QGroundControl, in a second tab. Wait for <span class="ui">Ready To Fly</span>.
+      <div class="cmd"><pre>./module2 start_qgc</pre></div></li>
+    <li>The panel <span class="ui">Smoke and PM sensor</span> is at the top right of the Gazebo window. Its first line tells you where the smoke is going now and what the sensor reads.</li>
+  </ol>
+
+  <!-- ================= Panel ================= -->
+  <h2>The Smoke and PM sensor panel</h2>
+  <figure>
+    <img src="img/panel.png" width="742" height="700" alt="The Smoke and PM sensor panel on the right of the Gazebo window: a status line, Load settings, Save settings and Reset buttons, then a slider and number box for each normal setting.">
+    <figcaption>The panel. Top: the smoke direction now and the PM reading. Below: the normal settings.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Change a value:</b> drag a slider and let go, or type in the number box and press <span class="ui">Enter</span>. The smoke changes within a few seconds.</li>
+    <li><span class="ui">Advanced</span> next to a heading shows the other settings of that part. They are marked <em>advanced</em> in the tables below.</li>
+    <li><b>What does it mean?</b> Hold the mouse over the name of a setting.</li>
+    <li><span class="ui">Load settings…</span> opens a settings file (<code>.json</code>). Everything not in the file goes back to its default.</li>
+    <li><span class="ui">Save settings…</span> writes all current settings to a file, to use again or to share with your group.</li>
+    <li><span class="ui">Reset</span> brings back the default smoke: a steady plume flowing east.</li>
+    <li>Nothing is remembered: every new start begins with the defaults. Keep the settings you want in a file.</li>
+  </ul>
+
+  <h3>Smoke</h3>
+  <table class="ref">
+    <thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Smoke on</td><td>on</td><td>Turns the smoke on or off (the fire stays).</td></tr>
+      <tr><td>Source east, north <em>(advanced)</em></td><td>90 m, 130 m</td><td>Where the fire is, from the launch pad. Moves fire and smoke together.</td></tr>
+      <tr><td>Flow direction</td><td>90°</td><td>Compass direction the smoke flows <em>toward</em>: 0 north, 90 east, 180 south, 270 west. The plume turns there at the <i>turn speed</i>.</td></tr>
+      <tr><td>Rise angle</td><td>15°</td><td>Angle of the plume above the ground. Low = smoke lies flat; high = it climbs steeply.</td></tr>
+      <tr><td>Dispersal time</td><td>32 s</td><td>How long a smoke puff lives before it fades away. Longer = longer trail (shown in the top line).</td></tr>
+      <tr><td>Smoke speed</td><td>3.5 m/s</td><td>How fast the smoke travels, about the wind speed.</td></tr>
+      <tr><td>Spreading <em>(advanced)</em></td><td>0.9 m/s</td><td>How fast each puff grows, so how quickly the plume widens downwind.</td></tr>
+      <tr><td>Source width <em>(advanced)</em></td><td>8 m</td><td>Width of the area at the fire the smoke starts from.</td></tr>
+      <tr><td>Puff size <em>(advanced)</em></td><td>9 m</td><td>Size of each puff as it leaves the fire.</td></tr>
+      <tr><td>Density</td><td>14 /s</td><td>Puffs per second. Changes how thick the smoke <em>looks</em>, not the sensor reading.</td></tr>
+      <tr><td>Colour</td><td>grey</td><td>Smoke colour: click a dot, or <span class="ui">Choose…</span> for any colour.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Changing wind</h3>
+  <figure>
+    <img src="img/swing.jpg" width="920" height="185" alt="Three top views of the plume a minute apart: it points north-east, then east, then south-east, and bends where it turned.">
+    <figcaption>Swing ±30°, seen from above at three moments. Smoke already in the air keeps going the way it left, so the plume bends.</figcaption>
+  </figure>
+  <table class="ref">
+    <thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Swing ±</td><td>0° (steady)</td><td>The direction swings slowly: flow direction → +swing → back → −swing → back. Plus is counter-clockwise seen from above (an eastward plume first turns north).</td></tr>
+      <tr><td>Swing period</td><td>120 s</td><td>Time for one full swing.</td></tr>
+      <tr><td>Random wander <em>(advanced)</em></td><td>0°</td><td>Smooth random changes of direction on top of the swing, about this size.</td></tr>
+      <tr><td>Wander time <em>(advanced)</em></td><td>10 s</td><td>How quickly the wander changes (larger = slower).</td></tr>
+      <tr><td>Turn speed <em>(advanced)</em></td><td>3 °/s</td><td>How fast the plume turns when you change the flow direction.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>PM sensor</h3>
+  <table class="ref">
+    <thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Noise</td><td>0.40</td><td>0 = perfect sensor, 1 = very noisy. The panel shows what it means, e.g. "≈ ±165 at a reading of 1,000".</td></tr>
+      <tr><td>Readings per second <em>(advanced)</em></td><td>1 Hz</td><td>How often the sensor reports.</td></tr>
+      <tr><td>Response time</td><td>1 s</td><td>Sensor lag: how long a reading takes to follow a change in the air.</td></tr>
+      <tr><td>Clean-air count <em>(advanced)</em></td><td>150</td><td>Reading outside the smoke.</td></tr>
+      <tr><td>Count at source <em>(advanced)</em></td><td>60,000</td><td>Average reading in the middle of the plume at the fire. It falls as the plume widens downwind.</td></tr>
+      <tr><td>Highest reading <em>(advanced)</em></td><td>65,535</td><td>The sensor cannot report more than this.</td></tr>
+      <tr><td>Random seed <em>(advanced)</em></td><td>0</td><td>0 = different noise every run; any other number = exactly the same noise every run.</td></tr>
+      <tr><td>Publish ground truth <em>(advanced)</em></td><td>off</td><td>Also publishes the noise-free value and the true position (<code>./module2 pm --truth</code> logs them).</td></tr>
+    </tbody>
+  </table>
+
+  <details class="more"><summary>How the reading is made</summary><div>
+    <p>The sensor reads the air where the drone really is. The average smoke there comes from a model of the plume: densest on its centre line, thinning towards the edges (a bell curve across the plume), and thinner further downwind as the plume widens. Then the sensor adds its lag and random noise:</p>
+    <p><code>reading = average + noise</code>, with a standard deviation of <code>√((0.40 · noise · average)² + (70 · noise)²)</code>.</p>
+    <p>The numbers are illustrative, shaped like a low-cost optical particle counter (particles larger than 0.3 µm per 0.1 L).</p>
+  </div></details>
+  <details class="more"><summary>What the simulated smoke can and cannot do</summary><div>
+    <ul>
+      <li>The smoke is drawn as many soft puffs. It looks like smoke, but it is not a real flow of air: Gazebo's wind does not move it.</li>
+      <li>When the direction changes, only new puffs leave in the new direction. Puffs already in the air keep going straight, so the plume bends. In real air, all the smoke would turn with the wind.</li>
+      <li>The sensor follows exactly the smoke you see, including the bends.</li>
+    </ul>
+  </div></details>
+
+  <h3>Settings file</h3>
+  <p>A small text file with three groups. It may hold only the settings you want to change; the rest take their defaults. Easiest way to make one: set up the panel, then click <span class="ui">Save settings…</span> and give it a name.</p>
+  <div class="cmd"><pre>{
+  "smoke": {"flow_direction_deg": 60, "color": "#d8d8d8"},
+  "wind": {"swing_deg": 30, "swing_period_s": 120},
+  "pm_sensor": {"noise": 0.8}
+}</pre></div>
+  <p>Examples to try (<span class="ui">Load settings…</span> opens the <code>config</code> folder): <code>smoke_examples/swinging_wind.json</code>, <code>noisy_sensor.json</code>, <code>north_wind_low_plume.json</code>. All names and defaults: <code>config/smoke_defaults.json</code>.</p>
+
+  <!-- ================= Survey ================= -->
+  <h2>Fly a survey and make a smoke map</h2>
+  <p>The steps are in <a href="../module2-meeting2/#surveys">Meeting 2: Fly two surveys and record</a> and <a href="../module2-meeting2/#maps">Make the smoke maps</a>. <code>./module2 survey</code> flies across the smoke you have set in the panel. It changes only one thing: a fire that was moved goes back to 90 m east, 130 m north.</p>
+  <details class="more"><summary>Where it flies, and options</summary><div>
+    <p>A 100 m × 100 m square centred 70 m downwind of the fire, with lines across the smoke. It asks the simulation which way the smoke flows. Lines 10 m apart at 8 m/s: about 3 minutes on the lines.</p>
+    <p>Options: <code>--alt 25</code> height (m), <code>--spacing 10</code> between lines (m), <code>--speed 8</code> (m/s), <code>--x 110 210 --y 80 180</code> your own area (m east / north of the pad), <code>--lines ns</code> or <code>ew</code>.</p>
+    <p>One pass only: <code>./module2 plume_pass</code> (straight across the plume, 60 m downwind of the fire).</p>
+  </div></details>
+  <figure>
+    <img src="img/live.png" width="1100" height="579" alt="Live view in a browser: a top-view map with the survey lines, coloured dots for each reading and the shaded smoke; on the right the reading over time.">
+    <figcaption>Live view during a survey with a swinging wind. Dots: sensor readings. Shading: the smoke at the survey height right now. It moves as the wind swings.</figcaption>
+  </figure>
+
+  <h3>Reading the map when the smoke moves</h3>
+  <p>The drone flies one line after another, so each line sees the smoke where it was at that moment. With a steady wind the map shows the plume. With a changing wind, the map is a patchwork of moments, and it can look quite different from the plume at any single time. <code>./module2 pm_map</code> shows both: the true smoke <em>when the drone passed</em> each point (what the map should look like) and the true smoke <em>averaged over the survey</em>.</p>
+  <figure>
+    <img src="img/map.png" width="1100" height="697" alt="Map figure: a) ground truth when the drone passed, b) measured map, c) ground truth averaged over the survey, d) the reading over time.">
+    <figcaption>Map after a survey with the smoke swinging ±30°. a) true smoke when the drone passed, b) measured map, c) true smoke averaged over the survey, d) reading over the flight.</figcaption>
+  </figure>
+
+  <!-- ================= Reference ================= -->
+  <h2>From the terminal</h2>
+  <p>The same settings without the panel (in another tab, while the world runs):</p>
+  <table class="ref">
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>./module2 smoke show</code></td><td>All settings (and which differ from the default), the smoke direction now, the reading</td></tr>
+      <tr><td><code>./module2 smoke set NAME=VALUE …</code></td><td>Change settings, e.g. <code>./module2 smoke set smoke.flow_direction_deg=45 wind.swing_deg=20</code></td></tr>
+      <tr><td><code>./module2 smoke load FILE</code></td><td>Load a settings file (the rest = defaults)</td></tr>
+      <tr><td><code>./module2 smoke save FILE</code></td><td>Save all current settings</td></tr>
+      <tr><td><code>./module2 smoke reset</code></td><td>Everything back to the defaults</td></tr>
+    </tbody>
+  </table>
+
+  <p>Commands for recording, surveys and maps: <a href="../module2-meeting2/#commands">Meeting 2, Command reference</a>.</p>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span class="name">ME 4080 / 8243 · Autonomous Aerial Sensing</span>
+    <nav aria-label="Footer">
+      <a href="../../">Home</a>
+      <a href="../">Meetings</a>
+      <a href="../../tools/">Tools</a>
+    </nav>
+  </div>
+</footer>
+<script>
+/* Copy button on every command box */
+document.querySelectorAll('.cmd').forEach(function (box) {
+  var b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    navigator.clipboard.writeText(box.querySelector('pre').innerText).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    });
+  });
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

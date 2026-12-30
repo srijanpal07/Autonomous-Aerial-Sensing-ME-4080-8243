@@ -1,0 +1,16 @@
+.venv/
+logs/
+__pycache__/
+models/module2_fire/model.sdf
+models/module2_plume/model.sdf
+build/
+worlds/saved/GTA/
+missions/saved/GTA/
+recordings/
+qgc/
+drones/class_quad.json
+drones/class_quad_old.json
+drones/22001_gz_class_quad
+drones/cad/*.step
+models/class_quad/model.sdf
+models/class_quad/model.config

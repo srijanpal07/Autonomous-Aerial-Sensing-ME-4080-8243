@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="Module2SmokePanel/">
+    <file>Module2SmokePanel.qml</file>
+  </qresource>
+</RCC>

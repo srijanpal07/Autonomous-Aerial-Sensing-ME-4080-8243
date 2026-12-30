@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* Light / dark theme: saved choice, else the system setting. Shared key across the site and tools. */
+(function () {
+  var K = 'me4080-theme', d = document.documentElement, m = matchMedia('(prefers-color-scheme: dark)');
+  function saved() { try { return localStorage.getItem(K); } catch (e) { return null; } }
+  function set(t) { d.setAttribute('data-theme', t); }
+  set(saved() || (m.matches ? 'dark' : 'light'));
+  m.addEventListener('change', function (e) { if (!saved()) set(e.matches ? 'dark' : 'light'); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-theme-toggle]')) return;
+    var t = d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    set(t); try { localStorage.setItem(K, t); } catch (err) {}
+  });
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 2 Meeting 3: Fly a sensing mission · ME 4080 / 8243</title>
+<meta name="description" content="Module 2 Meeting 3: plan missions in QGroundControl, fly them through a smoke plume while recording, stitch the photos and put the PM readings on top.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../"><span class="title">Autonomous Aerial Sensing</span><span class="sub">ME 4080 / 8243</span></a>
+    <nav aria-label="Main">
+      <a href="../../">Home</a>
+      <a href="../" aria-current="page">Meetings</a>
+      <a href="../../tools/">Tools</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Light / dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="guide">
+  <section class="page-intro">
+    <p class="back"><a href="../#module2">← Module 2</a></p>
+    <span class="section-code">Module 2 · Meeting 3</span>
+    <h1>Fly a sensing mission</h1>
+    <span class="callout-label">Goal of this meeting</span>
+    <p>Plan missions in QGroundControl, fly them through the smoke while recording, and combine the recordings of a low and a high flight into one picture: the forest from above with the smoke readings on top.</p>
+    <span class="callout-label">Steps</span>
+    <ol>
+      <li><a href="#start">Start the smoke scene</a></li>
+      <li><a href="#plan">Plan your own mission</a></li>
+      <li><a href="#low-flights">Two low flights through the smoke</a></li>
+      <li><a href="#high-flight">High flight with the camera down</a></li>
+      <li><a href="#stitch">Stitch the photos</a></li>
+      <li><a href="#overlay">Put the smoke readings on top</a></li>
+      <li><a href="#zoomed-in">If you have time: fly lower and zoom in</a></li>
+    </ol>
+    <p>All commands: <a href="#commands">Command reference</a>.</p>
+  </section>
+
+  <div class="callout">
+    <span class="callout-label">Before every step</span>
+    Open a terminal (<span class="ui">Ctrl+Alt+T</span>) and go to the simulation folder:
+    <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim</pre></div>
+    New terminal tab: <span class="ui">Ctrl+Shift+T</span> (then run the <code>cd</code> again). Paste: <span class="ui">Ctrl+Shift+V</span>.
+  </div>
+
+  <!-- ================= 1 Start ================= -->
+  <h2 id="start">1. Start the smoke scene</h2>
+  <p>The same forest and smoke as in Meeting 2, with everything already in place: drone with gimbal camera, PM sensor, top and side cameras.</p>
+  <ol class="steps">
+    <li>Start Gazebo and PX4 with one command. PX4 runs in the same terminal, so leave it open:
+      <div class="cmd"><pre>./module2 start_sim smoke_plume --panels</pre></div></li>
+    <li>Start QGroundControl in a second tab:
+      <div class="cmd"><pre>./module2 start_qgc</pre></div>
+      Its Open window then shows the supplied missions, which are in <code>module2/sim/missions</code>.</li>
+    <li>Open the live views, in a third tab:
+      <div class="cmd"><pre>./module2 view_camera drone
+./module2 view_camera top
+./module2 view_pm</pre></div></li>
+    <li>Leave the smoke settings as they are. If you changed them, click <span class="ui">Reset</span> in the <span class="ui">Smoke and PM sensor</span> panel. All flights today need the same smoke.</li>
+  </ol>
+  <details class="more"><summary>The same scene step by step, with separate commands</summary><div>
+    <p>Instead of step 1 above. Every part is added as in Meeting 2.</p>
+    <ol class="steps">
+      <li>Open the forest, in the first tab:
+        <div class="cmd"><pre>./module2 open_world forest --panels</pre></div></li>
+      <li>Add these from the <span class="ui">Model library</span>, in this order, and type the position in <span class="ui">Pose</span>:
+        <table class="ref">
+          <thead><tr><th>Part</th><th>Model</th><th>Pose (x, y, z)</th><th>How</th></tr></thead>
+          <tbody>
+            <tr><td>Drone</td><td><code>x500_gimbal</code></td><td>0, 0, 0.3</td><td><a href="../module2-meeting1/#add-drone">Meeting 1: Add the drone and connect</a></td></tr>
+            <tr><td>Top camera</td><td><code>module2_camera_top</code></td><td>145, 130, 190</td><td><a href="../module2-meeting2/#fixed-cameras">Meeting 2: Fixed cameras</a></td></tr>
+            <tr><td>Side camera</td><td><code>module2_camera_side</code></td><td>145, 10, 45</td><td><a href="../module2-meeting2/#fixed-cameras">Meeting 2: Fixed cameras</a></td></tr>
+            <tr><td>PM sensor</td><td><code>module2_pm_sensor</code></td><td>none, it jumps onto the drone</td><td><a href="../module2-meeting2/#pm-sensor">Meeting 2: 3. PM sensor</a></td></tr>
+            <tr><td>Smoke</td><td><code>module2_plume</code></td><td>none, it goes to its place</td><td><a href="../module2-meeting2/#smoke">Meeting 2: 4. Smoke plume</a></td></tr>
+          </tbody>
+        </table></li>
+      <li>The world must be playing (❚❚ at the bottom left of Gazebo). Start PX4 in a second tab:
+        <div class="cmd"><pre>./module2 start_px4</pre></div></li>
+      <li>Go on with step 2 above. QGroundControl and the live views then each get the next free tab.</li>
+    </ol>
+  </div></details>
+
+  <!-- ================= 2 Plan ================= -->
+  <h2 id="plan">2. Plan your own mission</h2>
+  <p>A mission is a list of commands that the drone works through by itself: take off, fly to waypoint after waypoint, come back. You plan a short one around the smoke, with 5 or 6 waypoints at different heights.</p>
+
+  <h3>Where is the smoke?</h3>
+  <p>QGroundControl shows the real map, not our simulated forest, so the smoke is not on it. Use this picture: the fire is on the grey parking lot north-east of the launch pad, and the smoke drifts east (to the right).</p>
+  <figure>
+    <img src="img/where_smoke.jpg" width="1500" height="900" alt="QGroundControl map with the launch pad, the fire on the grey parking lot and the smoke drifting east drawn on top.">
+    <figcaption>Fire and smoke drawn on the QGroundControl map.</figcaption>
+  </figure>
+
+  <h3>Make the plan</h3>
+  <ol class="steps">
+    <li>Click the <span class="ui">Q</span> at the top left → <span class="ui">Plan Flight</span>.</li>
+    <li><span class="ui">File</span> → <span class="ui">Empty Plan</span>. If it asks to remove the current plan: <span class="ui">Yes</span>.</li>
+    <li>On the right, under <span class="ui">Mission Start</span>:
+      <ul>
+        <li><span class="ui">Initial Waypoint Alt</span>: 25 m. New waypoints start with this height.</li>
+        <li><span class="ui">Flight speed</span>: tick it, 6 m/s. This is the speed for the whole mission.</li>
+        <li>Open <span class="ui">Camera</span>, tick <span class="ui">Gimbal</span>, <span class="ui">Pitch</span> 0. The camera looks forward for the whole flight.</li>
+      </ul></li>
+    <li>Click <span class="ui">Takeoff</span> on the left. It already has the 25 m from above.</li>
+    <li>Click <span class="ui">Waypoint</span> on the left, then click on the map for each waypoint. Click <span class="ui">Waypoint</span> again to stop adding.</li>
+    <li>Click each waypoint in the list on the right and give it another height, between 25 and 45 m. The trees are up to 18 m tall, so stay above 20 m.</li>
+    <li>Click the last waypoint, then <span class="ui">Return</span> on the left. The drone then flies back and lands on the pad. (<span class="ui">Return</span> is grey until the last item is selected.)</li>
+    <li>Check the height graph at the bottom: the orange line is your flight, the green line is the ground below it. The green line comes from the real map, so it does not show the ground and trees of our simulation. Keep the heights from step 6.</li>
+    <li>Save it in your group's folder, <code>module2/sim/missions/saved/G2</code> for group 2: <span class="ui">File</span> → <span class="ui">Save As…</span> → double-click <code>saved</code> → double-click <code>G2</code> → type a name, for example <code>G2_first_mission</code> → <span class="ui">Save</span>.
+      <details class="more"><summary>Save does nothing, or stays grey?</summary><div>
+        <p>Open the folder first, then type the name. If you changed the folder after typing, type the name again. The folder path at the top of the window can be wrong until you open a folder; the list below it is right.</p>
+      </div></details></li>
+  </ol>
+  <figure>
+    <img src="img/plan_view.jpg" width="1500" height="900" alt="Plan view of QGroundControl: tools on the left, a route with six waypoints on the map, the list of items on the right and the height graph at the bottom.">
+    <figcaption>A finished plan. Left: tools. Right: the list of items. Bottom: height along the way.</figcaption>
+  </figure>
+
+  <h3>Change the plan</h3>
+  <table class="ref">
+    <thead><tr><th>To do this</th><th>Do that</th></tr></thead>
+    <tbody>
+      <tr><td>Move a waypoint</td><td>Click it, then drag it on the map</td></tr>
+      <tr><td>Insert one between two others</td><td>Click the second one, then the <span class="ui">+</span> on the line in front of it</td></tr>
+      <tr><td>Delete one</td><td>Click it, then the bin next to its name in the list</td></tr>
+      <tr><td>Type an exact position</td><td>☰ next to its name → <span class="ui">Edit position…</span></td></tr>
+      <tr><td>Open or save a plan</td><td><span class="ui">File</span> → <span class="ui">Open…</span>, <span class="ui">Save</span>, <span class="ui">Save As…</span></td></tr>
+      <tr><td>Start again</td><td><span class="ui">File</span> → <span class="ui">Empty Plan</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>What each setting does</h3>
+  <figure>
+    <img src="img/fields.png" width="879" height="658" style="max-width: 36rem; width: 100%; border: 0" alt="The settings of Mission Start, Takeoff and Waypoint in QGroundControl.">
+    <figcaption>The settings of Mission Start, Takeoff and a waypoint.</figcaption>
+  </figure>
+  <table class="ref">
+    <thead><tr><th>Setting</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Altitude</td><td>Height above the launch pad in metres. Between two waypoints the drone climbs or sinks evenly</td></tr>
+      <tr><td>Flight Speed</td><td>Speed from this waypoint on. Not ticked = the speed before stays</td></tr>
+      <tr><td>Hold</td><td>Seconds the drone waits at the waypoint</td></tr>
+      <tr><td>Yaw</td><td>Heading at the waypoint: 0 north, 90 east. Not ticked = the nose points along the route</td></tr>
+      <tr><td>Camera → Gimbal</td><td>Camera angle. We set it once, under Mission Start, and leave it. <b>Pitch 0 = forward, 90 = straight down</b> (in the Cameras panel, down is −90)</td></tr>
+      <tr><td>Takeoff altitude</td><td>The drone first climbs straight up to this height</td></tr>
+    </tbody>
+  </table>
+  <details class="more"><summary>More settings: acceptance radius, landing, height of the return</summary><div>
+    <ul>
+      <li><b>Acceptance radius:</b> how close the drone must come before it turns to the next waypoint. Large = it cuts the corner. PX4 uses 10 m. For one waypoint: ☰ → <span class="ui">Show all values</span> → <span class="ui">Param2</span>, in metres (0 = use PX4's value). The supplied missions use 2 m.</li>
+      <li><b>End of the mission:</b> <span class="ui">Return To Launch</span> flies back and lands on the pad. To land somewhere else, click its name in the list, choose <span class="ui">Land</span>, and drag it to the place.</li>
+      <li><b>Height of the return:</b> the drone first climbs to at least 30 m, above the trees. This is PX4's parameter <code>RTL_RETURN_ALT</code> (<span class="ui">Q</span> → <span class="ui">Vehicle Configuration</span> → <span class="ui">Parameters</span>).</li>
+      <li><b>Numbers that jump:</b> speed and camera angle are items too, so your first waypoint can be number 4.</li>
+    </ul>
+  </div></details>
+
+  <h3>Fly it</h3>
+  <ol class="steps">
+    <li>In the Plan view, click <span class="ui">Upload Required</span> at the top. The mission goes to the drone; nothing flies yet.</li>
+    <li>Click <span class="ui">Exit Plan</span>. The route is now on the map of the Fly view.</li>
+    <li>Start the recording:
+      <div class="cmd"><pre>./module2 record_all G2 --name first_mission</pre></div></li>
+    <li>In QGroundControl, move the slider <span class="ui">Takeoff from ground and start the current mission</span> to the right. If a transmitter is plugged in, do not touch its sticks: moving one stops the mission, and you fly by hand.</li>
+    <li>Try it once during the flight: <span class="ui">Pause</span> on the left (confirm with the slider), then <span class="ui">Continue the mission</span> with the slider. <span class="ui">Return</span> ends the mission early.</li>
+    <li>After landing, stop the recording:
+      <div class="cmd"><pre>./module2 stop_record</pre></div>
+      QGroundControl asks about the plan: <span class="ui">Remove plan from vehicle</span>.</li>
+    <li>See where you met the smoke:
+      <div class="cmd"><pre>./module2 pm_path G2 --recording first_mission --photos</pre></div></li>
+  </ol>
+  <figure>
+    <img src="img/fly_view.jpg" width="1500" height="735" alt="Fly view during a paused mission: the flown path is red, the slider says Continue the mission from the current waypoint.">
+    <figcaption>A paused mission. Red: the path flown so far.</figcaption>
+  </figure>
+
+  <!-- ================= 3 Low flights ================= -->
+  <h2 id="low-flights">3. Two low flights through the smoke</h2>
+  <p>Two supplied missions, both 25 m above the pad, 8 m/s, camera forward, 11 lines 10 m apart. The first is the survey of Meeting 2, now as a QGroundControl mission. The second flies the same area with lines turned by 90°.</p>
+  <p>All supplied missions are in the folder <code>module2/sim/missions</code>: <code>low_north_south.plan</code>, <code>low_east_west.plan</code>, <code>high_camera_down.plan</code> (section 4), <code>camera_down_50m.plan</code> (section 7) and <code>example_waypoints.plan</code>, a finished example like the one you planned in section 2. (<code>low_out_high_back.plan</code> is for Meeting 4.)</p>
+  <figure>
+    <img src="img/missions.jpg" width="1500" height="540" alt="The three supplied missions seen from above: north-south lines, east-west lines, and five high lines, with the fire and the smoke.">
+    <figcaption>The three supplied missions of today, seen from above.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Plan view → <span class="ui">File</span> → <span class="ui">Open…</span> → double-click <code>low_north_south.plan</code>. (If the window shows your group's folder, click <span class="ui">↑</span> twice.) Look at its settings, then <span class="ui">Upload Required</span> and <span class="ui">Exit Plan</span>.</li>
+    <li>Record and fly:
+      <div class="cmd"><pre>./module2 record_all G2 --name low_north_south</pre></div>
+      Start the mission with the slider. It takes about 4½ minutes. After landing:
+      <div class="cmd"><pre>./module2 stop_record</pre></div></li>
+    <li>The same with <code>low_east_west.plan</code>:
+      <div class="cmd"><pre>./module2 record_all G2 --name low_east_west</pre></div>
+      Fly, land, <code>./module2 stop_record</code>.</li>
+    <li>Compare the two maps:
+      <div class="cmd"><pre>./module2 pm_map G2 --recording low_north_south
+./module2 pm_map G2 --recording low_east_west</pre></div></li>
+  </ol>
+  <figure>
+    <img src="img/maps_low.png" width="1500" height="455" alt="Two smoke maps, from north-south and from east-west lines, next to the true smoke.">
+    <figcaption>The same smoke, mapped with north–south lines (left) and east–west lines (right).</figcaption>
+  </figure>
+  <p><b>Why are the maps different?</b> The sensor reacts about 1 s late, which is 8 m at this speed.</p>
+  <ul>
+    <li>North–south lines cross the smoke. One line shows it 8 m too far north, the next 8 m too far south, so the map has a zigzag edge.</li>
+    <li>East–west lines run along the smoke. The shift is along the smoke too and hardly shows, but only two or three lines are inside the smoke, so its width is less certain.</li>
+  </ul>
+  <p>Section 6 puts the north-south flight on the photos, or the east-west flight if you choose it.</p>
+
+  <!-- ================= 4 High flight ================= -->
+  <h2 id="high-flight">4. High flight with the camera down</h2>
+  <p>The third mission flies above everything: 80 m high, 5 lines, camera straight down. It takes about 3½ minutes. The photos show the forest and the whole smoke plume from above.</p>
+  <ol class="steps">
+    <li>Plan view → <span class="ui">File</span> → <span class="ui">Open…</span> → <code>high_camera_down.plan</code> (in <code>module2/sim/missions</code>). Under <span class="ui">Mission Start</span> → <span class="ui">Camera</span> you see <span class="ui">Pitch</span> 90. Upload it.</li>
+    <li>Record and fly:
+      <div class="cmd"><pre>./module2 record_all G2 --name high_camera_down</pre></div>
+      Watch the drone video: the camera turns down at the start. After landing, <code>./module2 stop_record</code>.</li>
+  </ol>
+  <ul>
+    <li><b>Why only 5 lines?</b> From 80 m one photo covers about 250 m from left to right. Lines 25 m apart are enough: the photos still overlap a lot, which stitching needs.</li>
+    <li><b>Why is the PM reading low all the time?</b> The smoke tops out at about 40 m. At 80 m the drone flies over it, in clean air.</li>
+  </ul>
+  <details class="more"><summary>Let QGroundControl draw the lines: the Survey tool</summary><div>
+    <p>You can make such a mission without placing single waypoints:</p>
+    <ol class="steps">
+      <li><span class="ui">File</span> → <span class="ui">Survey</span>, then click <span class="ui">Survey</span> in the list on the right and <span class="ui">Basic</span> at the top of the map.</li>
+      <li>Drag the white corners around the area.</li>
+      <li>Set <span class="ui">Altitude</span> 80 m, <span class="ui">Spacing</span> 25 m, and turn the lines with <span class="ui">Angle</span>.</li>
+      <li>Under <span class="ui">Mission Start</span> set speed 8 m/s and gimbal pitch 90. Set the take-off height to 25 m.</li>
+    </ol>
+    <p>The area is red while the flight is lower than the ground of the real map. <span class="ui">Trigger Dist</span> is for real cameras; our recorder takes one photo per second by itself.</p>
+    <figure>
+      <img src="img/survey_tool.jpg" width="1500" height="900" alt="The Survey tool of QGroundControl: a green area with north-south lines and its settings on the right.">
+      <figcaption>The Survey tool.</figcaption>
+    </figure>
+  </div></details>
+
+  <!-- ================= 5 Stitch ================= -->
+  <h2 id="stitch">5. Stitch the photos</h2>
+  <div class="cmd"><pre>./module2 stitch G2</pre></div>
+  <p>This puts the photos of the high flight together into one large picture. It takes a few seconds and saves two files in the folder of that recording:</p>
+  <ul>
+    <li><code>stitched.jpg</code>: the large picture. North is up, and 1 pixel is 20 cm on the ground.</li>
+    <li><code>how_stitched.jpg</code>: how it was made, with three single photos, the place of every photo, and the result.</li>
+  </ul>
+  <figure>
+    <img src="img/stitched.jpg" width="1000" height="1000" alt="One large picture of the forest from above, made of many photos, with the smoke plume drifting to the right.">
+    <figcaption>63 photos from 80 m, put together by the script in 5 s.</figcaption>
+  </figure>
+  <ul>
+    <li><b>How does it know where each photo belongs?</b> From <code>data.csv</code>: position, height, heading and tilt of the drone at the moment of each photo. The script calculates which piece of ground the photo shows and puts it there.</li>
+    <li><b>Why does the smoke look so smooth?</b> It moves between the photos and the forest does not, so the picture shows an average of the smoke over the flight.</li>
+    <li><b>Why do trees at the edges lean?</b> Only the ground lines up exactly. Everything that stands higher is seen from the side.</li>
+  </ul>
+
+  <h3 id="why-stitch">Why stitch at all?</h3>
+  <p>The drone camera has a very wide view. From 80 m, a single photo already shows almost everything, so the stitched picture looks like one photo. With a camera that is zoomed in, each photo shows only a piece of the scene, but with more detail. Then you need stitching to see the whole. Two examples with the field of view at 60° instead of 115°:</p>
+  <figure>
+    <img src="img/how_80m_60deg.jpg" width="1700" height="630" alt="Flight at 80 m with 60 degrees field of view: three single photos that show parts of the smoke, the place of all photos on the ground, and the stitched picture.">
+    <figcaption>80 m, 60°. The coloured frames show where the three photos on the left belong.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/how_50m_60deg.jpg" width="1700" height="630" alt="Flight at 50 m with 60 degrees field of view: three single photos that show small parts of the smoke, the place of all photos on the ground, and the stitched picture.">
+    <figcaption>50 m, 60°. Each photo shows a much smaller piece.</figcaption>
+  </figure>
+  <table class="ref">
+    <thead><tr><th>Flight</th><th>One photo covers</th><th>1 pixel of a photo</th><th>What you notice</th></tr></thead>
+    <tbody>
+      <tr><td>80 m, 115° (yours)</td><td>249 m × 140 m</td><td>19 cm</td><td>One photo shows the whole smoke plume</td></tr>
+      <tr><td>80 m, 60°</td><td>92 m × 52 m</td><td>7 cm</td><td>Each photo shows a part of the plume</td></tr>
+      <tr><td>50 m, 60°</td><td>58 m × 32 m</td><td>5 cm</td><td>Most detail, but some photos show almost only smoke</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ================= 6 Overlay ================= -->
+  <h2 id="overlay">6. Put the smoke readings on top</h2>
+  <div class="cmd"><pre>./module2 overlay G2</pre></div>
+  <p>This takes your newest high flight and your newest low flight with north-south lines, makes a map of its PM readings, and draws it on the stitched picture. The result, <code>pm_overlay.png</code>, is in the folder of the high flight.</p>
+  <figure>
+    <img src="img/overlay.jpg" width="1750" height="660" alt="The stitched picture with the PM readings of the north-south flight drawn over it in colour.">
+    <figcaption>The forest and smoke from 80 m, with the PM readings measured at 25 m.</figcaption>
+  </figure>
+  <p>With the east-west flight instead:</p>
+  <div class="cmd"><pre>./module2 overlay G2 --lines ew</pre></div>
+  <p><b>Why are there no high readings near the fire, although the photo shows smoke there?</b> The smoke rises as it drifts. Near the fire it is still below 25 m, so the drone flies over it. It is at the height of the drone only from about 55 to 105 m downwind of the fire. The photo sees the smoke at all heights; the sensor measures only where it is.</p>
+
+  <!-- ================= 7 Zoomed in ================= -->
+  <h2 id="zoomed-in">7. If you have time: fly lower and zoom in</h2>
+  <p>Make the 50 m example of section 5 yourself. The route is the same as in the high flight, about 3½ minutes. At 50 m the drone is still above the trees and the smoke.</p>
+  <ol class="steps">
+    <li>Zoom in: <span class="ui">Cameras</span> panel in Gazebo → <span class="ui">Camera</span> → <code>drone</code> → <span class="ui">Field of view</span> 60°.</li>
+    <li>Plan view → <span class="ui">File</span> → <span class="ui">Open…</span> → <code>camera_down_50m.plan</code> (in <code>module2/sim/missions</code>). Upload it.</li>
+    <li>Record and fly:
+      <div class="cmd"><pre>./module2 record_all G2 --name camera_down_50m</pre></div>
+      After landing, <code>./module2 stop_record</code>.</li>
+    <li>Stitch, and compare <code>how_stitched.jpg</code> with the one of your 80 m flight:
+      <div class="cmd"><pre>./module2 stitch G2</pre></div></li>
+    <li>Set the camera back: <span class="ui">↺</span> next to <span class="ui">Field of view</span>.</li>
+  </ol>
+  <p><code>stitch</code> and <code>overlay</code> always take the newest flight with the camera down. To use the 80 m flight again:</p>
+  <div class="cmd"><pre>./module2 stitch G2 --recording high_camera_down
+./module2 overlay G2 --high high_camera_down</pre></div>
+
+  <p>When you are finished:</p>
+  <div class="cmd"><pre>./module2 stop_all</pre></div>
+
+  <details class="more"><summary>Something does not work?</summary><div>
+    <ul>
+      <li><b>The plans are not in the Open window:</b> close QGroundControl and start it with <code>./module2 start_qgc</code>. The supplied plans are in <code>module2/sim/missions</code>, yours in <code>module2/sim/missions/saved/G2</code>.</li>
+      <li><b>"Plan save error … Permission denied":</b> the supplied plans cannot be changed. Use <span class="ui">Save As…</span> and your group's folder.</li>
+      <li><b>QGroundControl closes when you click a folder name at the top of the Open window:</b> a fault of this version. Double-click files and folders in the list instead.</li>
+      <li><b>"New Version Available":</b> click <span class="ui">Ok</span>, do not update.</li>
+      <li><b>An old route is on the map:</b> the drone keeps its last mission. Upload the new one, or <span class="ui">File</span> → <span class="ui">Clear</span>.</li>
+      <li><b>No slider to start the mission:</b> <span class="ui">Actions</span> on the left → <span class="ui">Start Mission</span>. Still nothing: was the plan uploaded?</li>
+      <li><b>stitch finds no recording:</b> the high flight must be recorded with <code>record_all</code>, started before take-off, with the drone camera down. With <code>--camera</code>, <code>drone</code> must be one of the names.</li>
+      <li><b>overlay uses the wrong flight:</b> it takes the newest ones. Choose others with <code>--high NAME</code> and <code>--low NAME</code>.</li>
+    </ul>
+  </div></details>
+
+  <!-- ================= Reference ================= -->
+  <h2 id="commands">Command reference</h2>
+  <table class="ref">
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>./module2 start_sim smoke_plume --panels</code></td><td>Forest, drone, PX4, cameras, PM sensor and smoke</td></tr>
+      <tr><td><code>./module2 open_world forest --panels</code></td><td>Only the forest, with both panels, to add the parts yourself</td></tr>
+      <tr><td><code>./module2 start_px4</code></td><td>PX4 for the drone you added. Not needed after <code>start_sim</code></td></tr>
+      <tr><td><code>./module2 start_qgc</code></td><td>QGroundControl, with the supplied missions</td></tr>
+      <tr><td><code>./module2 record_all GROUP --name NAME</code></td><td>Record photos from all cameras, PM readings, position and attitude once per second</td></tr>
+      <tr><td><code>./module2 stop_record</code></td><td>Stop and save the recording</td></tr>
+      <tr><td><code>./module2 pm_path GROUP</code></td><td>Flight path coloured by the PM reading</td></tr>
+      <tr><td><code>./module2 pm_map GROUP</code></td><td>Smoke map of one low flight</td></tr>
+      <tr><td><code>./module2 stitch GROUP</code></td><td>One large picture from the photos of the high flight. <code>--resolution 0.1</code>: more detail</td></tr>
+      <tr><td><code>./module2 overlay GROUP</code></td><td>PM readings of the north-south flight on the stitched picture. <code>--lines ew</code>: of the east-west flight</td></tr>
+      <tr><td><code>./module2 stop_all</code></td><td>Stop Gazebo, PX4 and scripts</td></tr>
+    </tbody>
+  </table>
+  <p>GROUP is <code>G1</code>, <code>G2</code>, <code>G3</code> or <code>G4</code>. <code>--recording NAME</code> chooses an older flight in <code>pm_path</code>, <code>pm_map</code> and <code>stitch</code>. Supplied missions: <code>module2/sim/missions</code>.</p>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span class="name">ME 4080 / 8243 · Autonomous Aerial Sensing</span>
+    <nav aria-label="Footer">
+      <a href="../../">Home</a>
+      <a href="../">Meetings</a>
+      <a href="../../tools/">Tools</a>
+    </nav>
+  </div>
+</footer>
+<script>
+/* Copy button on every command box */
+document.querySelectorAll('.cmd').forEach(function (box) {
+  var b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    navigator.clipboard.writeText(box.querySelector('pre').innerText).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    });
+  });
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

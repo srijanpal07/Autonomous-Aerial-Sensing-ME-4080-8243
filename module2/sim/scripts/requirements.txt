@@ -1,0 +1,4 @@
+mavsdk-grpc      # MAVSDK-Python API (gRPC); "import mavsdk_grpc as mavsdk"
+pymavlink>=2.4.40
+numpy
+matplotlib       # pm_map: smoke map figures

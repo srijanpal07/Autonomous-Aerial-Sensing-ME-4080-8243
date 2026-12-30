@@ -1,0 +1,10 @@
+<!-- Smoke and PM sensor settings (plugins/smoke_panel). ./module2 adds this block for plume worlds;
+     in any Gazebo window it is also in the plugin menu (top right) as Module2SmokePanel. -->
+<plugin filename="Module2SmokePanel" name="Smoke and PM sensor">
+  <gz-gui>
+    <title>Smoke and PM sensor</title>
+    <property type="bool" key="showTitleBar">true</property>
+    <property type="string" key="state">docked</property>
+  </gz-gui>
+</plugin>
+

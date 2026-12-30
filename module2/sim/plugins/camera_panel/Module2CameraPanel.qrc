@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="Module2CameraPanel/">
+    <file>Module2CameraPanel.qml</file>
+  </qresource>
+</RCC>

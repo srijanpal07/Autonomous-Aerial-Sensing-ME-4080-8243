@@ -1,0 +1,6 @@
+{
+  "_comment": "Module 2 smoke and PM sensor settings. Load in Gazebo (panel Smoke and PM sensor > Load) or with ./module2 smoke load FILE. Settings left out = defaults.",
+  "pm_sensor": {
+    "noise": 0.8
+  }
+}

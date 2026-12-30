@@ -1,0 +1,8 @@
+{
+  "_comment": "Module 2 smoke and PM sensor settings. Load in Gazebo (panel Smoke and PM sensor > Load) or with ./module2 smoke load FILE. Settings left out = defaults.",
+  "wind": {
+    "swing_deg": 30.0,
+    "swing_period_s": 120.0,
+    "wander_deg": 5.0
+  }
+}

@@ -1,0 +1,2528 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="forest_patch_large">
+    <static>true</static>
+    <link name="link">
+      <collision name="t0_collision">
+        <pose>-24.10 18.53 7.30 0 0 0</pose>
+        <geometry><cylinder><radius>2.40</radius><length>14.60</length></cylinder></geometry>
+      </collision>
+      <collision name="t1_collision">
+        <pose>34.93 -31.43 6.51 0 0 0</pose>
+        <geometry><cylinder><radius>2.14</radius><length>13.01</length></cylinder></geometry>
+      </collision>
+      <collision name="t2_collision">
+        <pose>-35.28 -27.48 7.23 0 0 0</pose>
+        <geometry><cylinder><radius>2.38</radius><length>14.45</length></cylinder></geometry>
+      </collision>
+      <collision name="t3_collision">
+        <pose>-36.98 3.13 6.23 0 0 0</pose>
+        <geometry><cylinder><radius>2.05</radius><length>12.46</length></cylinder></geometry>
+      </collision>
+      <collision name="t4_collision">
+        <pose>-20.53 -6.84 7.03 0 0 0</pose>
+        <geometry><cylinder><radius>4.32</radius><length>14.05</length></cylinder></geometry>
+      </collision>
+      <collision name="t5_collision">
+        <pose>10.84 -48.56 7.58 0 0 0</pose>
+        <geometry><cylinder><radius>2.49</radius><length>15.16</length></cylinder></geometry>
+      </collision>
+      <collision name="t6_collision">
+        <pose>-35.33 37.13 5.29 0 0 0</pose>
+        <geometry><cylinder><radius>3.25</radius><length>10.58</length></cylinder></geometry>
+      </collision>
+      <collision name="t7_collision">
+        <pose>30.60 32.64 7.27 0 0 0</pose>
+        <geometry><cylinder><radius>2.39</radius><length>14.53</length></cylinder></geometry>
+      </collision>
+      <collision name="t8_collision">
+        <pose>44.93 29.38 7.71 0 0 0</pose>
+        <geometry><cylinder><radius>2.54</radius><length>15.42</length></cylinder></geometry>
+      </collision>
+      <collision name="t9_collision">
+        <pose>34.99 -1.32 7.19 0 0 0</pose>
+        <geometry><cylinder><radius>4.42</radius><length>14.38</length></cylinder></geometry>
+      </collision>
+      <collision name="t10_collision">
+        <pose>6.41 -7.04 8.63 0 0 0</pose>
+        <geometry><cylinder><radius>2.84</radius><length>17.26</length></cylinder></geometry>
+      </collision>
+      <collision name="t11_collision">
+        <pose>-7.02 -18.62 8.66 0 0 0</pose>
+        <geometry><cylinder><radius>2.85</radius><length>17.32</length></cylinder></geometry>
+      </collision>
+      <collision name="t12_collision">
+        <pose>19.09 5.42 7.27 0 0 0</pose>
+        <geometry><cylinder><radius>2.39</radius><length>14.54</length></cylinder></geometry>
+      </collision>
+      <collision name="t13_collision">
+        <pose>-36.51 17.68 7.44 0 0 0</pose>
+        <geometry><cylinder><radius>2.45</radius><length>14.89</length></cylinder></geometry>
+      </collision>
+      <collision name="t14_collision">
+        <pose>-10.42 -36.92 6.24 0 0 0</pose>
+        <geometry><cylinder><radius>2.05</radius><length>12.48</length></cylinder></geometry>
+      </collision>
+      <collision name="t15_collision">
+        <pose>-26.46 -26.43 7.78 0 0 0</pose>
+        <geometry><cylinder><radius>2.56</radius><length>15.56</length></cylinder></geometry>
+      </collision>
+      <collision name="t16_collision">
+        <pose>-13.36 -42.67 6.38 0 0 0</pose>
+        <geometry><cylinder><radius>2.10</radius><length>12.76</length></cylinder></geometry>
+      </collision>
+      <collision name="t17_collision">
+        <pose>45.37 -11.03 8.57 0 0 0</pose>
+        <geometry><cylinder><radius>2.82</radius><length>17.14</length></cylinder></geometry>
+      </collision>
+      <collision name="t18_collision">
+        <pose>43.30 -45.68 7.32 0 0 0</pose>
+        <geometry><cylinder><radius>2.41</radius><length>14.64</length></cylinder></geometry>
+      </collision>
+      <collision name="t19_collision">
+        <pose>-34.02 -8.65 7.09 0 0 0</pose>
+        <geometry><cylinder><radius>4.36</radius><length>14.17</length></cylinder></geometry>
+      </collision>
+      <collision name="t20_collision">
+        <pose>38.62 30.32 8.02 0 0 0</pose>
+        <geometry><cylinder><radius>2.64</radius><length>16.05</length></cylinder></geometry>
+      </collision>
+      <collision name="t21_collision">
+        <pose>35.37 -12.52 8.64 0 0 0</pose>
+        <geometry><cylinder><radius>2.84</radius><length>17.29</length></cylinder></geometry>
+      </collision>
+      <collision name="t22_collision">
+        <pose>-36.30 47.13 8.19 0 0 0</pose>
+        <geometry><cylinder><radius>2.69</radius><length>16.38</length></cylinder></geometry>
+      </collision>
+      <collision name="t23_collision">
+        <pose>22.27 -28.83 6.13 0 0 0</pose>
+        <geometry><cylinder><radius>2.02</radius><length>12.25</length></cylinder></geometry>
+      </collision>
+      <collision name="t24_collision">
+        <pose>8.09 9.12 6.86 0 0 0</pose>
+        <geometry><cylinder><radius>2.26</radius><length>13.73</length></cylinder></geometry>
+      </collision>
+      <collision name="t25_collision">
+        <pose>22.77 -15.87 8.64 0 0 0</pose>
+        <geometry><cylinder><radius>2.84</radius><length>17.27</length></cylinder></geometry>
+      </collision>
+      <collision name="t26_collision">
+        <pose>-27.44 -43.09 7.39 0 0 0</pose>
+        <geometry><cylinder><radius>2.43</radius><length>14.79</length></cylinder></geometry>
+      </collision>
+      <collision name="t27_collision">
+        <pose>5.62 4.33 6.74 0 0 0</pose>
+        <geometry><cylinder><radius>2.22</radius><length>13.48</length></cylinder></geometry>
+      </collision>
+      <collision name="t28_collision">
+        <pose>-49.70 49.79 6.39 0 0 0</pose>
+        <geometry><cylinder><radius>2.10</radius><length>12.78</length></cylinder></geometry>
+      </collision>
+      <collision name="t29_collision">
+        <pose>-19.85 -23.11 6.25 0 0 0</pose>
+        <geometry><cylinder><radius>2.06</radius><length>12.51</length></cylinder></geometry>
+      </collision>
+      <collision name="t30_collision">
+        <pose>-42.26 -3.01 6.56 0 0 0</pose>
+        <geometry><cylinder><radius>2.16</radius><length>13.12</length></cylinder></geometry>
+      </collision>
+      <collision name="t31_collision">
+        <pose>33.45 -49.43 6.23 0 0 0</pose>
+        <geometry><cylinder><radius>2.05</radius><length>12.46</length></cylinder></geometry>
+      </collision>
+      <collision name="t32_collision">
+        <pose>-0.34 46.98 7.74 0 0 0</pose>
+        <geometry><cylinder><radius>2.55</radius><length>15.48</length></cylinder></geometry>
+      </collision>
+      <collision name="t33_collision">
+        <pose>-2.58 16.95 8.44 0 0 0</pose>
+        <geometry><cylinder><radius>2.78</radius><length>16.89</length></cylinder></geometry>
+      </collision>
+      <collision name="t34_collision">
+        <pose>34.91 -24.15 8.73 0 0 0</pose>
+        <geometry><cylinder><radius>2.87</radius><length>17.46</length></cylinder></geometry>
+      </collision>
+      <collision name="t35_collision">
+        <pose>-14.44 -25.57 7.75 0 0 0</pose>
+        <geometry><cylinder><radius>2.55</radius><length>15.51</length></cylinder></geometry>
+      </collision>
+      <collision name="t36_collision">
+        <pose>-29.62 -14.92 6.55 0 0 0</pose>
+        <geometry><cylinder><radius>2.15</radius><length>13.09</length></cylinder></geometry>
+      </collision>
+      <collision name="t37_collision">
+        <pose>-30.96 -1.93 6.72 0 0 0</pose>
+        <geometry><cylinder><radius>2.21</radius><length>13.44</length></cylinder></geometry>
+      </collision>
+      <collision name="t38_collision">
+        <pose>48.99 -45.64 8.17 0 0 0</pose>
+        <geometry><cylinder><radius>2.69</radius><length>16.35</length></cylinder></geometry>
+      </collision>
+      <collision name="t39_collision">
+        <pose>-37.06 30.37 7.60 0 0 0</pose>
+        <geometry><cylinder><radius>2.50</radius><length>15.20</length></cylinder></geometry>
+      </collision>
+      <collision name="t40_collision">
+        <pose>39.29 4.54 8.00 0 0 0</pose>
+        <geometry><cylinder><radius>2.63</radius><length>16.00</length></cylinder></geometry>
+      </collision>
+      <collision name="t41_collision">
+        <pose>-49.51 -25.19 5.59 0 0 0</pose>
+        <geometry><cylinder><radius>3.44</radius><length>11.17</length></cylinder></geometry>
+      </collision>
+      <collision name="t42_collision">
+        <pose>-15.50 30.18 6.73 0 0 0</pose>
+        <geometry><cylinder><radius>2.21</radius><length>13.47</length></cylinder></geometry>
+      </collision>
+      <collision name="t43_collision">
+        <pose>21.84 16.66 6.23 0 0 0</pose>
+        <geometry><cylinder><radius>3.83</radius><length>12.45</length></cylinder></geometry>
+      </collision>
+      <collision name="t44_collision">
+        <pose>1.99 42.04 6.36 0 0 0</pose>
+        <geometry><cylinder><radius>2.09</radius><length>12.73</length></cylinder></geometry>
+      </collision>
+      <collision name="t45_collision">
+        <pose>39.76 -38.46 6.71 0 0 0</pose>
+        <geometry><cylinder><radius>2.21</radius><length>13.41</length></cylinder></geometry>
+      </collision>
+      <collision name="t46_collision">
+        <pose>3.39 31.24 8.25 0 0 0</pose>
+        <geometry><cylinder><radius>2.71</radius><length>16.50</length></cylinder></geometry>
+      </collision>
+      <collision name="t47_collision">
+        <pose>-20.05 46.19 7.99 0 0 0</pose>
+        <geometry><cylinder><radius>2.63</radius><length>15.99</length></cylinder></geometry>
+      </collision>
+      <collision name="t48_collision">
+        <pose>-41.31 -44.79 6.66 0 0 0</pose>
+        <geometry><cylinder><radius>2.19</radius><length>13.32</length></cylinder></geometry>
+      </collision>
+      <collision name="t49_collision">
+        <pose>22.69 -39.28 7.51 0 0 0</pose>
+        <geometry><cylinder><radius>2.47</radius><length>15.02</length></cylinder></geometry>
+      </collision>
+      <collision name="t50_collision">
+        <pose>36.63 49.96 6.57 0 0 0</pose>
+        <geometry><cylinder><radius>4.04</radius><length>13.14</length></cylinder></geometry>
+      </collision>
+      <collision name="t51_collision">
+        <pose>-39.06 -19.15 6.98 0 0 0</pose>
+        <geometry><cylinder><radius>4.29</radius><length>13.96</length></cylinder></geometry>
+      </collision>
+      <collision name="t52_collision">
+        <pose>-4.98 -49.63 7.20 0 0 0</pose>
+        <geometry><cylinder><radius>2.37</radius><length>14.41</length></cylinder></geometry>
+      </collision>
+      <collision name="t53_collision">
+        <pose>-25.27 35.01 6.20 0 0 0</pose>
+        <geometry><cylinder><radius>3.82</radius><length>12.41</length></cylinder></geometry>
+      </collision>
+      <collision name="t54_collision">
+        <pose>-8.39 49.32 5.82 0 0 0</pose>
+        <geometry><cylinder><radius>3.58</radius><length>11.63</length></cylinder></geometry>
+      </collision>
+      <collision name="t55_collision">
+        <pose>-1.60 -23.85 8.42 0 0 0</pose>
+        <geometry><cylinder><radius>2.77</radius><length>16.83</length></cylinder></geometry>
+      </collision>
+      <collision name="t56_collision">
+        <pose>-12.44 -2.39 6.27 0 0 0</pose>
+        <geometry><cylinder><radius>2.06</radius><length>12.54</length></cylinder></geometry>
+      </collision>
+      <collision name="t57_collision">
+        <pose>-32.13 -39.71 6.37 0 0 0</pose>
+        <geometry><cylinder><radius>2.10</radius><length>12.74</length></cylinder></geometry>
+      </collision>
+      <collision name="t58_collision">
+        <pose>-19.27 38.52 7.73 0 0 0</pose>
+        <geometry><cylinder><radius>2.54</radius><length>15.45</length></cylinder></geometry>
+      </collision>
+      <collision name="t59_collision">
+        <pose>-24.26 -1.35 8.47 0 0 0</pose>
+        <geometry><cylinder><radius>2.79</radius><length>16.94</length></cylinder></geometry>
+      </collision>
+      <collision name="t60_collision">
+        <pose>-5.06 25.98 7.59 0 0 0</pose>
+        <geometry><cylinder><radius>2.50</radius><length>15.19</length></cylinder></geometry>
+      </collision>
+      <collision name="t61_collision">
+        <pose>-7.28 41.41 7.32 0 0 0</pose>
+        <geometry><cylinder><radius>2.41</radius><length>14.65</length></cylinder></geometry>
+      </collision>
+      <collision name="t62_collision">
+        <pose>-24.28 -36.65 7.32 0 0 0</pose>
+        <geometry><cylinder><radius>2.41</radius><length>14.64</length></cylinder></geometry>
+      </collision>
+      <collision name="t63_collision">
+        <pose>-0.07 7.19 8.63 0 0 0</pose>
+        <geometry><cylinder><radius>2.84</radius><length>17.26</length></cylinder></geometry>
+      </collision>
+      <collision name="t64_collision">
+        <pose>-16.17 17.23 6.88 0 0 0</pose>
+        <geometry><cylinder><radius>4.23</radius><length>13.75</length></cylinder></geometry>
+      </collision>
+      <collision name="t65_collision">
+        <pose>18.36 -12.47 8.44 0 0 0</pose>
+        <geometry><cylinder><radius>2.78</radius><length>16.88</length></cylinder></geometry>
+      </collision>
+      <collision name="t66_collision">
+        <pose>-2.16 -8.57 7.15 0 0 0</pose>
+        <geometry><cylinder><radius>4.40</radius><length>14.30</length></cylinder></geometry>
+      </collision>
+      <collision name="t67_collision">
+        <pose>28.44 48.62 7.66 0 0 0</pose>
+        <geometry><cylinder><radius>2.52</radius><length>15.33</length></cylinder></geometry>
+      </collision>
+      <collision name="t68_collision">
+        <pose>-8.95 6.42 6.49 0 0 0</pose>
+        <geometry><cylinder><radius>2.14</radius><length>12.99</length></cylinder></geometry>
+      </collision>
+      <collision name="t69_collision">
+        <pose>-42.01 -28.45 6.28 0 0 0</pose>
+        <geometry><cylinder><radius>2.07</radius><length>12.56</length></cylinder></geometry>
+      </collision>
+      <collision name="t70_collision">
+        <pose>-29.23 43.35 7.91 0 0 0</pose>
+        <geometry><cylinder><radius>2.60</radius><length>15.82</length></cylinder></geometry>
+      </collision>
+      <collision name="t71_collision">
+        <pose>-38.71 -37.14 8.24 0 0 0</pose>
+        <geometry><cylinder><radius>2.71</radius><length>16.48</length></cylinder></geometry>
+      </collision>
+      <collision name="t72_collision">
+        <pose>-48.43 19.82 6.61 0 0 0</pose>
+        <geometry><cylinder><radius>2.17</radius><length>13.21</length></cylinder></geometry>
+      </collision>
+      <collision name="t73_collision">
+        <pose>-26.86 6.54 6.52 0 0 0</pose>
+        <geometry><cylinder><radius>4.01</radius><length>13.03</length></cylinder></geometry>
+      </collision>
+      <collision name="t74_collision">
+        <pose>15.94 20.88 6.20 0 0 0</pose>
+        <geometry><cylinder><radius>2.04</radius><length>12.41</length></cylinder></geometry>
+      </collision>
+      <collision name="t75_collision">
+        <pose>-44.60 12.09 8.67 0 0 0</pose>
+        <geometry><cylinder><radius>2.85</radius><length>17.34</length></cylinder></geometry>
+      </collision>
+      <collision name="t76_collision">
+        <pose>20.61 -7.35 7.90 0 0 0</pose>
+        <geometry><cylinder><radius>2.60</radius><length>15.79</length></cylinder></geometry>
+      </collision>
+      <collision name="t77_collision">
+        <pose>-19.46 -39.68 6.27 0 0 0</pose>
+        <geometry><cylinder><radius>2.06</radius><length>12.54</length></cylinder></geometry>
+      </collision>
+      <collision name="t78_collision">
+        <pose>-7.99 20.99 6.64 0 0 0</pose>
+        <geometry><cylinder><radius>2.18</radius><length>13.28</length></cylinder></geometry>
+      </collision>
+      <collision name="t79_collision">
+        <pose>-16.83 -13.65 7.72 0 0 0</pose>
+        <geometry><cylinder><radius>2.54</radius><length>15.44</length></cylinder></geometry>
+      </collision>
+      <collision name="t80_collision">
+        <pose>25.16 24.67 6.11 0 0 0</pose>
+        <geometry><cylinder><radius>2.01</radius><length>12.22</length></cylinder></geometry>
+      </collision>
+      <collision name="t81_collision">
+        <pose>24.21 6.34 6.14 0 0 0</pose>
+        <geometry><cylinder><radius>2.02</radius><length>12.27</length></cylinder></geometry>
+      </collision>
+      <collision name="t82_collision">
+        <pose>26.99 -0.82 6.95 0 0 0</pose>
+        <geometry><cylinder><radius>2.29</radius><length>13.91</length></cylinder></geometry>
+      </collision>
+      <collision name="t83_collision">
+        <pose>31.74 11.94 8.06 0 0 0</pose>
+        <geometry><cylinder><radius>2.65</radius><length>16.11</length></cylinder></geometry>
+      </collision>
+      <collision name="t84_collision">
+        <pose>-47.96 28.97 7.22 0 0 0</pose>
+        <geometry><cylinder><radius>2.38</radius><length>14.45</length></cylinder></geometry>
+      </collision>
+      <collision name="t85_collision">
+        <pose>-9.90 33.40 6.44 0 0 0</pose>
+        <geometry><cylinder><radius>2.12</radius><length>12.87</length></cylinder></geometry>
+      </collision>
+      <collision name="t86_collision">
+        <pose>3.64 25.03 6.21 0 0 0</pose>
+        <geometry><cylinder><radius>2.04</radius><length>12.43</length></cylinder></geometry>
+      </collision>
+      <collision name="t87_collision">
+        <pose>24.36 39.09 8.08 0 0 0</pose>
+        <geometry><cylinder><radius>2.66</radius><length>16.15</length></cylinder></geometry>
+      </collision>
+      <collision name="t88_collision">
+        <pose>5.52 -31.16 7.87 0 0 0</pose>
+        <geometry><cylinder><radius>2.59</radius><length>15.74</length></cylinder></geometry>
+      </collision>
+      <collision name="t89_collision">
+        <pose>-45.74 -15.04 8.39 0 0 0</pose>
+        <geometry><cylinder><radius>2.76</radius><length>16.77</length></cylinder></geometry>
+      </collision>
+      <visual name="t0_branch">
+        <pose>-24.10 18.53 0 0 0 5.331</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.882 2.882 2.882</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t0_bark">
+        <pose>-24.10 18.53 0 0 0 5.331</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.882 2.882 2.882</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t1_branch">
+        <pose>34.93 -31.43 0 0 0 4.845</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.568 2.568 2.568</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t1_bark">
+        <pose>34.93 -31.43 0 0 0 4.845</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.568 2.568 2.568</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t2_branch">
+        <pose>-35.28 -27.48 0 0 0 3.566</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.853 2.853 2.853</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t2_bark">
+        <pose>-35.28 -27.48 0 0 0 3.566</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.853 2.853 2.853</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t3_branch">
+        <pose>-36.98 3.13 0 0 0 2.531</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.46 2.46 2.46</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t3_bark">
+        <pose>-36.98 3.13 0 0 0 2.531</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.46 2.46 2.46</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t4_branch">
+        <pose>-20.53 -6.84 0 0 0 4.619</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.162 2.162 2.162</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t4_bark">
+        <pose>-20.53 -6.84 0 0 0 4.619</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.162 2.162 2.162</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t5_branch">
+        <pose>10.84 -48.56 0 0 0 2.657</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.992 2.992 2.992</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t5_bark">
+        <pose>10.84 -48.56 0 0 0 2.657</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.992 2.992 2.992</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t6_branch">
+        <pose>-35.33 37.13 0 0 0 4.393</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>1.627 1.627 1.627</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t6_bark">
+        <pose>-35.33 37.13 0 0 0 4.393</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>1.627 1.627 1.627</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t7_branch">
+        <pose>30.60 32.64 0 0 0 4.549</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.869 2.869 2.869</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t7_bark">
+        <pose>30.60 32.64 0 0 0 4.549</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.869 2.869 2.869</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t8_branch">
+        <pose>44.93 29.38 0 0 0 2.526</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.043 3.043 3.043</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t8_bark">
+        <pose>44.93 29.38 0 0 0 2.526</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.043 3.043 3.043</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t9_branch">
+        <pose>34.99 -1.32 0 0 0 0.830</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.212 2.212 2.212</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t9_bark">
+        <pose>34.99 -1.32 0 0 0 0.830</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.212 2.212 2.212</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t10_branch">
+        <pose>6.41 -7.04 0 0 0 0.541</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.407 3.407 3.407</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t10_bark">
+        <pose>6.41 -7.04 0 0 0 0.541</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.407 3.407 3.407</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t11_branch">
+        <pose>-7.02 -18.62 0 0 0 3.687</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.418 3.418 3.418</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t11_bark">
+        <pose>-7.02 -18.62 0 0 0 3.687</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.418 3.418 3.418</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t12_branch">
+        <pose>19.09 5.42 0 0 0 5.880</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.87 2.87 2.87</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t12_bark">
+        <pose>19.09 5.42 0 0 0 5.880</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.87 2.87 2.87</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t13_branch">
+        <pose>-36.51 17.68 0 0 0 3.195</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.938 2.938 2.938</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t13_bark">
+        <pose>-36.51 17.68 0 0 0 3.195</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.938 2.938 2.938</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t14_branch">
+        <pose>-10.42 -36.92 0 0 0 5.012</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.463 2.463 2.463</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t14_bark">
+        <pose>-10.42 -36.92 0 0 0 5.012</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.463 2.463 2.463</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t15_branch">
+        <pose>-26.46 -26.43 0 0 0 1.505</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.071 3.071 3.071</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t15_bark">
+        <pose>-26.46 -26.43 0 0 0 1.505</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.071 3.071 3.071</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t16_branch">
+        <pose>-13.36 -42.67 0 0 0 2.639</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.519 2.519 2.519</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t16_bark">
+        <pose>-13.36 -42.67 0 0 0 2.639</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.519 2.519 2.519</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t17_branch">
+        <pose>45.37 -11.03 0 0 0 5.470</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.382 3.382 3.382</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t17_bark">
+        <pose>45.37 -11.03 0 0 0 5.470</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.382 3.382 3.382</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t18_branch">
+        <pose>43.30 -45.68 0 0 0 0.225</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.889 2.889 2.889</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t18_bark">
+        <pose>43.30 -45.68 0 0 0 0.225</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.889 2.889 2.889</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t19_branch">
+        <pose>-34.02 -8.65 0 0 0 1.270</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.18 2.18 2.18</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t19_bark">
+        <pose>-34.02 -8.65 0 0 0 1.270</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.18 2.18 2.18</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t20_branch">
+        <pose>38.62 30.32 0 0 0 3.138</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.167 3.167 3.167</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t20_bark">
+        <pose>38.62 30.32 0 0 0 3.138</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.167 3.167 3.167</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t21_branch">
+        <pose>35.37 -12.52 0 0 0 0.928</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.412 3.412 3.412</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t21_bark">
+        <pose>35.37 -12.52 0 0 0 0.928</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.412 3.412 3.412</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t22_branch">
+        <pose>-36.30 47.13 0 0 0 4.526</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.233 3.233 3.233</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t22_bark">
+        <pose>-36.30 47.13 0 0 0 4.526</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.233 3.233 3.233</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t23_branch">
+        <pose>22.27 -28.83 0 0 0 3.552</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.418 2.418 2.418</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t23_bark">
+        <pose>22.27 -28.83 0 0 0 3.552</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.418 2.418 2.418</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t24_branch">
+        <pose>8.09 9.12 0 0 0 4.369</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.71 2.71 2.71</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t24_bark">
+        <pose>8.09 9.12 0 0 0 4.369</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.71 2.71 2.71</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t25_branch">
+        <pose>22.77 -15.87 0 0 0 4.185</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.409 3.409 3.409</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t25_bark">
+        <pose>22.77 -15.87 0 0 0 4.185</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.409 3.409 3.409</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t26_branch">
+        <pose>-27.44 -43.09 0 0 0 3.793</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.919 2.919 2.919</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t26_bark">
+        <pose>-27.44 -43.09 0 0 0 3.793</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.919 2.919 2.919</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t27_branch">
+        <pose>5.62 4.33 0 0 0 2.938</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.661 2.661 2.661</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t27_bark">
+        <pose>5.62 4.33 0 0 0 2.938</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.661 2.661 2.661</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t28_branch">
+        <pose>-49.70 49.79 0 0 0 4.528</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.522 2.522 2.522</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t28_bark">
+        <pose>-49.70 49.79 0 0 0 4.528</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.522 2.522 2.522</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t29_branch">
+        <pose>-19.85 -23.11 0 0 0 3.311</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.469 2.469 2.469</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t29_bark">
+        <pose>-19.85 -23.11 0 0 0 3.311</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.469 2.469 2.469</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t30_branch">
+        <pose>-42.26 -3.01 0 0 0 3.539</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.589 2.589 2.589</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t30_bark">
+        <pose>-42.26 -3.01 0 0 0 3.539</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.589 2.589 2.589</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t31_branch">
+        <pose>33.45 -49.43 0 0 0 0.172</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.459 2.459 2.459</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t31_bark">
+        <pose>33.45 -49.43 0 0 0 0.172</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.459 2.459 2.459</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t32_branch">
+        <pose>-0.34 46.98 0 0 0 4.521</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.056 3.056 3.056</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t32_bark">
+        <pose>-0.34 46.98 0 0 0 4.521</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.056 3.056 3.056</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t33_branch">
+        <pose>-2.58 16.95 0 0 0 4.256</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.333 3.333 3.333</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t33_bark">
+        <pose>-2.58 16.95 0 0 0 4.256</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.333 3.333 3.333</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t34_branch">
+        <pose>34.91 -24.15 0 0 0 0.897</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.445 3.445 3.445</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t34_bark">
+        <pose>34.91 -24.15 0 0 0 0.897</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.445 3.445 3.445</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t35_branch">
+        <pose>-14.44 -25.57 0 0 0 3.998</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.06 3.06 3.06</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t35_bark">
+        <pose>-14.44 -25.57 0 0 0 3.998</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.06 3.06 3.06</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t36_branch">
+        <pose>-29.62 -14.92 0 0 0 0.879</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.584 2.584 2.584</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t36_bark">
+        <pose>-29.62 -14.92 0 0 0 0.879</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.584 2.584 2.584</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t37_branch">
+        <pose>-30.96 -1.93 0 0 0 3.288</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.652 2.652 2.652</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t37_bark">
+        <pose>-30.96 -1.93 0 0 0 3.288</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.652 2.652 2.652</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t38_branch">
+        <pose>48.99 -45.64 0 0 0 4.467</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.227 3.227 3.227</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t38_bark">
+        <pose>48.99 -45.64 0 0 0 4.467</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.227 3.227 3.227</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t39_branch">
+        <pose>-37.06 30.37 0 0 0 0.487</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.0 3.0 3.0</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t39_bark">
+        <pose>-37.06 30.37 0 0 0 0.487</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.0 3.0 3.0</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t40_branch">
+        <pose>39.29 4.54 0 0 0 3.219</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.158 3.158 3.158</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t40_bark">
+        <pose>39.29 4.54 0 0 0 3.219</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.158 3.158 3.158</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t41_branch">
+        <pose>-49.51 -25.19 0 0 0 3.885</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>1.719 1.719 1.719</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t41_bark">
+        <pose>-49.51 -25.19 0 0 0 3.885</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>1.719 1.719 1.719</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t42_branch">
+        <pose>-15.50 30.18 0 0 0 1.940</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.658 2.658 2.658</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t42_bark">
+        <pose>-15.50 30.18 0 0 0 1.940</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.658 2.658 2.658</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t43_branch">
+        <pose>21.84 16.66 0 0 0 4.720</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>1.916 1.916 1.916</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t43_bark">
+        <pose>21.84 16.66 0 0 0 4.720</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>1.916 1.916 1.916</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t44_branch">
+        <pose>1.99 42.04 0 0 0 2.780</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.512 2.512 2.512</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t44_bark">
+        <pose>1.99 42.04 0 0 0 2.780</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.512 2.512 2.512</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t45_branch">
+        <pose>39.76 -38.46 0 0 0 4.216</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.647 2.647 2.647</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t45_bark">
+        <pose>39.76 -38.46 0 0 0 4.216</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.647 2.647 2.647</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t46_branch">
+        <pose>3.39 31.24 0 0 0 1.660</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.257 3.257 3.257</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t46_bark">
+        <pose>3.39 31.24 0 0 0 1.660</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.257 3.257 3.257</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t47_branch">
+        <pose>-20.05 46.19 0 0 0 2.915</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.156 3.156 3.156</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t47_bark">
+        <pose>-20.05 46.19 0 0 0 2.915</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.156 3.156 3.156</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t48_branch">
+        <pose>-41.31 -44.79 0 0 0 1.732</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.629 2.629 2.629</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t48_bark">
+        <pose>-41.31 -44.79 0 0 0 1.732</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.629 2.629 2.629</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t49_branch">
+        <pose>22.69 -39.28 0 0 0 5.069</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.965 2.965 2.965</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t49_bark">
+        <pose>22.69 -39.28 0 0 0 5.069</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.965 2.965 2.965</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t50_branch">
+        <pose>36.63 49.96 0 0 0 0.003</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.021 2.021 2.021</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t50_bark">
+        <pose>36.63 49.96 0 0 0 0.003</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.021 2.021 2.021</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t51_branch">
+        <pose>-39.06 -19.15 0 0 0 3.645</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.147 2.147 2.147</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t51_bark">
+        <pose>-39.06 -19.15 0 0 0 3.645</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.147 2.147 2.147</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t52_branch">
+        <pose>-4.98 -49.63 0 0 0 1.515</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.844 2.844 2.844</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t52_bark">
+        <pose>-4.98 -49.63 0 0 0 1.515</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.844 2.844 2.844</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t53_branch">
+        <pose>-25.27 35.01 0 0 0 4.348</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>1.909 1.909 1.909</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t53_bark">
+        <pose>-25.27 35.01 0 0 0 4.348</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>1.909 1.909 1.909</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t54_branch">
+        <pose>-8.39 49.32 0 0 0 0.870</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>1.79 1.79 1.79</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t54_bark">
+        <pose>-8.39 49.32 0 0 0 0.870</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>1.79 1.79 1.79</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t55_branch">
+        <pose>-1.60 -23.85 0 0 0 2.778</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.323 3.323 3.323</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t55_bark">
+        <pose>-1.60 -23.85 0 0 0 2.778</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.323 3.323 3.323</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t56_branch">
+        <pose>-12.44 -2.39 0 0 0 5.597</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.474 2.474 2.474</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t56_bark">
+        <pose>-12.44 -2.39 0 0 0 5.597</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.474 2.474 2.474</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t57_branch">
+        <pose>-32.13 -39.71 0 0 0 2.292</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.515 2.515 2.515</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t57_bark">
+        <pose>-32.13 -39.71 0 0 0 2.292</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.515 2.515 2.515</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t58_branch">
+        <pose>-19.27 38.52 0 0 0 4.174</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.05 3.05 3.05</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t58_bark">
+        <pose>-19.27 38.52 0 0 0 4.174</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.05 3.05 3.05</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t59_branch">
+        <pose>-24.26 -1.35 0 0 0 1.106</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.344 3.344 3.344</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t59_bark">
+        <pose>-24.26 -1.35 0 0 0 1.106</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.344 3.344 3.344</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t60_branch">
+        <pose>-5.06 25.98 0 0 0 5.525</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.998 2.998 2.998</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t60_bark">
+        <pose>-5.06 25.98 0 0 0 5.525</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.998 2.998 2.998</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t61_branch">
+        <pose>-7.28 41.41 0 0 0 4.490</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.891 2.891 2.891</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t61_bark">
+        <pose>-7.28 41.41 0 0 0 4.490</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.891 2.891 2.891</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t62_branch">
+        <pose>-24.28 -36.65 0 0 0 4.502</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.89 2.89 2.89</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t62_bark">
+        <pose>-24.28 -36.65 0 0 0 4.502</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.89 2.89 2.89</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t63_branch">
+        <pose>-0.07 7.19 0 0 0 2.135</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.406 3.406 3.406</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t63_bark">
+        <pose>-0.07 7.19 0 0 0 2.135</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.406 3.406 3.406</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t64_branch">
+        <pose>-16.17 17.23 0 0 0 2.167</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.116 2.116 2.116</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t64_bark">
+        <pose>-16.17 17.23 0 0 0 2.167</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.116 2.116 2.116</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t65_branch">
+        <pose>18.36 -12.47 0 0 0 4.800</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.332 3.332 3.332</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t65_bark">
+        <pose>18.36 -12.47 0 0 0 4.800</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.332 3.332 3.332</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t66_branch">
+        <pose>-2.16 -8.57 0 0 0 5.490</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.2 2.2 2.2</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t66_bark">
+        <pose>-2.16 -8.57 0 0 0 5.490</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.2 2.2 2.2</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t67_branch">
+        <pose>28.44 48.62 0 0 0 5.972</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.025 3.025 3.025</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t67_bark">
+        <pose>28.44 48.62 0 0 0 5.972</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.025 3.025 3.025</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t68_branch">
+        <pose>-8.95 6.42 0 0 0 3.606</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.563 2.563 2.563</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t68_bark">
+        <pose>-8.95 6.42 0 0 0 3.606</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.563 2.563 2.563</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t69_branch">
+        <pose>-42.01 -28.45 0 0 0 3.664</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.478 2.478 2.478</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t69_bark">
+        <pose>-42.01 -28.45 0 0 0 3.664</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.478 2.478 2.478</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t70_branch">
+        <pose>-29.23 43.35 0 0 0 1.792</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.121 3.121 3.121</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t70_bark">
+        <pose>-29.23 43.35 0 0 0 1.792</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.121 3.121 3.121</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t71_branch">
+        <pose>-38.71 -37.14 0 0 0 2.622</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.253 3.253 3.253</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t71_bark">
+        <pose>-38.71 -37.14 0 0 0 2.622</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.253 3.253 3.253</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t72_branch">
+        <pose>-48.43 19.82 0 0 0 1.215</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.607 2.607 2.607</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t72_bark">
+        <pose>-48.43 19.82 0 0 0 1.215</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.607 2.607 2.607</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t73_branch">
+        <pose>-26.86 6.54 0 0 0 2.414</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.005 2.005 2.005</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/branch_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t73_bark">
+        <pose>-26.86 6.54 0 0 0 2.414</pose>
+        <geometry><mesh>
+          <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.005 2.005 2.005</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://oak_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t74_branch">
+        <pose>15.94 20.88 0 0 0 1.921</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.449 2.449 2.449</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t74_bark">
+        <pose>15.94 20.88 0 0 0 1.921</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.449 2.449 2.449</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t75_branch">
+        <pose>-44.60 12.09 0 0 0 2.968</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.423 3.423 3.423</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t75_bark">
+        <pose>-44.60 12.09 0 0 0 2.968</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.423 3.423 3.423</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t76_branch">
+        <pose>20.61 -7.35 0 0 0 2.680</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.117 3.117 3.117</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t76_bark">
+        <pose>20.61 -7.35 0 0 0 2.680</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.117 3.117 3.117</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t77_branch">
+        <pose>-19.46 -39.68 0 0 0 3.846</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.475 2.475 2.475</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t77_bark">
+        <pose>-19.46 -39.68 0 0 0 3.846</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.475 2.475 2.475</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t78_branch">
+        <pose>-7.99 20.99 0 0 0 0.767</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.621 2.621 2.621</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t78_bark">
+        <pose>-7.99 20.99 0 0 0 0.767</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.621 2.621 2.621</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t79_branch">
+        <pose>-16.83 -13.65 0 0 0 4.245</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.048 3.048 3.048</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t79_bark">
+        <pose>-16.83 -13.65 0 0 0 4.245</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.048 3.048 3.048</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t80_branch">
+        <pose>25.16 24.67 0 0 0 5.945</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.411 2.411 2.411</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t80_bark">
+        <pose>25.16 24.67 0 0 0 5.945</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.411 2.411 2.411</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t81_branch">
+        <pose>24.21 6.34 0 0 0 1.043</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.422 2.422 2.422</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t81_bark">
+        <pose>24.21 6.34 0 0 0 1.043</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.422 2.422 2.422</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t82_branch">
+        <pose>26.99 -0.82 0 0 0 5.010</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.745 2.745 2.745</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t82_bark">
+        <pose>26.99 -0.82 0 0 0 5.010</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.745 2.745 2.745</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t83_branch">
+        <pose>31.74 11.94 0 0 0 4.670</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.18 3.18 3.18</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t83_bark">
+        <pose>31.74 11.94 0 0 0 4.670</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.18 3.18 3.18</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t84_branch">
+        <pose>-47.96 28.97 0 0 0 5.730</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.851 2.851 2.851</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t84_bark">
+        <pose>-47.96 28.97 0 0 0 5.730</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.851 2.851 2.851</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t85_branch">
+        <pose>-9.90 33.40 0 0 0 6.037</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.54 2.54 2.54</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t85_bark">
+        <pose>-9.90 33.40 0 0 0 6.037</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.54 2.54 2.54</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t86_branch">
+        <pose>3.64 25.03 0 0 0 0.965</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>2.453 2.453 2.453</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t86_bark">
+        <pose>3.64 25.03 0 0 0 0.965</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>2.453 2.453 2.453</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t87_branch">
+        <pose>24.36 39.09 0 0 0 4.837</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.188 3.188 3.188</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t87_bark">
+        <pose>24.36 39.09 0 0 0 4.837</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.188 3.188 3.188</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t88_branch">
+        <pose>5.52 -31.16 0 0 0 1.562</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.107 3.107 3.107</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t88_bark">
+        <pose>5.52 -31.16 0 0 0 1.562</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.107 3.107 3.107</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t89_branch">
+        <pose>-45.74 -15.04 0 0 0 3.236</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Branch</name></submesh>
+          <scale>3.31 3.31 3.31</scale>
+        </mesh></geometry>
+        <material><double_sided>true</double_sided>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/branch_2_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+      <visual name="t89_bark">
+        <pose>-45.74 -15.04 0 0 0 3.236</pose>
+        <geometry><mesh>
+          <uri>model://pine_tree/meshes/pine_tree.dae</uri>
+          <submesh><name>Bark</name></submesh>
+          <scale>3.31 3.31 3.31</scale>
+        </mesh></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://pine_tree/materials/textures/bark_diffuse.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

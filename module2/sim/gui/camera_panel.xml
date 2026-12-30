@@ -1,0 +1,10 @@
+<!-- Camera settings (plugins/camera_panel). ./module2 adds this block with --panels, and for worlds that
+     contain a module2_camera; in any Gazebo window it is also in the plugin menu (top right) as Module2CameraPanel. -->
+<plugin filename="Module2CameraPanel" name="Cameras">
+  <gz-gui>
+    <title>Cameras</title>
+    <property type="bool" key="showTitleBar">true</property>
+    <property type="string" key="state">docked</property>
+  </gz-gui>
+</plugin>
+

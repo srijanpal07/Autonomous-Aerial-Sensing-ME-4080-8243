@@ -1,0 +1,265 @@
+<?xml version="1.0"?>
+<!-- TEMPLATE: ./module2 writes model.sdf from this file, replacing @MODULE2_DIR@ with the sim folder
+     (Gazebo needs an absolute path for color_range_image). Edit tools/make_fire.py instead. -->
+<sdf version="1.9">
+  <model name="module2_fire">
+    <static>true</static>
+
+    <!-- Burnt ground and glowing embers -->
+    <link name="ground">
+      <visual name="scorch">
+        <pose>0 0 0.03 0 0 0</pose>
+        <geometry><cylinder><radius>9.0</radius><length>0.02</length></cylinder></geometry>
+        <material><diffuse>0.08 0.07 0.06 1</diffuse><ambient>0.08 0.07 0.06 1</ambient></material>
+      </visual>
+      <visual name="ember_0">
+        <pose>1.26 4.00 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.42</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.16 0.02 1</diffuse><ambient>0.8 0.16 0.02 1</ambient>
+          <emissive>0.6 0.10 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_1">
+        <pose>-2.01 3.77 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.15</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.27 0.02 1</diffuse><ambient>0.8 0.27 0.02 1</ambient>
+          <emissive>0.6 0.16 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_2">
+        <pose>2.99 -0.32 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.17 0.02 1</diffuse><ambient>0.8 0.17 0.02 1</ambient>
+          <emissive>0.6 0.10 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_3">
+        <pose>-2.47 -0.55 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.33</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.22 0.02 1</diffuse><ambient>0.8 0.22 0.02 1</ambient>
+          <emissive>0.6 0.13 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_4">
+        <pose>4.99 2.95 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.37</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.30 0.02 1</diffuse><ambient>0.8 0.30 0.02 1</ambient>
+          <emissive>0.6 0.18 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_5">
+        <pose>-2.87 -3.43 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.36</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.13 0.02 1</diffuse><ambient>0.8 0.13 0.02 1</ambient>
+          <emissive>0.6 0.08 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_6">
+        <pose>-4.68 0.15 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.31</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.29 0.02 1</diffuse><ambient>0.8 0.29 0.02 1</ambient>
+          <emissive>0.6 0.17 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_7">
+        <pose>1.30 0.14 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.32</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.16 0.02 1</diffuse><ambient>0.8 0.16 0.02 1</ambient>
+          <emissive>0.6 0.10 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_8">
+        <pose>-4.92 -3.10 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.39</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.16 0.02 1</diffuse><ambient>0.8 0.16 0.02 1</ambient>
+          <emissive>0.6 0.09 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_9">
+        <pose>-1.32 -5.00 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.44</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.15 0.02 1</diffuse><ambient>0.8 0.15 0.02 1</ambient>
+          <emissive>0.6 0.09 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_10">
+        <pose>-2.34 3.83 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.33</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.27 0.02 1</diffuse><ambient>0.8 0.27 0.02 1</ambient>
+          <emissive>0.6 0.16 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_11">
+        <pose>1.41 2.44 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.18</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.22 0.02 1</diffuse><ambient>0.8 0.22 0.02 1</ambient>
+          <emissive>0.6 0.13 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_12">
+        <pose>0.08 3.74 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.28</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.23 0.02 1</diffuse><ambient>0.8 0.23 0.02 1</ambient>
+          <emissive>0.6 0.14 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_13">
+        <pose>-4.44 -1.13 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.15 0.02 1</diffuse><ambient>0.8 0.15 0.02 1</ambient>
+          <emissive>0.6 0.09 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_14">
+        <pose>3.19 -1.22 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.49</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.23 0.02 1</diffuse><ambient>0.8 0.23 0.02 1</ambient>
+          <emissive>0.6 0.14 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_15">
+        <pose>1.06 1.39 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.39</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.15 0.02 1</diffuse><ambient>0.8 0.15 0.02 1</ambient>
+          <emissive>0.6 0.09 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_16">
+        <pose>-0.60 -2.63 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.29</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.14 0.02 1</diffuse><ambient>0.8 0.14 0.02 1</ambient>
+          <emissive>0.6 0.08 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_17">
+        <pose>4.72 -2.87 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.39</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.17 0.02 1</diffuse><ambient>0.8 0.17 0.02 1</ambient>
+          <emissive>0.6 0.10 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_18">
+        <pose>3.77 1.64 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.20</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.27 0.02 1</diffuse><ambient>0.8 0.27 0.02 1</ambient>
+          <emissive>0.6 0.16 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_19">
+        <pose>4.49 4.07 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.35</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.15 0.02 1</diffuse><ambient>0.8 0.15 0.02 1</ambient>
+          <emissive>0.6 0.09 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_20">
+        <pose>-3.10 4.31 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.34</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.15 0.02 1</diffuse><ambient>0.8 0.15 0.02 1</ambient>
+          <emissive>0.6 0.09 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_21">
+        <pose>3.87 1.43 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.35</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.19 0.02 1</diffuse><ambient>0.8 0.19 0.02 1</ambient>
+          <emissive>0.6 0.11 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_22">
+        <pose>-0.90 -2.63 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.16</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.28 0.02 1</diffuse><ambient>0.8 0.28 0.02 1</ambient>
+          <emissive>0.6 0.17 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_23">
+        <pose>-0.33 0.48 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.26 0.02 1</diffuse><ambient>0.8 0.26 0.02 1</ambient>
+          <emissive>0.6 0.15 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_24">
+        <pose>-4.79 -1.29 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.16</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.14 0.02 1</diffuse><ambient>0.8 0.14 0.02 1</ambient>
+          <emissive>0.6 0.09 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_25">
+        <pose>4.71 1.59 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.30</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.21 0.02 1</diffuse><ambient>0.8 0.21 0.02 1</ambient>
+          <emissive>0.6 0.13 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_26">
+        <pose>3.76 -1.57 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.36</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.24 0.02 1</diffuse><ambient>0.8 0.24 0.02 1</ambient>
+          <emissive>0.6 0.15 0.01 1</emissive>
+        </material>
+      </visual>
+      <visual name="ember_27">
+        <pose>-1.46 0.19 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.42</radius><length>0.03</length></cylinder></geometry>
+        <material>
+          <diffuse>0.8 0.28 0.02 1</diffuse><ambient>0.8 0.28 0.02 1</ambient>
+          <emissive>0.6 0.17 0.01 1</emissive>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Fire + smoke plume (one particle system: flames at the base turn into smoke).
+         +x axis of this link is the plume direction (tilted by "wind"). -->
+    <link name="smoke">
+      <pose>0 0 0.5 0 -0.8727 0.5236</pose>
+      <particle_emitter name="smoke" type="box">
+        <emitting>true</emitting>
+        <size>1 10.2 10.2</size>
+        <particle_size>12.0 12.0 12.0</particle_size>
+        <lifetime>22.0</lifetime>
+        <rate>14.0</rate>
+        <min_velocity>2.5</min_velocity>
+        <max_velocity>4.0</max_velocity>
+        <scale_rate>3.2</scale_rate>
+        <!-- colour over lifetime: flame at the base, then smoke (overrides color_start/end) -->
+        <color_range_image>@MODULE2_DIR@/models/module2_fire/materials/textures/plume_colors.png</color_range_image>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr><metal><albedo_map>model://module2_fire/materials/textures/smoke.png</albedo_map></metal></pbr>
+        </material>
+        <particle_scatter_ratio>0.5</particle_scatter_ratio>
+        <topic>/module2/fire/smoke</topic>
+      </particle_emitter>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,36 @@
+{
+  "_about": "Your drone for Gazebo and PX4. Change a value and its status, save, then run:  ./module2 build_drone",
+  "_status": "x500 = number of the old drone, to be replaced; measured = by us; datasheet = from the maker or the CAD; estimate = still to be checked",
+  "name": "Class quad",
+
+  "mass_kg":               {"value": 2.064,   "status": "x500",      "from": "with battery and propellers, without camera and gimbal"},
+  "inertia_roll_kgm2":     {"value": 0.0236,  "status": "x500",      "from": "how hard it is to turn, sideways"},
+  "inertia_pitch_kgm2":    {"value": 0.0236,  "status": "x500",      "from": "... nose up and down"},
+  "inertia_yaw_kgm2":      {"value": 0.0439,  "status": "x500",      "from": "... nose left and right"},
+
+  "motor_forward_m":       {"value": 0.174,   "status": "x500",      "from": "centre of the drone to a motor, along the nose"},
+  "motor_sideways_m":      {"value": 0.174,   "status": "x500",      "from": "centre of the drone to a motor, to the side"},
+  "motor_height_m":        {"value": 0.06,    "status": "x500",      "from": "propellers above the centre of mass; minus = below it"},
+  "propeller_diameter_m":  {"value": 0.33,    "status": "x500",      "from": "only for the look"},
+
+  "motor_max_thrust_n":    {"value": 8.55,    "status": "x500",      "from": "thrust of one motor at full throttle, newton"},
+  "motor_max_speed_rad_s": {"value": 1000,    "status": "x500",      "from": "speed of one motor at full throttle, rad/s"},
+  "moment_constant_m":     {"value": 0.016,   "status": "x500",      "from": "yaw torque (Nm) = this x thrust (N)"},
+  "motor_spin_up_s":       {"value": 0.0125,  "status": "estimate",  "from": "how quickly a motor gets faster"},
+  "motor_spin_down_s":     {"value": 0.025,   "status": "estimate",  "from": "how quickly it gets slower"},
+
+  "rate_gain_p":           {"value": 0.15,    "status": "x500",      "from": "PX4's roll and pitch controller (Module 1, Meeting 3)"},
+  "rate_gain_i":           {"value": 0.2,     "status": "estimate",  "from": ""},
+  "rate_gain_d":           {"value": 0.003,   "status": "x500",      "from": ""},
+
+  "_places": "metres from the centre of mass: forward, left, up",
+  "gimbal_place":    {"forward_left_up_m": [0, 0, -0.045],     "from": "under the frame; the camera hangs 0.2 m lower"},
+  "pm_sensor_place": {"forward_left_up_m": [0.018, 0, 0.094],  "from": "on top of the battery"},
+  "landing_gear_m":  {"value": 0.28, "status": "estimate", "from": "centre of mass above the ground. The real drone stands on its propeller guards (0.09); the camera needs more room, so the simulated one has longer legs"},
+
+  "_look": "3D model from the CAD (tools/read_cad.py). It does not change how the drone flies",
+  "body_mesh":      {"file": "model://class_quad/meshes/body.obj", "move_up_m": -0.041},
+  "body_solid":     {"size_m": [0.43, 0.43, 0.05], "up_m": -0.065},
+  "legs":           {"sideways_m": 0.195, "top_up_m": -0.088},
+  "propeller_mesh": {"ccw": "model://class_quad/meshes/prop_ccw.obj", "cw": "model://class_quad/meshes/prop_cw.obj", "diameter_at_scale_1_m": 0.179}
+}

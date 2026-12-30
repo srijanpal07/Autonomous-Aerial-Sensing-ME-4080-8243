@@ -1,0 +1,10 @@
+{
+  "origin_lat": 46.7046,
+  "origin_lon": -92.5257,
+  "origin_elev_m": 385.0,
+  "fire_east_m": 90.0,
+  "fire_north_m": 130.0,
+  "fire_up_m": -0.02,
+  "plume_drift_dir_deg": 60.0,
+  "plume_tilt_deg": 40.0
+}

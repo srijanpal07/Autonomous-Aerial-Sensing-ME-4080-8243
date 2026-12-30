@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="module2_launch_pad">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry><box><size>6 6 0.1</size></box></geometry>
+      </collision>
+      <visual name="slab">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry><box><size>6 6 0.1</size></box></geometry>
+        <material><diffuse>0.45 0.45 0.45 1</diffuse><ambient>0.45 0.45 0.45 1</ambient></material>
+      </visual>
+      <visual name="ring">
+        <pose>0 0 0.101 0 0 0</pose>
+        <geometry><cylinder><radius>2.4</radius><length>0.002</length></cylinder></geometry>
+        <material><diffuse>0.95 0.75 0.1 1</diffuse><ambient>0.95 0.75 0.1 1</ambient></material>
+      </visual>
+      <visual name="ring_inner">
+        <pose>0 0 0.102 0 0 0</pose>
+        <geometry><cylinder><radius>2.1</radius><length>0.002</length></cylinder></geometry>
+        <material><diffuse>0.45 0.45 0.45 1</diffuse><ambient>0.45 0.45 0.45 1</ambient></material>
+      </visual>
+      <!-- "H": two posts and a bar; the bar runs east-west -->
+      <visual name="h_left">
+        <pose>-0.6 0 0.104 0 0 0</pose>
+        <geometry><box><size>0.25 1.8 0.002</size></box></geometry>
+        <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient></material>
+      </visual>
+      <visual name="h_right">
+        <pose>0.6 0 0.104 0 0 0</pose>
+        <geometry><box><size>0.25 1.8 0.002</size></box></geometry>
+        <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient></material>
+      </visual>
+      <visual name="h_bar">
+        <pose>0 0 0.104 0 0 0</pose>
+        <geometry><box><size>1.2 0.25 0.002</size></box></geometry>
+        <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

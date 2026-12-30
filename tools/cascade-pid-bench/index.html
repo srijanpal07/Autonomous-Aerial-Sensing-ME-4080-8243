@@ -1,0 +1,2296 @@
+<!doctype html><html><head><meta charset=utf8>
+<script>
+/* Light / dark theme: saved choice, else the system setting. Shared key across the site and tools. */
+(function () {
+  var K = 'me4080-theme', d = document.documentElement, m = matchMedia('(prefers-color-scheme: dark)');
+  function saved() { try { return localStorage.getItem(K); } catch (e) { return null; } }
+  function set(t) { d.setAttribute('data-theme', t); }
+  set(saved() || (m.matches ? 'dark' : 'light'));
+  m.addEventListener('change', function (e) { if (!saved()) set(e.matches ? 'dark' : 'light'); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-theme-toggle]')) return;
+    var t = d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    set(t); try { localStorage.setItem(K, t); } catch (err) {}
+  });
+})();
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cascade PID bench · ME 4080 / 8243</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+/* Layout: module tabs on top; exercise = controls column + (3D view | response plot) + results; general = loop chain bar + gains column + bench */
+:root {
+  /* Course-site palette (University of Minnesota): maroon #7a0019, gold #ffcc33 on cream */
+  --paper: #fbf7f0; --panel: #fffdf9; --ink: #1d1517; --muted: #776466; --rule: #e7dccb; --well: #f5edde;
+  --sp: #8c6a00; --act: #640015; --ghost: #b8a89c;
+  --c1: #640015; --c2: #4f7a3a; --c3: #8c6a00; --c4: #6a4c84;
+  --base: #8c6a00; --cmp: #640015; --band: rgba(140, 106, 0, 0.12);
+  --hi: #ffcc33; --hi-ink: #3a2c00; --warn: #a4400f; --ok: #2f6b3f;
+  --focus: #640015; --grid3d: #d9cbb2; --accent: #640015;
+  --bar: #5a0012; --bar-ink: #fbf1e3; --bar-muted: #e7c9a5; --bar-accent: #ffcc33;
+  --sky1: #b7cad6; --sky2: #f1ebde; --ground: #c4bea3; --gline: #978e74;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --ink-soft: #4a3b3e; --line-strong: #d3c19d; --surface: #fff;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #160407; --panel: #1c060a; --ink: #f3e9dc; --muted: #ad978d; --rule: #3a121a; --well: #26090f;
+  --sp: #f0c24b; --act: #ef8a9c; --ghost: #7a6060;
+  --c1: #ef8a9c; --c2: #9cc27a; --c3: #f0c24b; --c4: #b99ad0;
+  --base: #f0c24b; --cmp: #ef8a9c; --band: rgba(240, 194, 75, 0.14);
+  --hi: #ffcc33; --hi-ink: #2b2100; --warn: #ffab7a; --ok: #7fcf98;
+  --focus: #f0c24b; --grid3d: #3a1d22; --accent: #f0c24b;
+  --bar: #2e0810; --bar-ink: #f3e9dc; --bar-muted: #c9a98f; --bar-accent: #ffcc33;
+  --sky1: #10141a; --sky2: #2a2620; --ground: #2c2923; --gline: #4d473c;
+  --ink-soft: #dccbbb; --line-strong: #4f202a; --surface: #26090f;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .btn.cmp { color: #160407; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3, h4 { text-wrap: balance; }
+
+.shell { height: 100%; display: flex; flex-direction: column; }
+header.top { background: var(--bar); color: var(--bar-ink); border-bottom: 2px solid var(--bar-accent); display: flex; align-items: center; gap: 4px 22px; padding: 0 16px; flex-wrap: wrap; flex: none; }
+header.top .brand { display: flex; flex-direction: column; line-height: 1.1; color: var(--bar-ink); text-decoration: none; padding: 9px 22px 9px 0; border-right: 1px solid color-mix(in srgb, var(--bar-muted) 35%, transparent); }
+header.top .brand b { font-family: var(--display); font-weight: 600; font-size: 15px; }
+header.top .brand small { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--bar-muted); }
+header.top h1 { font-family: var(--display); font-weight: 600; font-size: 20px; margin: 0; padding: 10px 0; white-space: nowrap; }
+header.top .site { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+header.top .site a { color: var(--bar-muted); text-decoration: none; font-weight: 500; }
+header.top .site a:hover, header.top .site a[aria-current="page"] { color: var(--bar-accent); }
+.modules { display: flex; gap: 2px; align-self: stretch; overflow-x: auto; }
+.modules a { color: inherit; text-decoration: none; padding: 14px 12px 11px; border-bottom: 2px solid transparent; opacity: .7; white-space: nowrap; font-weight: 500; display: flex; align-items: center; }
+.modules a:hover { opacity: 1; }
+.modules a[aria-current="page"] { opacity: 1; color: var(--bar-accent); border-bottom-color: var(--bar-accent); font-weight: 600; }
+.modmain { flex: 1 1 auto; min-height: 0; }
+.modmain[hidden] { display: none !important; }
+
+.btn { border: 1px solid var(--line-strong); background: var(--surface); padding: 6px 13px; border-radius: 8px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); font-weight: 600; }
+.btn.cmp { background: var(--cmp); border-color: var(--cmp); color: #fff; font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.small { padding: 2px 8px; font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 5px 12px; cursor: pointer; border-right: 1px solid var(--rule); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.seg button:disabled { cursor: not-allowed; opacity: .6; }
+.seg.small button { padding: 2px 8px; font-size: 13px; }
+.legend { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--c, var(--ink)); vertical-align: middle; margin-right: 5px; }
+.legend span.dash::before { border-top-style: dashed; }
+.legend span.band::before { height: 8px; border: 0; background: var(--band); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; padding: 4px 0; }
+
+/* light / dark toggle (same as the course site) */
+.theme-toggle { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; cursor: pointer; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; color: var(--ink-soft); }
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.theme-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+header.top .theme-toggle { border-color: color-mix(in srgb, var(--bar-muted) 60%, transparent); color: var(--bar-muted); }
+header.top .theme-toggle:hover { border-color: var(--bar-accent); color: var(--bar-accent); }
+:root[data-theme="dark"] .theme-toggle .i-moon, :root:not([data-theme="dark"]) .theme-toggle .i-sun { display: none; }
+
+/* ---------- 3D view (shared) ---------- */
+.view { position: relative; background: var(--panel); min-height: 0; overflow: hidden; }
+.view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+.hud { position: absolute; left: 12px; top: 10px; font-size: 13px; color: var(--muted); pointer-events: none; display: grid; grid-template-columns: auto auto; gap: 0 10px; z-index: 1; }
+.hud b { color: var(--ink); font-weight: 600; text-align: right; }
+.hint3d { position: absolute; right: 12px; top: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.viewctl { position: absolute; left: 10px; bottom: 8px; right: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; z-index: 1; pointer-events: none; }
+.viewctl > * { pointer-events: auto; }
+.viewctl .seg { background: var(--paper); }
+.viewctl .check { font-size: 12px; padding: 2px 8px; background: color-mix(in srgb, var(--panel) 82%, transparent); border-radius: 3px; }
+.view .hud { background: color-mix(in srgb, var(--panel) 78%, transparent); padding: 6px 8px; border-radius: 3px; }
+@media (max-width: 900px) { .hint3d { display: none; } }
+
+/* ---------- exercise module ---------- */
+.ex { overflow-y: auto; }
+.ex-grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); min-height: 100%; }
+.ex-side { background: var(--panel); border-right: 1px solid var(--rule); padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 0; }
+.ex-side .blk { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.ex-side .blk:first-child { padding-top: 0; }
+.ex-side .blk:last-child { border-bottom: 0; }
+.ex-side h2 { font-family: var(--display); font-weight: 600; font-size: 24px; margin: 0 0 6px; }
+.ex-side h2::after { content: ""; display: block; width: 28px; height: 2px; background: var(--accent); margin-top: 8px; }
+.ex-side h3 { font-family: var(--display); font-weight: 600; font-size: 16px; margin: 0 0 8px; }
+.lead { margin: 0; color: var(--muted); font-size: 14px; }
+.field { display: grid; grid-template-columns: 1fr 120px; gap: 10px; align-items: center; padding: 4px 0; }
+.field label { font-size: 14px; font-weight: 500; }
+.field label i { display: block; font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+.field input, .field select { width: 100%; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); text-align: right; }
+.field.text input { text-align: left; }
+.cond { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.cond b { color: var(--ink); font-weight: 600; }
+.grow { padding: 8px 0 4px; }
+.grow .gl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.grow .gl span { font-size: 12px; color: var(--muted); }
+.grow .gl b { font-weight: 600; font-size: 14px; }
+.grow .gv { display: grid; grid-template-columns: 1fr 78px; gap: 10px; align-items: center; margin-top: 4px; }
+.grow input[type=range] { width: 100%; accent-color: var(--ink); margin: 0; }
+.grow input[type=number] { width: 100%; padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); text-align: right; }
+.grow.changed input[type=number] { border-color: var(--cmp); box-shadow: inset 0 0 0 1px var(--cmp); }
+.grow .ghint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.fixed { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.fixed b { color: var(--ink); font-weight: 600; }
+.suggest { margin-top: 10px; padding: 8px 10px; background: var(--well); border-radius: 8px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.suggest b { font-weight: 600; }
+.diffline { font-size: 13px; margin-top: 8px; min-height: 1.4em; }
+.diffline.warn { color: var(--warn); font-weight: 600; }
+.diffline.ok { color: var(--ok); }
+.actions .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.status { margin: 10px 0 0; font-size: 13px; min-height: 1.4em; }
+.status.warn { color: var(--warn); font-weight: 600; }
+.progress { height: 4px; background: var(--well); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.progress i { display: block; height: 100%; width: 0; background: var(--ink); }
+details.setup summary { cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 16px; }
+details.setup[open] summary { margin-bottom: 8px; }
+.ref { font-size: 13px; color: var(--muted); margin: 8px 0; }
+.ref table { border-collapse: collapse; width: 100%; margin-top: 4px; }
+.ref td, .ref th { padding: 2px 4px; text-align: right; border-top: 1px solid var(--rule); font-weight: 400; }
+.ref td:first-child, .ref th:first-child { text-align: left; padding-left: 0; }
+.ref th { color: var(--muted); border-top: 0; }
+
+.ex-main { display: flex; flex-direction: column; gap: 1px; background: var(--rule); min-width: 0; }
+.ex-top { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 1px; }
+.ex-top .view { min-height: 470px; }
+.card { background: var(--panel); padding: 12px 14px 14px; min-width: 0; }
+.card h3 { font-family: var(--display); font-weight: 600; font-size: 17px; margin: 0; }
+.plothead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.plotbox { position: relative; height: 290px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; }
+.plotbox.small { height: 120px; margin-top: 4px; }
+.plotbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ratehead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.ratehead b { color: var(--ink); font-weight: 600; font-size: 14px; }
+.ex-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.tbl th { text-align: right; font-weight: 500; color: var(--muted); padding: 4px 6px; font-size: 13px; }
+.tbl td { text-align: right; padding: 5px 6px; border-top: 1px solid var(--rule); }
+.tbl th:first-child, .tbl td:first-child { text-align: left; padding-left: 0; }
+.tbl td.na { color: var(--muted); }
+.tbl .sw { display: inline-block; width: 10px; height: 3px; vertical-align: middle; margin-right: 6px; background: var(--c); }
+.tbl td.bad { color: var(--warn); font-weight: 600; }
+.note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.note.warn { color: var(--warn); font-weight: 600; }
+.rec td { vertical-align: top; }
+.rec .cell { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rec .cell small { color: var(--muted); font-size: 12px; }
+.rec tr.cur td:first-child { font-weight: 600; }
+.rec tr.cur td:first-child::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--hi); margin-right: 6px; vertical-align: middle; }
+.rec button.lnk { border: 0; background: none; padding: 0; color: var(--sp); text-decoration: underline; cursor: pointer; font-size: 13px; }
+.dl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.foot { font-size: 12px; color: var(--muted); margin: 0; padding: 12px 14px 16px; background: var(--panel); }
+.foot p { margin: 0 0 6px; max-width: 95ch; }
+
+/* ---------- general module ---------- */
+.gen { display: grid; gap: 1px; background: var(--rule); grid-template-columns: 330px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "bar bar" "side main"; }
+.gbar { grid-area: bar; background: var(--panel); display: flex; align-items: center; gap: 12px 20px; padding: 10px 16px; flex-wrap: wrap; }
+.chain { display: flex; align-items: stretch; flex: 1 1 520px; min-width: 0; overflow-x: auto; }
+.node { border: 1px solid var(--line-strong); background: var(--surface); padding: 4px 10px 5px; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; min-width: 78px; text-align: left; transition: background .15s, border-color .15s; }
+.node b { font-family: var(--display); font-weight: 600; font-size: 15px; }
+.node small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.node.active { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); }
+.node.active small { color: var(--hi-ink); }
+.node.bypass { opacity: .45; border-style: dashed; }
+.node.plant { cursor: default; background: transparent; }
+.arrow { align-self: center; width: 22px; height: 2px; background: var(--muted); position: relative; flex: none; }
+.arrow::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 7px solid var(--muted); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.simctl { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.gen aside { grid-area: side; background: var(--panel); overflow-y: auto; min-height: 0; }
+.tabs { display: flex; position: sticky; top: 0; background: var(--panel); border-bottom: 1px solid var(--rule); z-index: 2; }
+.tabs button { flex: 1; border: 0; background: none; padding: 10px; cursor: pointer; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
+.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.pane { padding: 4px 16px 24px; }
+.group { padding: 12px 0 8px; border-bottom: 1px solid var(--rule); scroll-margin-top: 48px; }
+.group:last-child { border-bottom: 0; }
+.group h3 { font-family: var(--display); font-size: 17px; font-weight: 600; margin: 0 0 2px; display: flex; justify-content: space-between; align-items: baseline; }
+.group h3 span { font-family: var(--body); font-weight: 400; font-size: 12px; color: var(--muted); }
+.group p.note { margin: 0 0 8px; }
+.group.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { 0% { background: color-mix(in srgb, var(--hi) 55%, transparent); } 100% { background: transparent; } }
+.row { display: grid; grid-template-columns: 1fr 74px; column-gap: 10px; align-items: center; padding: 5px 0; }
+.row label { font-size: 14px; font-weight: 500; }
+.row label i { display: block; font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+.row input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--ink); margin: 2px 0 0; }
+.row input[type=number] { width: 100%; padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); text-align: right; }
+.field.wide { grid-template-columns: 1fr; }
+.field.wide select { text-align: left; }
+.readout { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 14px; background: var(--well); padding: 8px 10px; border-radius: 8px; margin: 8px 0; }
+.readout span:nth-child(even) { font-weight: 600; text-align: right; }
+.warn-t { color: var(--act); font-weight: 600; font-size: 13px; margin: 4px 0; }
+.gen main { grid-area: main; overflow-y: auto; min-height: 0; display: grid; gap: 1px; background: var(--rule); grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); grid-template-rows: auto auto; align-content: start; }
+.gen main > .view { min-height: max(360px, 50vh); }
+.crash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--panel) 70%, transparent); z-index: 2; }
+.crash div { background: var(--panel); border: 1px solid var(--rule); padding: 16px 20px; border-radius: 12px; text-align: center; max-width: 300px; }
+.crash p { margin: 0 0 12px; }
+.bench { background: var(--panel); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bench h2, .charts h2 { font-family: var(--display); font-weight: 600; font-size: 17px; margin: 0; }
+.bench .ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bench .ctl label.amp { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.bench .ctl input[type=number] { width: 76px; padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); text-align: right; }
+.stepbox { position: relative; height: 170px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; flex: none; }
+.stepbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.metrics { width: 100%; border-collapse: collapse; font-size: 14px; }
+.metrics th { text-align: right; font-weight: 500; color: var(--muted); padding: 2px 6px; }
+.metrics th:first-child, .metrics td:first-child { text-align: left; padding-left: 0; }
+.metrics td { text-align: right; padding: 2px 6px; border-top: 1px solid var(--rule); }
+.metrics td.now { font-weight: 600; }
+.diff { font-size: 13px; color: var(--muted); min-height: 1.4em; }
+.diff b { color: var(--ink); font-weight: 600; }
+.dist { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid var(--rule); padding-top: 10px; font-size: 14px; }
+.dist input[type=range] { width: 120px; accent-color: var(--ink); }
+.charts { grid-column: 1 / -1; background: var(--panel); padding: 12px 14px 16px; }
+.charts .top { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-bottom: 8px; }
+.charts .top .pick { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; }
+.chart h4 { margin: 0 0 3px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.chart h4 .legend { font-weight: 400; }
+.chart .box { position: relative; height: 150px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.charts .foot { padding: 12px 0 0; background: none; }
+
+@media (max-width: 1240px) {
+  .ex-top { grid-template-columns: minmax(0, 1fr); }
+  .ex-top .view { min-height: 340px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1000px) {
+  .ex-bottom { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  header.top .brand { border-right: 0; padding-right: 0; }
+  .shell { height: auto; min-height: 100%; }
+  .ex { overflow: visible; }
+  .ex-grid { grid-template-columns: minmax(0, 1fr); }
+  .ex-side { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .gen { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "bar" "main" "side"; }
+  .gen aside, .gen main { overflow: visible; }
+  .gen main { grid-template-columns: minmax(0, 1fr); }
+  .gen main > .view { min-height: min(58vh, 520px); }
+  .tabs { position: static; }
+  .simctl { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .grid { grid-template-columns: 1fr; }
+  .plotbox { height: 240px; }
+  .field { grid-template-columns: 1fr 100px; }
+  header.top { gap: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .group.flash { animation: none; } }
+</style>
+
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="../../"><b>Autonomous Aerial Sensing</b><small>ME 4080 / 8243</small></a>
+    <h1>Cascade PID bench</h1>
+    <nav class="modules" aria-label="Modules">
+      <a href="#meeting3" data-mod="meeting3">Meeting 3 exercise</a>
+      <a href="#homework1" data-mod="homework1">Homework 1</a>
+      <a href="#general" data-mod="general">General simulator</a>
+    </nav>
+    <nav class="site" aria-label="Course site">
+      <a href="../../">Home</a>
+      <a href="../../meetings/">Meetings</a>
+      <a href="../" aria-current="page">Tools</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Light / dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </nav>
+  </header>
+
+  <!-- ================= Exercise modules (Meeting 3, Homework 1) ================= -->
+  <section class="modmain ex" id="mod-ex" hidden>
+    <div class="ex-grid">
+      <aside class="ex-side" aria-label="Run setup">
+        <div class="blk">
+          <h2 id="xTitle">Meeting 3 exercise</h2>
+          <p class="lead" id="xBlurb"></p>
+        </div>
+        <div class="blk">
+          <div class="field text"><label for="xGroup">Group</label><input id="xGroup" maxlength="24" placeholder="e.g. G2" autocomplete="off"></div>
+        </div>
+        <div class="blk">
+          <h3>Axis</h3>
+          <div class="seg" id="xAxis" role="group" aria-label="Axis">
+            <button data-v="0">Roll</button><button data-v="1">Pitch</button><button data-v="2">Yaw</button>
+          </div>
+          <p class="cond" id="xCond"></p>
+        </div>
+        <div class="blk" id="xGainBlk">
+          <h3 id="xGainTitle">Gains</h3>
+          <div id="xGains"></div>
+          <div class="fixed" id="xFixed"></div>
+          <div class="suggest" id="xSuggest"></div>
+          <div class="diffline" id="xDiff"></div>
+        </div>
+        <div class="blk actions">
+          <div class="row">
+            <button class="btn primary" id="xRunB">Run baseline</button>
+            <button class="btn cmp" id="xRunC">Run comparison</button>
+            <button class="btn" id="xReset">Reset</button>
+          </div>
+          <div class="progress" aria-hidden="true"><i id="xProg"></i></div>
+          <p class="status" id="xStatus" role="status"></p>
+        </div>
+        <details class="blk setup" id="xSetup">
+          <summary>Instructor setup</summary>
+          <p class="note">Every group must use the same values. Each run records the values it used, so a change here only affects runs made afterwards.</p>
+          <div class="field"><label for="xStep">Step size<i>degrees, same on every axis</i></label><input type="number" id="xStep" min="1" max="30" step="1"></div>
+          <div id="xVeh"></div>
+          <div class="ref" id="xRef"></div>
+          <button class="btn" id="xRestoreVeh">Restore X500 defaults</button>
+        </details>
+      </aside>
+
+      <div class="ex-main">
+        <div class="ex-top">
+          <div class="view" id="xView">
+            <div class="hud" id="xHud"></div>
+            <div class="hint3d">Drag to orbit, scroll to zoom</div>
+          </div>
+          <div class="card">
+            <div class="plothead">
+              <h3 id="xPlotTitle">Roll angle (°)</h3>
+              <div class="seg small" id="xZoom" role="group" aria-label="Time range">
+                <button data-v="step">Around the step</button><button data-v="full">Full 11 s</button>
+              </div>
+            </div>
+            <div class="plotbox"><canvas id="xPlot" aria-label="Commanded and measured angle over time"></canvas></div>
+            <div class="legend" id="xLegend" style="margin-top:6px"></div>
+            <div class="ratehead"><b id="xRateTitle">Roll rate (°/s)</b><span>Inner loop: rate setpoint (dashed) and gyro rate</span></div>
+            <div class="plotbox small"><canvas id="xRate" aria-label="Rate setpoint and measured rate over time"></canvas></div>
+          </div>
+        </div>
+        <div class="ex-bottom">
+          <div class="card">
+            <h3 id="xResTitle">Roll results</h3>
+            <table class="tbl" id="xMetrics"></table>
+            <p class="note" id="xNote"></p>
+          </div>
+          <div class="card">
+            <h3>Group record</h3>
+            <table class="tbl rec" id="xRecord"></table>
+            <div class="dl">
+              <button class="btn" id="xDlAll">Download all runs (CSV)</button>
+              <button class="btn" id="xDlSum">Download summary (CSV)</button>
+              <button class="btn" id="xCopySum">Copy summary</button>
+              <button class="btn" id="xClear">Clear record</button>
+            </div>
+            <p class="note" id="xDlNote"></p>
+          </div>
+        </div>
+        <div class="foot">
+          <p>Teaching model, not PX4 SITL. The X500 airframe uses the Gazebo x500 motor constants with PX4’s cascade structure and parameter names. Results describe this model under these test conditions; do not transfer gains to a real aircraft.</p>
+          <p>Each run starts from level hover at 10 m. Altitude is held; horizontal position is not, so the aircraft drifts while tilted. Overshoot and settling time follow the slide 8 rules and are computed from the same 100 Hz samples that are exported.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= General simulator ================= -->
+  <section class="modmain gen" id="mod-general" hidden>
+    <div class="gbar">
+      <nav class="chain" aria-label="Control loops, outer to inner">
+        <button class="node" data-loop="pos" data-group="g-pos"><b>Position</b><small>P · 50 Hz</small></button><span class="arrow"></span>
+        <button class="node" data-loop="vel" data-group="g-vel"><b>Velocity</b><small>PID · 50 Hz</small></button><span class="arrow"></span>
+        <button class="node" data-loop="att" data-group="g-att"><b>Attitude</b><small>P · 250 Hz</small></button><span class="arrow"></span>
+        <button class="node" data-loop="rate" data-group="g-rate"><b>Rate</b><small>PID · 500 Hz</small></button><span class="arrow"></span>
+        <button class="node" data-loop="mix" data-group="g-lim"><b>Mixer</b><small>quad X</small></button><span class="arrow"></span>
+        <span class="node plant" data-loop="motor"><b>Motors</b><small id="nodeMotor">τ 20 ms</small></span>
+      </nav>
+      <div class="simctl">
+        <div class="seg" role="group" aria-label="Simulation speed">
+          <button data-speed="0.25">¼×</button><button data-speed="0.5">½×</button><button data-speed="1" aria-pressed="true">1×</button>
+        </div>
+        <button class="btn" id="pauseBtn">Pause</button>
+        <button class="btn" id="resetBtn">Reset drone</button>
+      </div>
+    </div>
+
+    <aside>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-gains" aria-selected="true" aria-controls="pane-gains">Gains</button>
+        <button role="tab" id="tab-veh" aria-selected="false" aria-controls="pane-veh">Vehicle</button>
+      </div>
+      <div class="pane" id="pane-gains" role="tabpanel" aria-labelledby="tab-gains"></div>
+      <div class="pane" id="pane-veh" role="tabpanel" aria-labelledby="tab-veh" hidden>
+        <div class="group">
+          <h3>Airframe</h3>
+          <div class="field wide"><select id="preset" aria-label="Airframe preset"></select></div>
+          <label class="check"><input type="checkbox" id="presetGains" checked> Also load this airframe’s starting gains</label>
+          <button class="btn" id="loadPreset">Load airframe</button>
+        </div>
+        <div class="group" id="vehFields"><h3>Physical parameters <span>apply live</span></h3></div>
+        <div class="group">
+          <h3>What these give you</h3>
+          <div class="readout" id="vehReadout"></div>
+          <div class="warn-t" id="vehWarn"></div>
+          <button class="btn" id="estInertia">Estimate inertia from mass and arm</button>
+          <p class="note">Assumes 40% of the mass sits in the motors at the arm tips and the rest in a central body.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="view" id="view">
+        <div class="hud" id="hud"></div>
+        <div class="hint3d">Drag to orbit, scroll to zoom</div>
+        <div class="crash" id="crash" hidden><div><p id="crashMsg"></p><button class="btn primary" id="crashReset">Reset drone</button></div></div>
+      </div>
+
+      <section class="bench" aria-label="Step test">
+        <h2>Step test</h2>
+        <div class="ctl">
+          <div class="seg" id="testType" role="group" aria-label="Test type">
+            <button data-v="rate" aria-pressed="true">Rate</button><button data-v="att">Attitude</button><button data-v="pos">Position</button><button data-v="alt">Altitude</button>
+          </div>
+          <div class="seg" id="testAxis" role="group" aria-label="Axis"></div>
+        </div>
+        <div class="ctl">
+          <label class="amp">Step <input type="number" id="amp" min="0" step="any"> <span id="ampUnit">°/s</span></label>
+          <button class="btn primary" id="runTest">Run test</button>
+          <label class="check"><input type="checkbox" id="autoRep"> Repeat automatically</label>
+        </div>
+        <div class="stepbox"><canvas id="stepCanvas"></canvas></div>
+        <div class="legend" id="stepLegend">
+          <span style="--c: var(--sp)" class="dash">setpoint</span>
+          <span style="--c: var(--act)">latest run</span>
+          <span style="--c: var(--ghost)">previous run</span>
+        </div>
+        <table class="metrics" aria-label="Step metrics">
+          <thead><tr><th></th><th>Latest</th><th>Previous</th></tr></thead>
+          <tbody id="metricBody"></tbody>
+        </table>
+        <div class="diff" id="diff"></div>
+        <div class="dist">
+          <button class="btn" id="gustBtn">Hit with a gust</button>
+          <label>Steady wind from west <input type="range" id="wind" min="0" max="12" step="0.5" value="0"> <span id="windVal">0 m/s</span></label>
+        </div>
+      </section>
+
+      <section class="charts" aria-label="Live telemetry">
+        <div class="top">
+          <h2>Live telemetry</h2>
+          <div class="pick">Rotation <div class="seg small" id="rotAxis"><button data-v="0" aria-pressed="true">Roll</button><button data-v="1">Pitch</button><button data-v="2">Yaw</button></div></div>
+          <div class="pick">Translation <div class="seg small" id="trAxis"><button data-v="0">North</button><button data-v="1" aria-pressed="true">East</button><button data-v="2">Up</button></div></div>
+          <label class="check" style="font-size:13px"><input type="checkbox" id="followAxis" checked> Follow the test axis</label>
+        </div>
+        <div class="grid" id="chartGrid"></div>
+        <p class="foot">Physics runs at 2 kHz with first-order motor lag, 4 ms actuator latency, quadratic thrust, linear drag and gyro noise. The controller follows PX4’s structure: quaternion attitude control with yaw weighting, rate PID with derivative on filtered angular acceleration, integrator anti-windup on mixer saturation, PX4’s control-allocation scaling, and an airmode-style mixer. Gain names match PX4 parameters, but this is a teaching model, so tuned values will not transfer one-to-one to a real vehicle.</p>
+      </section>
+    </main>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ===== Quadcopter sim core (NED world, FRD body), PX4-style cascade =====
+const DEG = Math.PI / 180, G0 = 9.80665;
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+
+function makeLPF(fc, fs) {
+  const f = { z1: 0, z2: 0, b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, fs };
+  f.set = function (c) {
+    if (!(c > 0) || c >= this.fs * 0.45) { this.b0 = 1; this.b1 = this.b2 = this.a1 = this.a2 = 0; return; }
+    const K = Math.tan(Math.PI * c / this.fs), Q = Math.SQRT1_2, n = 1 / (1 + K / Q + K * K);
+    this.b0 = K * K * n; this.b1 = 2 * this.b0; this.b2 = this.b0;
+    this.a1 = 2 * (K * K - 1) * n; this.a2 = (1 - K / Q + K * K) * n;
+  };
+  f.apply = function (x) {
+    const y = this.b0 * x + this.z1;
+    this.z1 = this.b1 * x - this.a1 * y + this.z2;
+    this.z2 = this.b2 * x - this.a2 * y;
+    return y;
+  };
+  f.reset = function (v) { this.z1 = v * (1 - this.b0); this.z2 = v * (this.b2 - this.a2); };
+  f.set(fc); return f;
+}
+
+// --- quaternion [w,x,y,z], body->world ---
+function qmul(a, b) {
+  return [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],
+          a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
+          a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],
+          a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+}
+const qconj = q => [q[0], -q[1], -q[2], -q[3]];
+function qnorm(q) { const n = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0]/n, q[1]/n, q[2]/n, q[3]/n]; }
+function qToR(q) {
+  const [w, x, y, z] = q;
+  return [[1-2*(y*y+z*z), 2*(x*y-w*z), 2*(x*z+w*y)],
+          [2*(x*y+w*z), 1-2*(x*x+z*z), 2*(y*z-w*x)],
+          [2*(x*z-w*y), 2*(y*z+w*x), 1-2*(x*x+y*y)]];
+}
+function qFromR(m) {
+  const tr = m[0][0] + m[1][1] + m[2][2];
+  let w, x, y, z;
+  if (tr > 0) { const s = Math.sqrt(tr + 1) * 2; w = 0.25*s; x = (m[2][1]-m[1][2])/s; y = (m[0][2]-m[2][0])/s; z = (m[1][0]-m[0][1])/s; }
+  else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) { const s = Math.sqrt(1+m[0][0]-m[1][1]-m[2][2])*2; w = (m[2][1]-m[1][2])/s; x = 0.25*s; y = (m[0][1]+m[1][0])/s; z = (m[0][2]+m[2][0])/s; }
+  else if (m[1][1] > m[2][2]) { const s = Math.sqrt(1+m[1][1]-m[0][0]-m[2][2])*2; w = (m[0][2]-m[2][0])/s; x = (m[0][1]+m[1][0])/s; y = 0.25*s; z = (m[1][2]+m[2][1])/s; }
+  else { const s = Math.sqrt(1+m[2][2]-m[0][0]-m[1][1])*2; w = (m[1][0]-m[0][1])/s; x = (m[0][2]+m[2][0])/s; y = (m[1][2]+m[2][1])/s; z = 0.25*s; }
+  return qnorm([w, x, y, z]);
+}
+function qFromEuler(r, p, y) {
+  const cr = Math.cos(r/2), sr = Math.sin(r/2), cp = Math.cos(p/2), sp = Math.sin(p/2), cy = Math.cos(y/2), sy = Math.sin(y/2);
+  return [cr*cp*cy + sr*sp*sy, sr*cp*cy - cr*sp*sy, cr*sp*cy + sr*cp*sy, cr*cp*sy - sr*sp*cy];
+}
+function eulerFromQ(q) {
+  const R = qToR(q);
+  return [Math.atan2(R[2][1], R[2][2]), Math.asin(clamp(-R[2][0], -1, 1)), Math.atan2(R[1][0], R[0][0])];
+}
+function qFromTwoVec(u, v) {
+  const c = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+  const d = u[0]*v[0] + u[1]*v[1] + u[2]*v[2];
+  if (d < -0.99999) return [0, 1, 0, 0];
+  return qnorm([1 + d, c[0], c[1], c[2]]);
+}
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const norm3 = a => { const n = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/n, a[1]/n, a[2]/n]; };
+const wrapPi = a => { while (a > Math.PI) a -= 2*Math.PI; while (a < -Math.PI) a += 2*Math.PI; return a; };
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(rng) { let u = 0; while (u === 0) u = rng(); const v = rng(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v); }
+const YAW_WEIGHT = 0.4;     // MC_YAW_WEIGH (PX4 default)
+
+// --- presets ---
+// Per-axis gains use PX4 v1.16 parameter meanings:
+// rrP/rrI/rrD = MC_ROLLRATE_P/I/D, prP.. = MC_PITCHRATE_*, yrP.. = MC_YAWRATE_*, attR/attP/attY = MC_ROLL_P / MC_PITCH_P / MC_YAW_P
+const PRESETS = {
+  x500: {
+    name: 'X500 (matches the Gazebo x500)',
+    vehicle: { mass: 2.0, arm: 0.246, Ixx: 0.0217, Iyy: 0.0217, Izz: 0.040, tmax: 8.55, km: 0.016, tau: 0.02, delay: 0.004, thrFac: 1.0, drag: 0.3, gyroNoise: 1.0 },
+    gains: { rrP: 0.25, rrI: 0.2, rrD: 0.003, prP: 0.25, prI: 0.2, prD: 0.003, yrP: 1.0, yrI: 0.1, yrD: 0, attR: 10, attP: 10, attY: 5,
+             vxyP: 1.8, vxyI: 0.4, vxyD: 0.2, vzP: 4.0, vzI: 2.0, vzD: 0.0, pxyP: 0.95, pzP: 1.0,
+             rateMaxRP: 220, rateMaxY: 200, tiltMax: 45, gyroCut: 40, dgyroCut: 30 }
+  },
+  f450: {
+    name: '450 mm quad (Iris-like)',
+    vehicle: { mass: 1.5, arm: 0.225, Ixx: 0.02, Iyy: 0.02, Izz: 0.04, tmax: 8.5, km: 0.016, tau: 0.035, thrFac: 0.3, drag: 0.25, gyroNoise: 1.5 },
+    gains: { rrP: 0.10606, rrI: 0.14142, rrD: 0.00212, prP: 0.10606, prI: 0.14142, prD: 0.00212, yrP: 0.15, yrI: 0.1, yrD: 0, attR: 6.5, attP: 6.5, attY: 2.8,
+             vxyP: 1.8, vxyI: 0.4, vxyD: 0.2, vzP: 4.0, vzI: 2.0, vzD: 0.0, pxyP: 0.95, pzP: 1.0,
+             rateMaxRP: 220, rateMaxY: 200, tiltMax: 45, gyroCut: 40, dgyroCut: 30 }
+  },
+  fpv5: {
+    name: '5-inch FPV quad',
+    vehicle: { mass: 0.65, arm: 0.11, Ixx: 0.0012, Iyy: 0.0013, Izz: 0.0022, tmax: 11, km: 0.012, tau: 0.018, thrFac: 0.4, drag: 0.12, gyroNoise: 3.0 },
+    gains: { rrP: 0.04243, rrI: 0.05657, rrD: 0.00049, prP: 0.04596, prI: 0.05657, prD: 0.00057, yrP: 0.06, yrI: 0.05, yrD: 0, attR: 10, attP: 10, attY: 4,
+             vxyP: 2.2, vxyI: 0.4, vxyD: 0.2, vzP: 4.0, vzI: 2.0, vzD: 0.0, pxyP: 1.0, pzP: 1.0,
+             rateMaxRP: 600, rateMaxY: 400, tiltMax: 50, gyroCut: 80, dgyroCut: 50 }
+  },
+  heavy: {
+    name: 'Heavy-lift 1 m quad',
+    vehicle: { mass: 8, arm: 0.5, Ixx: 0.45, Iyy: 0.45, Izz: 0.85, tmax: 45, km: 0.02, tau: 0.09, thrFac: 0.3, drag: 0.9, gyroNoise: 0.8 },
+    gains: { rrP: 0.14142, rrI: 0.10606, rrD: 0.00849, prP: 0.14142, prI: 0.10606, prD: 0.00849, yrP: 0.3, yrI: 0.15, yrD: 0, attR: 4, attP: 4, attY: 1.5,
+             vxyP: 1.5, vxyI: 0.3, vxyD: 0.15, vzP: 3.5, vzI: 1.5, vzD: 0.0, pxyP: 0.8, pzP: 0.9,
+             rateMaxRP: 120, rateMaxY: 90, tiltMax: 30, gyroCut: 30, dgyroCut: 20 }
+  }
+};
+
+const PX4_STOCK_GAINS = { rrP: 0.15, rrI: 0.2, rrD: 0.003, prP: 0.15, prI: 0.2, prD: 0.003, yrP: 0.2, yrI: 0.1, yrD: 0, attR: 6.5, attP: 6.5, attY: 2.8 };
+
+// motor layout, PX4 quad X: 1 FR CCW, 2 RL CCW, 3 FL CW, 4 RR CW
+const MOTORS = [ { sx: 1, sy: 1, dir: 1 }, { sx: -1, sy: -1, dir: 1 }, { sx: 1, sy: -1, dir: -1 }, { sx: -1, sy: 1, dir: -1 } ];
+
+const DT = 0.0005;          // physics 2 kHz
+const RATE_DIV = 4;         // rate loop 500 Hz
+const ATT_DIV = 8;          // attitude loop 250 Hz
+const POS_DIV = 40;         // position loop 50 Hz
+const LOG_DIV = 10;         // telemetry 200 Hz
+const EX_DIV = 20;          // exercise capture 100 Hz
+
+class Sim {
+  constructor(presetKey = 'x500') {
+    this.seed = 20270101; this.startAlt = 3;
+    this.V = { ...PRESETS[presetKey].vehicle };
+    this.G = { ...PRESETS[presetKey].gains };
+    this.wind = [0, 0, 0];
+    this.onSample = null;
+    this.reset();
+  }
+  hoverThrust() {
+    const V = this.V, s = Math.sqrt(V.mass * G0 / (4 * V.tmax));
+    const f = clamp(V.thrFac, 0, 1);
+    return f * s * s + (1 - f) * s;
+  }
+  canHover() { return this.V.mass * G0 < 4 * this.V.tmax * 0.98; }
+  thrustToCmd(t) {
+    const f = clamp(this.V.thrFac, 0, 1); t = clamp(t, 0, 1);
+    if (f < 1e-4) return t;
+    return (-(1 - f) + Math.sqrt((1 - f) * (1 - f) + 4 * f * t)) / (2 * f);
+  }
+  reset() {
+    const V = this.V, h = this.startAlt;
+    this.rng = mulberry32(this.seed);
+    this.ex = null;
+    this.t = 0; this.k = 0;
+    this.p = [0, 0, -h]; this.v = [0, 0, 0]; this.q = [1, 0, 0, 0]; this.w = [0, 0, 0];
+    const sh = Math.min(1, Math.sqrt(V.mass * G0 / (4 * V.tmax)));
+    this.s = [sh, sh, sh, sh];
+    this.u = [sh, sh, sh, sh];
+    this.uBuf = Array.from({ length: 101 }, () => [sh, sh, sh, sh]); this.uHead = 0;
+    this.crashed = false; this.crashReason = '';
+    this.sp = { pos: [0, 0, -h], yaw: 0 };
+    // controller state
+    this.rateInt = [0, 0, 0];
+    this.rateSp = [0, 0, 0];
+    this.terms = [[0,0,0],[0,0,0],[0,0,0]]; // per axis P,I,D
+    this.torqueCmd = [0, 0, 0];
+    this.thrustCmd = this.hoverThrust();
+    this.qSp = [1, 0, 0, 0];
+    this.velSp = [0, 0, 0];
+    this.velInt = [0, 0, 0];
+    this.velPrev = [0, 0, 0];
+    this.sat = [0, 0, 0];
+    this.gyroRaw = [0, 0, 0]; this.gyroPrev = [0, 0, 0]; this.gyroF = [0, 0, 0]; this.angAcc = [0, 0, 0];
+    this.gyroLPF = [0,1,2].map(() => makeLPF(this.G.gyroCut, 1 / (DT * RATE_DIV)));
+    this.dLPF = [0,1,2].map(() => makeLPF(this.G.dgyroCut, 1 / (DT * RATE_DIV)));
+    this.accLPF = [0,1,2].map(() => makeLPF(8, 1 / (DT * POS_DIV)));
+    this.accEst = [0, 0, 0];
+    this.override = null;   // {rate:[..]} or {euler:[r,p]}
+    this.ext = { F: [0, 0, 0], M: [0, 0, 0], until: -1 };
+    this.test = null; this.captures = []; this.lastTestEnd = -10; this.testSign = 1;
+  }
+  setFilterCutoffs() {
+    this.gyroLPF.forEach(f => f.set(this.G.gyroCut));
+    this.dLPF.forEach(f => f.set(this.G.dgyroCut));
+  }
+
+  // ---------- controllers ----------
+  positionControl(dtc) {
+    const G = this.G, hover = this.hoverThrust(), ov = this.override;
+    const xyFree = !ov;   // horizontal loops bypassed during rate/attitude tests
+    // vel derivative estimate
+    for (let i = 0; i < 3; i++) {
+      this.accEst[i] = this.accLPF[i].apply((this.v[i] - this.velPrev[i]) / dtc);
+      this.velPrev[i] = this.v[i];
+    }
+    // position P -> velocity setpoint
+    const vs = [0, 0, 0];
+    vs[0] = G.pxyP * (this.sp.pos[0] - this.p[0]);
+    vs[1] = G.pxyP * (this.sp.pos[1] - this.p[1]);
+    vs[2] = G.pzP * (this.sp.pos[2] - this.p[2]);
+    const vxyMax = 12, hn = Math.hypot(vs[0], vs[1]);
+    if (hn > vxyMax) { vs[0] *= vxyMax / hn; vs[1] *= vxyMax / hn; }
+    vs[2] = clamp(vs[2], -3, 1.5);
+    if (!xyFree) { vs[0] = this.v[0]; vs[1] = this.v[1]; }
+    this.velSp = vs;
+    // velocity PID -> acceleration setpoint
+    const e = [vs[0] - this.v[0], vs[1] - this.v[1], vs[2] - this.v[2]];
+    const acc = [0, 0, 0];
+    acc[0] = G.vxyP * e[0] + this.velInt[0] - G.vxyD * this.accEst[0];
+    acc[1] = G.vxyP * e[1] + this.velInt[1] - G.vxyD * this.accEst[1];
+    acc[2] = G.vzP * e[2] + this.velInt[2] - G.vzD * this.accEst[2];
+    // acceleration -> thrust vector (PX4 _accelerationControl)
+    let bz = norm3([-acc[0], -acc[1], G0]);
+    const tilt = G.tiltMax * DEG, cz = bz[2];
+    if (Math.acos(clamp(cz, -1, 1)) > tilt) {
+      const hxy = Math.hypot(bz[0], bz[1]) || 1;
+      bz = [Math.sin(tilt) * bz[0] / hxy, Math.sin(tilt) * bz[1] / hxy, Math.cos(tilt)];
+    }
+    const thrMin = 0.12, thrMax = 1.0;
+    let coll = acc[2] * (hover / G0) - hover;   // negative = up
+    let thrZ = coll;
+    // vertical anti-windup
+    const satZ = (thrZ >= -thrMin && e[2] < 0) || (thrZ <= -thrMax && e[2] > 0);
+    if (!satZ) this.velInt[2] += G.vzI * e[2] * dtc;
+    this.velInt[2] = clamp(this.velInt[2], -G0, G0);
+    if (xyFree) {
+      this.velInt[0] += G.vxyI * e[0] * dtc;
+      this.velInt[1] += G.vxyI * e[1] * dtc;
+      const lim = G0 * Math.tan(tilt), n = Math.hypot(this.velInt[0], this.velInt[1]);
+      if (n > lim) { this.velInt[0] *= lim / n; this.velInt[1] *= lim / n; }
+    }
+    coll /= Math.max(bz[2], 0.2);
+    coll = Math.min(coll, -thrMin);
+    // PX4: thr_sp = body_z * collective (collective < 0 means upward thrust in NED)
+    const thr = [bz[0] * coll, bz[1] * coll, bz[2] * coll];
+    // limit magnitude, keep vertical
+    if (Math.hypot(thr[0], thr[1], thr[2]) > thrMax) {
+      thr[2] = Math.max(thr[2], -thrMax);
+      const allowed = Math.sqrt(Math.max(thrMax * thrMax - thr[2] * thr[2], 0)), hxy = Math.hypot(thr[0], thr[1]);
+      if (hxy > allowed && hxy > 0) { thr[0] *= allowed / hxy; thr[1] *= allowed / hxy; }
+    }
+    this.thrVec = thr;
+    this.thrZ = thrZ;
+  }
+  attitudeSetpoint() {
+    // builds qSp + thrustCmd from thrust vector (or override euler)
+    const ov = this.override;
+    if (ov && ov.euler) {
+      this.qSp = qFromEuler(ov.euler[0], ov.euler[1], this.sp.yaw);
+      const R = qToR(this.qSp);
+      this.thrustCmd = clamp(-this.thrZ / Math.max(R[2][2], 0.3), 0.12, 1);
+      return;
+    }
+    const thr = this.thrVec;
+    const mag = Math.hypot(thr[0], thr[1], thr[2]);
+    const bz = norm3([-thr[0], -thr[1], -thr[2]]);   // body z (down) in NED
+    const yC = [-Math.sin(this.sp.yaw), Math.cos(this.sp.yaw), 0];
+    let bx = norm3(cross(yC, bz));
+    if (bz[2] < 0) bx = [-bx[0], -bx[1], -bx[2]];
+    const by = cross(bz, bx);
+    this.qSp = qFromR([[bx[0], by[0], bz[0]], [bx[1], by[1], bz[1]], [bx[2], by[2], bz[2]]]);
+    this.thrustCmd = clamp(mag, 0.12, 1);
+    if (ov && ov.rate) this.thrustCmd = clamp(-this.thrZ / Math.max(qToR(this.q)[2][2], 0.3), 0.12, 1);
+  }
+  attitudeControl() {
+    const G = this.G, q = this.q;
+    if (this.override && this.override.rate) { this.rateSp = this.override.rate.map(r => r * DEG); return; }
+    let qd = this.qSp;
+    const R = qToR(q), Rd = qToR(qd);
+    const ez = [R[0][2], R[1][2], R[2][2]], ezd = [Rd[0][2], Rd[1][2], Rd[2][2]];
+    let qdRed = qFromTwoVec(ez, ezd);
+    if (Math.abs(qdRed[1]) > 1 - 1e-5 || Math.abs(qdRed[2]) > 1 - 1e-5) qdRed = qd;
+    else qdRed = qmul(qdRed, q);
+    let qMix = qmul(qconj(qdRed), qd);
+    if (qMix[0] < 0) qMix = qMix.map(x => -x);
+    const yw = YAW_WEIGHT;
+    qMix = [Math.cos(yw * Math.acos(clamp(qMix[0], -1, 1))), 0, 0, Math.sin(yw * Math.asin(clamp(qMix[3], -1, 1)))];
+    qd = qmul(qdRed, qMix);
+    const qe = qmul(qconj(q), qd), sg = qe[0] >= 0 ? 1 : -1;
+    const eq = [2 * sg * qe[1], 2 * sg * qe[2], 2 * sg * qe[3]];
+    const rm = [G.rateMaxRP * DEG, G.rateMaxRP * DEG, G.rateMaxY * DEG];
+    // PX4 divides MC_YAW_P by the yaw weight so a pure heading step still sees the full gain
+    const gains = [G.attR, G.attP, G.attY / YAW_WEIGHT];
+    this.rateSp = eq.map((e, i) => clamp(e * gains[i], -rm[i], rm[i]));
+  }
+  rateControl(dtc) {
+    const G = this.G;
+    const P = [G.rrP, G.prP, G.yrP], I = [G.rrI, G.prI, G.yrI], D = [G.rrD, G.prD, G.yrD];
+    for (let i = 0; i < 3; i++) {
+      const raw = this.w[i] + gauss(this.rng) * this.V.gyroNoise * DEG;
+      const dRaw = (raw - this.gyroPrev[i]) / dtc; this.gyroPrev[i] = raw;
+      this.gyroRaw[i] = raw;
+      this.gyroF[i] = this.gyroLPF[i].apply(raw);
+      this.angAcc[i] = this.dLPF[i].apply(dRaw);
+      const e = this.rateSp[i] - this.gyroF[i];
+      const tp = P[i] * e, td = -D[i] * this.angAcc[i];
+      const out = tp + this.rateInt[i] + td;
+      this.terms[i] = [tp, this.rateInt[i], td];
+      this.torqueCmd[i] = clamp(out, -1, 1);
+      // integrator with PX4-style i-factor & saturation anti-windup
+      const blocked = this.sat[i] !== 0 && Math.sign(e) === this.sat[i];
+      if (!blocked) {
+        const ef = e / (400 * DEG), ifac = Math.max(0, 1 - ef * ef);
+        this.rateInt[i] = clamp(this.rateInt[i] + ifac * I[i] * e * dtc, -0.3, 0.3);
+      }
+    }
+    this.mix();
+  }
+  mix() {
+    const [r, p, y] = this.torqueCmd, T = this.thrustCmd;
+    // PX4 control-allocation normalisation for quad X: roll/pitch columns scaled to ±1/√2, yaw column to ±1
+    const rp = MOTORS.map(m => Math.SQRT1_2 * (-m.sy * r + m.sx * p));
+    const yc = MOTORS.map(m => m.dir * y);
+    this.sat = [0, 0, 0];
+    let rng = Math.max(...rp) - Math.min(...rp), krp = 1;
+    if (rng > 1) { krp = 1 / rng; this.sat[0] = Math.sign(r); this.sat[1] = Math.sign(p); }
+    const base = rp.map(x => x * krp);
+    let ky = 1;
+    const spread = k => { const m = base.map((x, i) => x + k * yc[i]); return Math.max(...m) - Math.min(...m); };
+    if (spread(1) > 1) {
+      let lo = 0, hi = 1; for (let it = 0; it < 12; it++) { const mid = (lo + hi) / 2; if (spread(mid) > 1) hi = mid; else lo = mid; }
+      ky = lo; this.sat[2] = Math.sign(y);
+    }
+    const m = base.map((x, i) => x + ky * yc[i]);
+    const mn = Math.min(...m), mx = Math.max(...m);
+    const Te = clamp(T, -mn, 1 - mx);   // airmode-style thrust shift
+    this.relThrust = m.map(x => clamp(Te + x, 0, 1));
+    this.u = this.relThrust.map(t => this.thrustToCmd(t));
+  }
+
+  // ---------- physics ----------
+  physics(dt) {
+    const V = this.V;
+    // actuator latency: motors respond to the command issued `delay` seconds ago
+    const nd = Math.max(0, Math.min(this.uBuf.length - 1, Math.round((V.delay || 0) / DT)));
+    this.uBuf[this.uHead] = this.u.slice();
+    const ud = this.uBuf[(this.uHead - nd + this.uBuf.length) % this.uBuf.length];
+    this.uHead = (this.uHead + 1) % this.uBuf.length;
+    for (let i = 0; i < 4; i++) {
+      const tau = Math.max(V.tau, 0.002);
+      this.s[i] += (ud[i] - this.s[i]) * (dt / tau);
+    }
+    const F = this.s.map(s => V.tmax * s * s);
+    const d = V.arm * Math.SQRT1_2;
+    let Mx = 0, My = 0, Mz = 0, T = 0;
+    for (let i = 0; i < 4; i++) {
+      const m = MOTORS[i], x = m.sx * d, y = m.sy * d;
+      Mx += -y * F[i]; My += x * F[i]; Mz += V.km * F[i] * m.dir; T += F[i];
+    }
+    const extOn = this.t < this.ext.until;
+    if (extOn) { Mx += this.ext.M[0]; My += this.ext.M[1]; Mz += this.ext.M[2]; }
+    const R = qToR(this.q);
+    const fb = [0, 0, -T];
+    const fw = [R[0][2]*fb[2], R[1][2]*fb[2], R[2][2]*fb[2]];
+    const a = [0, 0, 0];
+    for (let i = 0; i < 3; i++) {
+      let f = fw[i] + V.drag * (this.wind[i] - this.v[i]);
+      if (extOn) f += this.ext.F[i];
+      a[i] = f / V.mass + (i === 2 ? G0 : 0);
+    }
+    const w = this.w, J = [V.Ixx, V.Iyy, V.Izz];
+    const Jw = [J[0]*w[0], J[1]*w[1], J[2]*w[2]], gyro = cross(w, Jw);
+    const M = [Mx, My, Mz], rd = 0.002;
+    for (let i = 0; i < 3; i++) w[i] += ((M[i] - gyro[i] - rd * w[i]) / J[i]) * dt;
+    for (let i = 0; i < 3; i++) { this.v[i] += a[i] * dt; this.p[i] += this.v[i] * dt; }
+    const dq = qmul(this.q, [0, w[0], w[1], w[2]]);
+    this.q = qnorm(this.q.map((x, i) => x + 0.5 * dq[i] * dt));
+    this.thrustN = F;
+    // ground
+    if (this.p[2] > 0) {
+      const tiltCos = qToR(this.q)[2][2];
+      if (this.v[2] > 4 || tiltCos < 0.5) this.crash('Hit the ground');
+      this.p[2] = 0; if (this.v[2] > 0) this.v[2] = 0;
+      this.v[0] *= 0.95; this.v[1] *= 0.95;
+    }
+    if (!isFinite(this.p[0] + this.q[0] + this.w[0]) || Math.abs(this.p[0]) > 400 || Math.abs(this.p[1]) > 400 || this.p[2] < -300)
+      this.crash('Lost control');
+  }
+  crash(reason) { if (!this.crashed) { this.crashed = true; this.crashReason = reason; } }
+
+  // ---------- tests ----------
+  startTest(type, axis, amp) {
+    if (this.crashed) return;
+    if (this.test) this.endTest();
+    const sgn = this.testSign; this.testSign = -this.testSign;
+    const T = { type, axis, amp, sign: sgn, t0: this.t, samples: [], gains: { ...this.G }, vehicle: { ...this.V } };
+    if (type === 'rate') { T.seg = axis === 2 ? 0.8 : 0.3; T.dur = axis === 2 ? 2.4 : 1.2; T.unit = 'deg/s'; T.y0 = 0; T.A = sgn * amp; }
+    else if (type === 'att' && axis < 2) { T.seg = 1.0; T.dur = 2.4; T.unit = 'deg'; T.y0 = 0; T.A = sgn * amp; }
+    else if (type === 'att') { T.seg = 3; T.dur = 3; T.unit = 'deg'; T.y0 = this.sp.yaw / DEG; T.A = sgn * amp; this.sp.yaw = wrapPi(this.sp.yaw + T.A * DEG); }
+    else if (type === 'pos') { T.seg = 6; T.dur = 6; T.unit = 'm'; T.y0 = this.sp.pos[axis]; T.A = sgn * amp; this.sp.pos[axis] += T.A; }
+    else if (type === 'alt') { T.seg = 5; T.dur = 5; T.unit = 'm'; T.y0 = -this.sp.pos[2]; T.A = sgn * amp; this.sp.pos[2] -= T.A; }
+    this.test = T;
+  }
+  testTick() {
+    const T = this.test; if (!T) return;
+    const tr = this.t - T.t0;
+    if (T.type === 'rate') {
+      if (tr < 2 * T.seg) { const r = [0, 0, 0]; r[T.axis] = (tr < T.seg ? 1 : -1) * T.A; this.override = { rate: r }; }
+      else if (this.override) this.releaseOverride();
+    } else if (T.type === 'att' && T.axis < 2) {
+      if (tr < 2 * T.seg) { const e = [0, 0]; e[T.axis] = (tr < T.seg ? 1 : -1) * T.A * DEG; this.override = { euler: e }; }
+      else if (this.override) this.releaseOverride();
+    }
+    if (tr >= T.dur) this.endTest();
+  }
+  releaseOverride() {
+    this.override = null;
+    this.sp.pos[0] = this.p[0]; this.sp.pos[1] = this.p[1];
+  }
+  testSignal() {
+    const T = this.test;
+    if (T.type === 'rate') return [this.rateSp[T.axis] / DEG, this.gyroF[T.axis] / DEG];
+    if (T.type === 'att') {
+      if (T.axis < 2) { const es = eulerFromQ(this.qSp), e = eulerFromQ(this.q); return [es[T.axis] / DEG, e[T.axis] / DEG]; }
+      const e = eulerFromQ(this.q);
+      return [T.y0 + T.A, T.y0 + wrapPi(e[2] - T.y0 * DEG) / DEG];
+    }
+    if (T.type === 'pos') return [this.sp.pos[T.axis], this.p[T.axis]];
+    return [-this.sp.pos[2], -this.p[2]];
+  }
+  endTest() {
+    const T = this.test; this.test = null;
+    if (this.override) this.releaseOverride();
+    this.lastTestEnd = this.t;
+    if (!T || T.samples.length < 5) return;
+    T.metrics = computeMetrics(T);
+    this.captures.push(T);
+    if (this.captures.length > 8) this.captures.shift();
+  }
+  gust() {
+    const m = this.V.mass, d = this.V.arm;
+    const ang = Math.random() * 2 * Math.PI;
+    this.ext = { F: [Math.cos(ang) * 0.6 * m * G0, Math.sin(ang) * 0.6 * m * G0, 0],
+                 M: [0.15 * this.V.tmax * d * (Math.random() > 0.5 ? 1 : -1), 0.1 * this.V.tmax * d, 0], until: this.t + 0.4 };
+  }
+
+  // ---------- exercise step (slide 8 protocol) ----------
+  // Reset to level hover, command a single held angle step at 1.00 s, record 0–11 s at 100 Hz.
+  startExercise(axis, ampDeg) {
+    this.reset();
+    this.ex = { axis, A: ampDeg, tStep: 1.0, tEnd: 11.0, rows: [], done: false, gains: { ...this.G }, vehicle: { ...this.V }, seed: this.seed };
+    this.override = { euler: [0, 0] };
+    this.sp.yaw = 0;
+  }
+  exCommand(t) { return t >= this.ex.tStep - 1e-9 ? this.ex.A : 0; }
+  exTick() {
+    const ex = this.ex; if (ex.done) return;
+    const c = this.exCommand(this.t) * DEG, e = [0, 0];
+    if (ex.axis < 2) e[ex.axis] = c; else this.sp.yaw = c;
+    this.override = { euler: e };
+  }
+  exSample() {
+    const ex = this.ex, a = ex.axis, t = Math.round(this.t * 100) / 100;
+    const eul = eulerFromQ(this.q);
+    const resp = a < 2 ? eul[a] / DEG : wrapPi(eul[2]) / DEG;
+    const r3 = x => Math.round(x * 1000) / 1000;
+    ex.rows.push([t, r3(this.exCommand(t)), r3(resp), r3(this.rateSp[a] / DEG), r3(this.gyroF[a] / DEG)]);
+    const tilt = Math.max(Math.abs(eul[0]), Math.abs(eul[1])) / DEG;
+    if (tilt > 60 || Math.abs(resp - this.exCommand(t)) > 60 || this.crashed) {
+      ex.done = true; ex.unstable = true; ex.stoppedAt = t; ex.metrics = null;
+      const keep = this.ex; this.reset(); this.ex = keep;   // return the drone to level hover
+      return;
+    }
+    if (t >= ex.tEnd - 1e-9) {
+      ex.done = true;
+      ex.metrics = stepMetrics(ex.rows, ex.tStep, ex.A);
+      this.override = null;
+      this.sp.pos[0] = this.p[0]; this.sp.pos[1] = this.p[1];
+    }
+  }
+
+  // ---------- main loop ----------
+  step(n) {
+    for (let j = 0; j < n; j++) {
+      if (this.crashed) {
+        if (this.ex && !this.ex.done) { const keep = this.ex; keep.done = true; keep.unstable = true; keep.stoppedAt = Math.round(this.t * 100) / 100; keep.metrics = null; this.reset(); this.ex = keep; }
+        return;
+      }
+      const k = this.k;
+      if (k % POS_DIV === 0) { this.testTick(); this.positionControl(DT * POS_DIV); }
+      if (k % ATT_DIV === 0) { if (this.ex) this.exTick(); this.attitudeSetpoint(); this.attitudeControl(); }
+      if (k % RATE_DIV === 0) this.rateControl(DT * RATE_DIV);
+      if (this.ex && !this.ex.done && k % EX_DIV === 0) this.exSample();
+      this.physics(DT);
+      this.k++; this.t = this.k * DT;
+      if (k % LOG_DIV === 0) {
+        if (this.test) { const [a, b] = this.testSignal(); this.test.samples.push([this.t - this.test.t0, a, b]); }
+        if (this.onSample) this.onSample(this);
+      }
+    }
+  }
+}
+
+function computeMetrics(T) {
+  const seg = T.samples.filter(s => s[0] <= T.seg + 1e-6);
+  const A = T.A, r = seg.map(s => [s[0], (s[2] - T.y0) / A]);
+  let t10 = null, t90 = null, peak = -Infinity;
+  for (const [t, x] of r) { if (t10 === null && x >= 0.1) t10 = t; if (t90 === null && x >= 0.9) t90 = t; if (x > peak) peak = x; }
+  let lastOut = 0;
+  for (const [t, x] of r) if (Math.abs(x - 1) > 0.05) lastOut = t;
+  const segEnd = r.length ? r[r.length - 1][0] : 0;
+  const settled = lastOut < segEnd - 0.05 * T.seg;
+  return {
+    rise: t10 !== null && t90 !== null ? t90 - t10 : null,
+    overshoot: peak > 1 ? (peak - 1) * 100 : 0,
+    settle: settled ? lastOut : null,
+    reached: peak
+  };
+}
+
+
+
+// Slide 8 rules: overshoot normalised by the signed step; settling = first sample after which every
+// remaining sample stays within ±5% of |step| around the target, timed from the step.
+function stepMetrics(rows, tStep, A) {
+  const after = rows.filter(r => r[0] >= tStep - 1e-9);
+  const band = 0.05 * Math.abs(A), tol = 1e-9;
+  let peak = -Infinity, tPeak = null;
+  for (const r of after) { const x = r[2] / A; if (x > peak) { peak = x; tPeak = r[0]; } }
+  let lastOut = -1;
+  after.forEach((r, i) => { if (Math.abs(r[2] - A) > band + tol) lastOut = i; });
+  const settled = lastOut < after.length - 1;
+  const tSettle = settled ? after[lastOut + 1][0] : null;
+  return {
+    peakDeg: peak * A, tPeak,
+    overshoot: Math.max(0, peak - 1) * 100,
+    settled, settleTime: settled ? Math.round((tSettle - tStep) * 100) / 100 : null, settleAt: tSettle,
+    finalDeg: after.length ? after[after.length - 1][2] : null,
+    bandLo: A - band, bandHi: A + band
+  };
+}
+
+
+</script>
+<script>
+(function () {
+'use strict';
+const gsim = new Sim('x500'); gsim.startAlt = 3; gsim.reset();
+let presetKey = 'x500';
+let paused = false, speed = 1;
+let activeSim = gsim;
+
+// ---------------- definitions ----------------
+const GAIN_GROUPS = [
+  { id: 'g-rate', title: 'Rate loop', sub: 'innermost, 500 Hz', note: 'Turns body-rate error into a torque command.', rows: [
+    ['rrP', 'MC_ROLLRATE_P', 'Roll, torque per rad/s of rate error', 0, 0.6, 0.005],
+    ['rrI', 'MC_ROLLRATE_I', 'Roll, removes steady rate error', 0, 1, 0.005],
+    ['rrD', 'MC_ROLLRATE_D', 'Roll, damps quick changes and amplifies gyro noise', 0, 0.03, 0.0005],
+    ['prP', 'MC_PITCHRATE_P', 'Pitch proportional gain', 0, 0.6, 0.005],
+    ['prI', 'MC_PITCHRATE_I', 'Pitch integral gain', 0, 1, 0.005],
+    ['prD', 'MC_PITCHRATE_D', 'Pitch derivative gain', 0, 0.03, 0.0005],
+    ['yrP', 'MC_YAWRATE_P', 'Yaw proportional gain', 0, 3, 0.01],
+    ['yrI', 'MC_YAWRATE_I', 'Yaw integral gain', 0, 1, 0.01],
+    ['yrD', 'MC_YAWRATE_D', 'Yaw derivative gain', 0, 0.03, 0.0005]] },
+  { id: 'g-att', title: 'Attitude loop', sub: '250 Hz', note: 'Turns angle error into a rate setpoint for the loop above.', rows: [
+    ['attR', 'MC_ROLL_P', 'Roll, rad/s per rad of error', 0, 40, 0.5],
+    ['attP', 'MC_PITCH_P', 'Pitch, rad/s per rad of error', 0, 40, 0.5],
+    ['attY', 'MC_YAW_P', 'Yaw, rad/s per rad of error', 0, 20, 0.5]] },
+  { id: 'g-vel', title: 'Velocity loop', sub: '50 Hz', note: 'Turns velocity error into an acceleration, then into tilt and collective thrust.', rows: [
+    ['vxyP', 'MPC_XY_VEL_P_ACC', 'Horizontal, m/s² per m/s', 0, 6, 0.05],
+    ['vxyI', 'MPC_XY_VEL_I_ACC', 'Horizontal, cancels wind', 0, 3, 0.05],
+    ['vxyD', 'MPC_XY_VEL_D_ACC', 'Horizontal damping', 0, 1, 0.01],
+    ['vzP', 'MPC_Z_VEL_P_ACC', 'Vertical, m/s² per m/s', 0, 10, 0.1],
+    ['vzI', 'MPC_Z_VEL_I_ACC', 'Vertical, fixes hover-thrust error', 0, 6, 0.05],
+    ['vzD', 'MPC_Z_VEL_D_ACC', 'Vertical damping', 0, 2, 0.01]] },
+  { id: 'g-pos', title: 'Position loop', sub: 'outermost, 50 Hz', note: 'Turns position error into a velocity setpoint.', rows: [
+    ['pxyP', 'MPC_XY_P', 'Horizontal, m/s per m', 0, 3, 0.05],
+    ['pzP', 'MPC_Z_P', 'Vertical, m/s per m', 0, 3, 0.05]] },
+  { id: 'g-lim', title: 'Limits and filters', sub: '', note: 'Lower cutoffs suppress noise but add lag inside the rate loop.', rows: [
+    ['rateMaxRP', 'MC_ROLLRATE_MAX', 'Roll and pitch, °/s', 30, 1000, 5],
+    ['rateMaxY', 'MC_YAWRATE_MAX', 'Yaw, °/s', 20, 600, 5],
+    ['tiltMax', 'MPC_TILTMAX_AIR', 'Maximum tilt, °', 10, 80, 1],
+    ['gyroCut', 'IMU_GYRO_CUTOFF', 'Gyro low-pass, Hz', 5, 200, 1],
+    ['dgyroCut', 'IMU_DGYRO_CUTOFF', 'D-term low-pass, Hz', 5, 200, 1]] }
+];
+const GAIN_NAME = {}; GAIN_GROUPS.forEach(g => g.rows.forEach(r => GAIN_NAME[r[0]] = r[1]));
+
+const VEH_FIELDS = [
+  ['mass', 'Mass', 'kg', 0.05, 'any'],
+  ['arm', 'Arm length', 'm, centre to motor', 0.03, 'any'],
+  ['Ixx', 'Roll inertia Ixx', 'kg·m²', 1e-5, 'any'],
+  ['Iyy', 'Pitch inertia Iyy', 'kg·m²', 1e-5, 'any'],
+  ['Izz', 'Yaw inertia Izz', 'kg·m²', 1e-5, 'any'],
+  ['tmax', 'Max thrust per motor', 'N', 0.1, 'any'],
+  ['km', 'Yaw moment coefficient', 'm, yaw torque per N of thrust', 0, 'any'],
+  ['tau', 'Motor time constant', 's, spin-up lag', 0.002, 'any'],
+  ['delay', 'Actuator latency', 's, from command to motor', 0, 'any'],
+  ['thrFac', 'Thrust curve fit (THR_MDL_FAC)', '0 = linear, 1 = quadratic', 0, 'any'],
+  ['drag', 'Linear drag', 'N per m/s', 0, 'any'],
+  ['gyroNoise', 'Gyro noise', '°/s RMS, includes vibration', 0, 'any']
+];
+const VEH_NAME = {}; VEH_FIELDS.forEach(f => VEH_NAME[f[0]] = f[1]);
+
+const AXES_ROT = ['Roll', 'Pitch', 'Yaw'], AXES_TR = ['North', 'East', 'Up'];
+const TEST_AXES = { rate: ['Roll', 'Pitch', 'Yaw'], att: ['Roll', 'Pitch', 'Yaw'], pos: ['North', 'East'], alt: [] };
+const AMP_DEFAULT = { rate: [120, 120, 60], att: [15, 15, 45], pos: [2, 2], alt: [1] };
+const AMP_UNIT = { rate: '°/s', att: '°', pos: 'm', alt: 'm' };
+const GAP = { rate: 1.5, att: 2.0, pos: 1.5, alt: 1.5 };
+const LOOP_OF = { rate: 'rate', att: 'att', pos: 'pos', alt: 'pos' };
+const ampMemo = {};
+let testType = 'rate', testAxis = 0;
+
+const $ = id => document.getElementById(id);
+const fmt = v => {
+  if (v === 0) return '0';
+  const a = Math.abs(v);
+  if (a >= 100) return v.toFixed(0);
+  if (a >= 10) return (+v.toFixed(1)).toString();
+  if (a >= 1) return (+v.toFixed(2)).toString();
+  if (a >= 0.01) return (+v.toFixed(3)).toString();
+  return (+v.toPrecision(2)).toString();
+};
+
+// ---------------- colours ----------------
+let col = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ['paper', 'panel', 'ink', 'muted', 'rule', 'well', 'sp', 'act', 'ghost', 'c1', 'c2', 'c3', 'c4', 'grid3d', 'base', 'cmp', 'band', 'sky1', 'sky2', 'ground', 'gline'].forEach(k => col[k] = cs.getPropertyValue('--' + k).trim());
+}
+readColors();
+
+// ---------------- telemetry ring ----------------
+const N = 2400;
+const ring = { n: 0, head: 0, t: new Float64Array(N), f: {} };
+const FIELDS = [];
+['rsp', 'r', 'asp', 'a', 'P', 'I', 'D', 'vsp', 'v', 'psp', 'p'].forEach(b => { for (let i = 0; i < 3; i++) FIELDS.push(b + i); });
+for (let i = 0; i < 4; i++) FIELDS.push('m' + i);
+FIELDS.forEach(k => ring.f[k] = new Float32Array(N));
+function clearRing() { ring.n = 0; ring.head = 0; }
+gsim.onSample = s => {
+  const h = ring.head, f = ring.f;
+  ring.t[h] = s.t;
+  const e = eulerFromQ(s.q), es = eulerFromQ(s.qSp), rateOv = s.override && s.override.rate;
+  for (let i = 0; i < 3; i++) {
+    f['rsp' + i][h] = s.rateSp[i] / DEG;
+    f['r' + i][h] = s.gyroF[i] / DEG;
+    f['a' + i][h] = e[i] / DEG;
+    f['asp' + i][h] = rateOv ? NaN : es[i] / DEG;
+    f['P' + i][h] = s.terms[i][0]; f['I' + i][h] = s.terms[i][1]; f['D' + i][h] = s.terms[i][2];
+  }
+  f.vsp0[h] = s.velSp[0]; f.vsp1[h] = s.velSp[1]; f.vsp2[h] = -s.velSp[2];
+  f.v0[h] = s.v[0]; f.v1[h] = s.v[1]; f.v2[h] = -s.v[2];
+  f.psp0[h] = s.sp.pos[0]; f.psp1[h] = s.sp.pos[1]; f.psp2[h] = -s.sp.pos[2];
+  f.p0[h] = s.p[0]; f.p1[h] = s.p[1]; f.p2[h] = -s.p[2];
+  for (let i = 0; i < 4; i++) f['m' + i][h] = s.relThrust ? s.relThrust[i] : 0;
+  ring.head = (h + 1) % N; ring.n = Math.min(ring.n + 1, N);
+};
+
+// ---------------- gains UI ----------------
+const gainInputs = {};
+function buildGains() {
+  const pane = $('pane-gains');
+  pane.innerHTML = '';
+  GAIN_GROUPS.forEach(g => {
+    const div = document.createElement('div');
+    div.className = 'group'; div.id = g.id;
+    div.innerHTML = `<h3>${g.title}<span>${g.sub}</span></h3><p class="note">${g.note}</p>`;
+    g.rows.forEach(([k, name, hint, mn, mx, st]) => {
+      const row = document.createElement('div'); row.className = 'row';
+      const id = 'gi-' + k;
+      row.innerHTML = `<label for="${id}">${name}<i>${hint}</i></label><input type="number" id="${id}" step="${st}" min="0">
+        <input type="range" min="${mn}" max="${mx}" step="${st}" aria-label="${name}">`;
+      const num = row.querySelector('input[type=number]'), rng = row.querySelector('input[type=range]');
+      const apply = v => {
+        if (!isFinite(v) || v < 0) return;
+        gsim.G[k] = v;
+        if (k === 'gyroCut' || k === 'dgyroCut') gsim.setFilterCutoffs();
+      };
+      rng.addEventListener('input', () => { const v = +rng.value; num.value = fmt(v); apply(v); });
+      num.addEventListener('change', () => { let v = +num.value; if (k === 'gyroCut' || k === 'dgyroCut') v = Math.min(Math.max(v, 1), 220); num.value = fmt(v); rng.value = v; apply(v); });
+      gainInputs[k] = { num, rng };
+      div.appendChild(row);
+    });
+    pane.appendChild(div);
+  });
+  const reset = document.createElement('div'); reset.className = 'group';
+  reset.innerHTML = `<button class="btn" id="resetGains">Restore this airframe’s starting gains</button>`;
+  pane.appendChild(reset);
+  $('resetGains').addEventListener('click', () => { gsim.G = { ...PRESETS[presetKey].gains }; gsim.setFilterCutoffs(); syncGains(); });
+}
+function syncGains() {
+  for (const k in gainInputs) { gainInputs[k].num.value = fmt(gsim.G[k]); gainInputs[k].rng.value = gsim.G[k]; }
+}
+
+// ---------------- vehicle UI ----------------
+const vehInputs = {};
+function buildVehicle() {
+  const sel = $('preset');
+  for (const k in PRESETS) { const o = document.createElement('option'); o.value = k; o.textContent = PRESETS[k].name; sel.appendChild(o); }
+  sel.value = presetKey;
+  const box = $('vehFields');
+  VEH_FIELDS.forEach(([k, name, hint, mn, st]) => {
+    const d = document.createElement('div'); d.className = 'field';
+    d.innerHTML = `<label for="vi-${k}">${name}<i>${hint}</i></label><input type="number" id="vi-${k}" step="${st}" min="${mn}">`;
+    const inp = d.querySelector('input');
+    inp.addEventListener('change', () => {
+      let v = +inp.value; if (!isFinite(v)) return;
+      v = Math.max(v, mn); if (k === 'thrFac') v = Math.min(v, 1);
+      gsim.V[k] = v; inp.value = fmt(v);
+      if (k === 'arm') { buildDrone(); }
+      updateVehReadout();
+    });
+    vehInputs[k] = inp; box.appendChild(d);
+  });
+  $('loadPreset').addEventListener('click', () => {
+    presetKey = sel.value;
+    gsim.V = { ...PRESETS[presetKey].vehicle };
+    if ($('presetGains').checked) { gsim.G = { ...PRESETS[presetKey].gains }; }
+    resetDrone(); syncAll(); buildDrone(); cam.dist = defaultDist();
+  });
+  $('estInertia').addEventListener('click', () => {
+    const m = gsim.V.mass, L = gsim.V.arm, a = 0.5 * L, h = 0.3 * L, mb = 0.6 * m;
+    const Ixx = 0.2 * m * L * L + mb * (a * a + h * h) / 12;
+    const Izz = 0.4 * m * L * L + mb * (2 * a * a) / 12;
+    gsim.V.Ixx = +Ixx.toPrecision(3); gsim.V.Iyy = +(Ixx * 1.05).toPrecision(3); gsim.V.Izz = +Izz.toPrecision(3);
+    syncVehicle(); updateVehReadout();
+  });
+}
+function syncVehicle() { for (const k in vehInputs) vehInputs[k].value = fmt(gsim.V[k]); }
+function updateVehReadout() {
+  const V = gsim.V, tw = 4 * V.tmax / (V.mass * G0);
+  const d = V.arm * Math.SQRT1_2;
+  const aR = 2 * d * V.tmax / V.Ixx / DEG, aY = 2 * V.km * V.tmax / V.Izz / DEG;
+  const hover = gsim.hoverThrust();
+  $('vehReadout').innerHTML =
+    `<span>Thrust-to-weight</span><span>${tw.toFixed(2)}</span>` +
+    `<span>Hover thrust (MPC_THR_HOVER)</span><span>${isFinite(hover) && gsim.canHover() ? (hover * 100).toFixed(0) + '%' : '—'}</span>` +
+    `<span>Peak roll acceleration</span><span>${fmt(aR)} °/s²</span>` +
+    `<span>Peak yaw acceleration</span><span>${fmt(aY)} °/s²</span>`;
+  $('vehWarn').textContent = !gsim.canHover() ? 'Not enough thrust to hover. Raise max thrust or lower mass.' : tw < 1.4 ? 'Thrust-to-weight below 1.4 leaves little margin for control.' : '';
+  $('nodeMotor').textContent = `τ ${Math.round(V.tau * 1000)} ms`;
+}
+function syncAll() { syncGains(); syncVehicle(); updateVehReadout(); $('preset').value = presetKey; }
+
+// ---------------- tabs ----------------
+function selectTab(which) {
+  const g = which === 'gains';
+  $('tab-gains').setAttribute('aria-selected', g); $('tab-veh').setAttribute('aria-selected', !g);
+  $('pane-gains').hidden = !g; $('pane-veh').hidden = g;
+}
+$('tab-gains').addEventListener('click', () => selectTab('gains'));
+$('tab-veh').addEventListener('click', () => selectTab('veh'));
+document.querySelectorAll('.chain .node[data-group]').forEach(n => n.addEventListener('click', () => {
+  selectTab('gains');
+  const g = $(n.dataset.group); if (!g) return;
+  g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash');
+}));
+
+// ---------------- test controls ----------------
+function setPressed(container, val) { container.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(val))); }
+function ampKey() { return testType + testAxis; }
+function buildAxisButtons() {
+  const box = $('testAxis'); box.innerHTML = '';
+  const axes = TEST_AXES[testType];
+  box.hidden = axes.length === 0;
+  if (testAxis >= Math.max(axes.length, 1)) testAxis = 0;
+  axes.forEach((a, i) => {
+    const b = document.createElement('button'); b.textContent = a; b.dataset.v = i;
+    b.addEventListener('click', () => { testAxis = i; setPressed(box, i); syncAmp(); });
+    box.appendChild(b);
+  });
+  setPressed(box, testAxis);
+  syncAmp();
+}
+function syncAmp() {
+  const k = ampKey();
+  $('amp').value = ampMemo[k] != null ? ampMemo[k] : AMP_DEFAULT[testType][testAxis];
+  $('ampUnit').textContent = AMP_UNIT[testType];
+  metricsDirty = true;
+}
+$('amp').addEventListener('change', () => { const v = Math.abs(+$('amp').value); if (v > 0) ampMemo[ampKey()] = v; });
+$('testType').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  testType = b.dataset.v; setPressed($('testType'), testType); testAxis = 0; buildAxisButtons();
+}));
+function runTest() {
+  if (gsim.crashed) return;
+  const amp = Math.abs(+$('amp').value) || AMP_DEFAULT[testType][testAxis];
+  gsim.startTest(testType, testType === 'alt' ? 0 : testAxis, amp);
+  if ($('followAxis').checked) followAxis();
+  metricsDirty = true;
+}
+$('runTest').addEventListener('click', runTest);
+$('autoRep').addEventListener('change', () => { if ($('autoRep').checked && !gsim.test) runTest(); });
+$('gustBtn').addEventListener('click', () => gsim.gust());
+$('wind').addEventListener('input', () => { const w = +$('wind').value; gsim.wind = [0, w, 0]; $('windVal').textContent = w + ' m/s'; });
+
+let rotAxis = 0, trAxis = 1;
+function followAxis() {
+  if (testType === 'rate' || testType === 'att') { rotAxis = testAxis; if (testAxis === 0) trAxis = 1; else if (testAxis === 1) trAxis = 0; }
+  else if (testType === 'pos') { trAxis = testAxis; rotAxis = testAxis === 0 ? 1 : 0; }
+  else trAxis = 2;
+  setPressed($('rotAxis'), rotAxis); setPressed($('trAxis'), trAxis); updateChartTitles();
+}
+$('rotAxis').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { rotAxis = +b.dataset.v; setPressed($('rotAxis'), rotAxis); updateChartTitles(); }));
+$('trAxis').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { trAxis = +b.dataset.v; setPressed($('trAxis'), trAxis); updateChartTitles(); }));
+
+// gsim controls
+document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
+  speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+$('pauseBtn').addEventListener('click', () => { paused = !paused; $('pauseBtn').textContent = paused ? 'Resume' : 'Pause'; });
+function resetDrone() {
+  const keep = gsim.captures;
+  gsim.reset(); gsim.captures = keep; gsim.setFilterCutoffs();
+  gsim.wind = [0, +$('wind').value, 0];
+  clearRing(); trail.length = 0; metricsDirty = true;
+}
+$('resetBtn').addEventListener('click', resetDrone);
+$('crashReset').addEventListener('click', resetDrone);
+
+// ---------------- charts ----------------
+const CHARTS = [
+  { id: 'rate', rot: true, title: a => `${AXES_ROT[a]} rate`, unit: '°/s', minSpan: 20,
+    series: a => [{ k: 'rsp' + a, c: 'sp', dash: true, l: 'setpoint' }, { k: 'r' + a, c: 'act', l: 'gyro, filtered' }] },
+  { id: 'att', rot: true, title: a => `${AXES_ROT[a]} angle`, unit: '°', minSpan: 4,
+    series: a => [{ k: 'asp' + a, c: 'sp', dash: true, l: 'setpoint' }, { k: 'a' + a, c: 'act', l: 'actual' }] },
+  { id: 'terms', rot: true, title: a => `${AXES_ROT[a]} rate controller output`, unit: 'torque', minSpan: 0.04,
+    series: a => [{ k: 'P' + a, c: 'c1', l: 'P' }, { k: 'I' + a, c: 'c2', l: 'I' }, { k: 'D' + a, c: 'c3', l: 'D' }] },
+  { id: 'mot', title: () => 'Motor thrust commands', unit: '0–1', fixed: [0, 1],
+    series: () => [{ k: 'm0', c: 'c1', l: '1 front right' }, { k: 'm1', c: 'c2', l: '2 rear left' }, { k: 'm2', c: 'c3', l: '3 front left' }, { k: 'm3', c: 'c4', l: '4 rear right' }] },
+  { id: 'vel', tr: true, title: a => `${AXES_TR[a]} velocity`, unit: 'm/s', minSpan: 0.4,
+    series: a => [{ k: 'vsp' + a, c: 'sp', dash: true, l: 'setpoint' }, { k: 'v' + a, c: 'act', l: 'actual' }] },
+  { id: 'pos', tr: true, title: a => (a === 2 ? 'Altitude' : `${AXES_TR[a]} position`), unit: 'm', minSpan: 0.4,
+    series: a => [{ k: 'psp' + a, c: 'sp', dash: true, l: 'setpoint' }, { k: 'p' + a, c: 'act', l: 'actual' }] }
+];
+const WIN = 8;
+function buildCharts() {
+  const grid = $('chartGrid');
+  CHARTS.forEach(ch => {
+    const d = document.createElement('div'); d.className = 'chart';
+    d.innerHTML = `<h4><span class="ttl"></span><span class="legend"></span></h4><div class="box"><canvas></canvas></div>`;
+    grid.appendChild(d);
+    ch.el = d; ch.canvas = d.querySelector('canvas'); ch.ctx = ch.canvas.getContext('2d'); ch.lo = null; ch.hi = null;
+  });
+  updateChartTitles();
+}
+function axisOf(ch) { return ch.rot ? rotAxis : ch.tr ? trAxis : 0; }
+function updateChartTitles() {
+  CHARTS.forEach(ch => {
+    const a = axisOf(ch);
+    ch.el.querySelector('.ttl').textContent = `${ch.title(a)} (${ch.unit})`;
+    ch.el.querySelector('.legend').innerHTML = ch.series(a).map(s => `<span class="${s.dash ? 'dash' : ''}" style="--c: var(--${s.c})">${s.l}</span>`).join('');
+    ch.lo = ch.hi = null;
+  });
+}
+function fitCanvas(cv, ctx) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [w, h];
+}
+function niceTicks(lo, hi, n) {
+  const span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag;
+  const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(Math.abs(v) < step * 1e-6 ? 0 : v);
+  return { out, step };
+}
+function tickLabel(v, step) { const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); return v.toFixed(Math.min(dec, 4)); }
+
+function drawStrip(ch) {
+  const ctx = ch.ctx, [W, H] = fitCanvas(ch.canvas, ctx);
+  ctx.clearRect(0, 0, W, H);
+  const L = 42, R = 6, T = 6, B = 16, pw = W - L - R, ph = H - T - B;
+  if (pw < 20 || ph < 20) return;
+  const ser = ch.series(axisOf(ch));
+  const tEnd = gsim.t, t0 = tEnd - WIN;
+  // collect visible index range (newest backwards)
+  let lo = Infinity, hi = -Infinity, cnt = 0;
+  for (let j = 0; j < ring.n; j++) {
+    const i = (ring.head - 1 - j + N) % N;
+    if (ring.t[i] < t0) break; cnt++;
+    for (const s of ser) { const v = ring.f[s.k][i]; if (v === v) { if (v < lo) lo = v; if (v > hi) hi = v; } }
+  }
+  if (ch.fixed) { lo = ch.fixed[0]; hi = ch.fixed[1]; }
+  else {
+    if (!isFinite(lo)) { lo = -1; hi = 1; }
+    const mid = (lo + hi) / 2, span = Math.max(hi - lo, ch.minSpan) * 1.15;
+    lo = mid - span / 2; hi = mid + span / 2;
+    if (ch.lo === null) { ch.lo = lo; ch.hi = hi; }
+    else {
+      ch.lo = lo < ch.lo ? lo : ch.lo + (lo - ch.lo) * 0.04;
+      ch.hi = hi > ch.hi ? hi : ch.hi + (hi - ch.hi) * 0.04;
+    }
+    lo = ch.lo; hi = ch.hi;
+  }
+  const X = t => L + (t - t0) / WIN * pw, Y = v => T + (1 - (v - lo) / (hi - lo)) * ph;
+  // grid
+  ctx.font = '11px Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+  const tk = niceTicks(lo, hi, 4);
+  ctx.strokeStyle = col.rule; ctx.lineWidth = 1; ctx.fillStyle = col.muted;
+  for (const v of tk.out) { const y = Math.round(Y(v)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.fillText(tickLabel(v, tk.step), L - 5, y); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let s = 0; s <= WIN; s += 2) { const x = L + (WIN - s) / WIN * pw; ctx.fillText(s === 0 ? 'now' : `−${s} s`, Math.min(Math.max(x, L + 12), L + pw - 12), T + ph + 3); }
+  if (lo < 0 && hi > 0 && !ch.fixed) { ctx.strokeStyle = col.muted; ctx.globalAlpha = 0.5; const y = Math.round(Y(0)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.globalAlpha = 1; }
+  // series
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  const start = (ring.head - cnt + N) % N;
+  for (const s of ser) {
+    ctx.strokeStyle = col[s.c]; ctx.lineWidth = s.dash ? 1.5 : 1.6; ctx.setLineDash(s.dash ? [5, 4] : []);
+    ctx.beginPath(); let pen = false;
+    const arr = ring.f[s.k];
+    for (let j = 0; j < cnt; j++) {
+      const i = (start + j) % N, v = arr[i];
+      if (v !== v) { pen = false; continue; }
+      const x = X(ring.t[i]), y = Y(v);
+      if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.restore();
+}
+
+// ---------------- step response ----------------
+const stepCv = $('stepCanvas'), stepCtx = stepCv.getContext('2d');
+let metricsDirty = true;
+function capKey(c) { return c.type + (c.type === 'alt' ? 0 : c.axis); }
+function selectedKey() { return testType + (testType === 'alt' ? 0 : testAxis); }
+function pickRuns() {
+  const key = selectedKey();
+  const done = gsim.captures.filter(c => capKey(c) === key);
+  if (gsim.test && capKey(gsim.test) === key) return { cur: gsim.test, prev: done[done.length - 1] || null, live: true };
+  return { cur: done[done.length - 1] || null, prev: done[done.length - 2] || null, live: false };
+}
+function drawStep() {
+  const ctx = stepCtx, [W, H] = fitCanvas(stepCv, ctx);
+  ctx.clearRect(0, 0, W, H);
+  const { cur, prev } = pickRuns();
+  const L = 36, R = 8, T = 8, B = 18, pw = W - L - R, ph = H - T - B;
+  ctx.font = '12px Inter, system-ui, sans-serif';
+  if (!cur) {
+    ctx.fillStyle = col.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Run a test to see the response here.', W / 2, H / 2); return;
+  }
+  const dur = cur.dur, doublet = cur.type === 'rate' || (cur.type === 'att' && cur.axis < 2);
+  const norm = (c, v) => (v - c.y0) / c.A;
+  let lo = doublet ? -1.25 : -0.15, hi = 1.3;
+  for (const c of [cur, prev]) if (c) for (const s of c.samples) { const v = norm(c, s[2]); if (v < lo) lo = v; if (v > hi) hi = v; }
+  lo = Math.max(lo, -3); hi = Math.min(hi, 3);
+  const X = t => L + t / dur * pw, Y = v => T + (1 - (v - lo) / (hi - lo)) * ph;
+  ctx.strokeStyle = col.rule; ctx.fillStyle = col.muted; ctx.lineWidth = 1; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (const v of (doublet ? [-1, 0, 1] : [0, 0.5, 1])) { const y = Math.round(Y(v)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.fillText(v.toFixed(v % 1 ? 1 : 0), L - 5, y); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const tk = niceTicks(0, dur, pw < 320 ? 3 : 5);
+  for (const t of tk.out) ctx.fillText(t < 1 && tk.step < 1 ? `${Math.round(t * 1000)} ms` : `${+t.toFixed(2)} s`, Math.min(Math.max(X(t), L + 14), L + pw - 16), T + ph + 3);
+  // 5% band around target during step segment
+  ctx.fillStyle = col.sp; ctx.globalAlpha = 0.08;
+  ctx.fillRect(L, Y(1.05), X(cur.seg) - L, Y(0.95) - Y(1.05)); ctx.globalAlpha = 1;
+  const line = (c, idx, color, dash, w) => {
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash ? [5, 4] : []); ctx.beginPath();
+    c.samples.forEach((s, i) => { const x = X(s[0]), y = Y(norm(c, s[idx])); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  if (prev) line(prev, 2, col.ghost, false, 1.8);
+  line(cur, 1, col.sp, true, 1.4);
+  line(cur, 2, col.act, false, 2);
+  ctx.restore();
+  ctx.fillStyle = col.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.fillText(`1.0 = ${fmt(Math.abs(cur.A))} ${AMP_UNIT[cur.type]} step`, L + pw - 4, T + ph - 3);
+}
+function fmtTime(x) { return x == null ? 'not settled' : x < 1 ? `${Math.round(x * 1000)} ms` : `${x.toFixed(2)} s`; }
+let lastCapCount = -1, lastLive = false;
+function updateMetrics(force) {
+  const { cur, prev, live } = pickRuns();
+  if (!force && !metricsDirty && gsim.captures.length === lastCapCount && live === lastLive) return;
+  metricsDirty = false; lastCapCount = gsim.captures.length; lastLive = live;
+  const m = live ? null : cur && cur.metrics, pm = prev && prev.metrics;
+  const cell = (x, f) => (x == null ? '—' : f(x));
+  const rows = [
+    ['Rise time, 10–90%', m && m.rise, pm && pm.rise, x => fmtTime(x), true],
+    ['Overshoot', m && m.overshoot, pm && pm.overshoot, x => `${x.toFixed(1)}%`, false],
+    ['Settling, within 5%', m && (m.settle == null ? 'ns' : m.settle), pm && (pm.settle == null ? 'ns' : pm.settle), x => (x === 'ns' ? 'not settled' : fmtTime(x)), false]
+  ];
+  $('metricBody').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="now">${live ? 'running…' : cell(r[1], r[3])}</td><td>${cell(r[2], r[3])}</td></tr>`).join('');
+  // gain diff
+  let txt = '';
+  if (!cur) txt = '';
+  else if (!prev) txt = 'Change a gain and run the test again to compare.';
+  else {
+    const ch = [];
+    for (const k in cur.gains) if (cur.gains[k] !== prev.gains[k]) ch.push(`<b>${GAIN_NAME[k] || k}</b> ${fmt(prev.gains[k])} → ${fmt(cur.gains[k])}`);
+    for (const k in cur.vehicle) if (cur.vehicle[k] !== prev.vehicle[k]) ch.push(`<b>${VEH_NAME[k] || k}</b> ${fmt(prev.vehicle[k])} → ${fmt(cur.vehicle[k])}`);
+    txt = ch.length ? 'Changed since previous run: ' + ch.join(', ') : 'Same settings as the previous run.';
+  }
+  $('diff').innerHTML = txt;
+}
+
+// ---------------- chain + hud ----------------
+const nodes = {}; document.querySelectorAll('.chain .node').forEach(n => nodes[n.dataset.loop] = n);
+function updateChain() {
+  const target = LOOP_OF[(gsim.test && gsim.test.type) || testType];
+  const ov = gsim.override;
+  for (const k in nodes) {
+    nodes[k].classList.toggle('active', k === target);
+    const by = ov && ((ov.rate && (k === 'att' || k === 'vel' || k === 'pos')) || (ov.euler && (k === 'vel' || k === 'pos')));
+    nodes[k].classList.toggle('bypass', !!by);
+  }
+}
+const hud = $('hud');
+let hudTick = 0;
+function updateHud() {
+  if (++hudTick % 6) return;
+  const e = eulerFromQ(gsim.q).map(x => x / DEG);
+  const thr = gsim.relThrust ? gsim.relThrust.reduce((a, b) => a + b, 0) / 4 : 0;
+  hud.innerHTML = `<span>Altitude</span><b>${(-gsim.p[2]).toFixed(2)} m</b><span>Speed</span><b>${Math.hypot(...gsim.v).toFixed(2)} m/s</b>` +
+    `<span>Roll</span><b>${e[0].toFixed(1)}°</b><span>Pitch</span><b>${e[1].toFixed(1)}°</b><span>Yaw</span><b>${e[2].toFixed(1)}°</b>` +
+    `<span>Thrust</span><b>${(thr * 100).toFixed(0)}%</b><span>Sim time</span><b>${gsim.t.toFixed(1)} s</b>`;
+  $('crash').hidden = !gsim.crashed;
+  if (gsim.crashed) $('crashMsg').textContent = `${gsim.crashReason}. Your gains and settings are kept.`;
+}
+// ---------------- 3D ----------------
+// three.js frame: x = east, y = up, z = south (ned3 maps NED -> three). Body-local: x = right, y = up, z = back.
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.02, 2000);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x4a5560, 0.5); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.015;
+scene.add(sun); scene.add(sun.target);
+const fill = new THREE.DirectionalLight(0xffffff, 0.15); fill.position.set(-5, 3, -4); scene.add(fill);
+
+// ---------- environment: sky gradient, fogged ground with a 1 m / 10 m grid, start pad ----------
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); return t; }
+let skyTex = null, groundTex = null, padTex = null;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const pad = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ transparent: true, roughness: 1, depthWrite: false }));
+pad.rotation.x = -Math.PI / 2; pad.position.y = 0.004; pad.receiveShadow = true; scene.add(pad);
+const northArrow = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.6, 3), new THREE.MeshBasicMaterial({ color: 0x888888 }));
+northArrow.rotation.x = -Math.PI / 2; northArrow.position.set(0, 0.01, -2.2); scene.add(northArrow);
+const POST_N = 21, POST_SP = 20;
+const postGeo = new THREE.CylinderGeometry(0.05, 0.06, 1.6, 8); postGeo.translate(0, 0.8, 0);
+const capGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.22, 10); capGeo.translate(0, 1.65, 0);
+const posts = new THREE.InstancedMesh(postGeo, new THREE.MeshStandardMaterial({ color: 0x8a96a0, roughness: 0.7 }), POST_N * POST_N);
+const caps = new THREE.InstancedMesh(capGeo, new THREE.MeshStandardMaterial({ color: 0xc9442a, roughness: 0.6 }), POST_N * POST_N);
+posts.castShadow = caps.castShadow = true; scene.add(posts); scene.add(caps);
+{ const m4 = new THREE.Matrix4(); let k = 0; const h = (POST_N - 1) / 2;
+  for (let i = 0; i < POST_N; i++) for (let j = 0; j < POST_N; j++) { m4.makeTranslation((i - h) * POST_SP + 10, 0, (j - h) * POST_SP + 10); posts.setMatrixAt(k, m4); caps.setMatrixAt(k, m4); k++; } }
+function buildEnvironment() {
+  skyTex = canvasTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, col.sky1); gr.addColorStop(1, col.sky2); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  scene.background = skyTex;
+  scene.fog = new THREE.Fog(new THREE.Color(col.sky2), 60, 420);
+  groundTex = canvasTex(512, 512, (g, w) => {
+    g.fillStyle = col.ground; g.fillRect(0, 0, w, w);
+    g.strokeStyle = col.gline; g.globalAlpha = 0.55; g.lineWidth = 2;
+    for (let i = 0; i <= 10; i++) { const p = i * w / 10; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, w); g.moveTo(0, p); g.lineTo(w, p); g.stroke(); }
+    g.globalAlpha = 1; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.moveTo(0, 0); g.lineTo(0, w); g.stroke();
+  });
+  groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(60, 60);
+  groundTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  ground.material.map = groundTex; ground.material.color = new THREE.Color(0xffffff); ground.material.needsUpdate = true;
+  padTex = canvasTex(256, 256, (g, w) => {
+    g.clearRect(0, 0, w, w); g.fillStyle = col.gline; g.globalAlpha = 0.5; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 2, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 1; g.strokeStyle = col.ground; g.lineWidth = 10; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 22, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = col.ground; g.font = '700 130px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', w / 2, w / 2 + 6);
+  });
+  pad.material.map = padTex; pad.material.needsUpdate = true;
+  northArrow.material.color = new THREE.Color(col.muted);
+  posts.material.color = new THREE.Color(col.muted); caps.material.color = new THREE.Color(col.act);
+  hemi.groundColor = new THREE.Color(col.ground);
+}
+
+// ---------- drone model (X500-style: carbon plates, tube arms, skids, 2-blade props) ----------
+const drone = new THREE.Group(); scene.add(drone);
+const ghost = new THREE.Group(); scene.add(ghost);
+const thrustArrows = [];
+let rotors = [], blurDiscs = [];
+const M = {
+  carbon: new THREE.MeshStandardMaterial({ color: 0x23282e, roughness: 0.42, metalness: 0.35 }),
+  plate: new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.38, metalness: 0.3 }),
+  metal: new THREE.MeshStandardMaterial({ color: 0xa9b2ba, roughness: 0.28, metalness: 0.85 }),
+  stator: new THREE.MeshStandardMaterial({ color: 0x30363d, roughness: 0.5, metalness: 0.6 }),
+  capA: new THREE.MeshStandardMaterial({ color: 0x23877b, roughness: 0.35, metalness: 0.5 }),
+  capB: new THREE.MeshStandardMaterial({ color: 0xb8740f, roughness: 0.35, metalness: 0.5 }),
+  blade: new THREE.MeshStandardMaterial({ color: 0x2a2f35, roughness: 0.45, metalness: 0.1, side: THREE.DoubleSide }),
+  bladeTip: new THREE.MeshStandardMaterial({ color: 0xc9442a, roughness: 0.45, side: THREE.DoubleSide }),
+  battery: new THREE.MeshStandardMaterial({ color: 0x3d4a57, roughness: 0.6, metalness: 0.1 }),
+  strap: new THREE.MeshStandardMaterial({ color: 0xc9442a, roughness: 0.8 }),
+  fc: new THREE.MeshStandardMaterial({ color: 0xe4e8eb, roughness: 0.5, metalness: 0.05 }),
+  gps: new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.4, metalness: 0.2 }),
+  foam: new THREE.MeshStandardMaterial({ color: 0x5b6670, roughness: 0.95 }),
+  ledR: new THREE.MeshBasicMaterial({ color: 0xff3b30 }), ledG: new THREE.MeshBasicMaterial({ color: 0x34e07a }), ledW: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  blurA: new THREE.MeshBasicMaterial({ color: 0x23877b, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
+  blurB: new THREE.MeshBasicMaterial({ color: 0xb8740f, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
+  thrust: new THREE.MeshBasicMaterial({ color: 0xc9442a, transparent: true, opacity: 0.85 }),
+  ghost: new THREE.MeshBasicMaterial({ color: 0x1f4e8c, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, side: THREE.DoubleSide })
+};
+const Y_UP = new THREE.Vector3(0, 1, 0);
+function add(parent, geo, mat, x, y, z, shadow = true) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = shadow; parent.add(m); return m; }
+function tube(parent, a, b, r, mat) {
+  const dir = new THREE.Vector3().subVectors(b, a), len = dir.length();
+  const m = add(parent, new THREE.CylinderGeometry(r, r, len, 14), mat, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+  m.quaternion.setFromUnitVectors(Y_UP, dir.normalize()); return m;
+}
+function bladeGeometry(R, s) {
+  // planform: root at hub, widest chord at ~35% radius, tapered rounded tip
+  const sh = new THREE.Shape(), c = r => 0.021 * s * (0.55 + 1.2 * Math.sin(Math.PI * Math.min(r / R, 1) * 0.9)) * (1 - 0.55 * (r / R));
+  const n = 16, pts = [];
+  for (let i = 0; i <= n; i++) { const r = 0.012 * s + (R - 0.012 * s) * i / n; pts.push([r, c(r) * 0.45]); }
+  for (let i = n; i >= 0; i--) { const r = 0.012 * s + (R - 0.012 * s) * i / n; pts.push([r, -c(r) * 0.55]); }
+  sh.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(p => sh.lineTo(p[0], p[1]));
+  const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); return g;
+}
+function buildDrone() {
+  for (const grp of [drone, ghost]) while (grp.children.length) grp.remove(grp.children[0]);
+  thrustArrows.length = 0; rotors = []; blurDiscs = [];
+  const L = activeSim.V.arm, s = L / 0.25, d = L * Math.SQRT1_2, R = 0.127 * s;   // 10-inch prop on the 500 mm X500 V2
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  // centre stack: two plates with standoffs, flight controller between, battery on top
+  add(drone, new THREE.BoxGeometry(0.144 * s, 0.002 * s, 0.144 * s), M.plate, 0, 0, 0);
+  add(drone, new THREE.BoxGeometry(0.144 * s, 0.002 * s, 0.144 * s), M.plate, 0, 0.042 * s, 0);
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(drone, new THREE.CylinderGeometry(0.0035 * s, 0.0035 * s, 0.042 * s, 8), M.metal, x * 0.062 * s, 0.021 * s, z * 0.068 * s);
+  add(drone, new THREE.BoxGeometry(0.046 * s, 0.016 * s, 0.07 * s), M.fc, 0, 0.012 * s, 0.005 * s);
+  add(drone, new THREE.BoxGeometry(0.048 * s, 0.036 * s, 0.135 * s), M.battery, 0, 0.062 * s, 0.006 * s);
+  add(drone, new THREE.BoxGeometry(0.052 * s, 0.039 * s, 0.012 * s), M.strap, 0, 0.062 * s, -0.025 * s);
+  add(drone, new THREE.BoxGeometry(0.052 * s, 0.039 * s, 0.012 * s), M.strap, 0, 0.062 * s, 0.04 * s);
+  // nose marker: orange chevron on the front of the top plate
+  const chev = new THREE.Shape(); chev.moveTo(0, -0.03 * s); chev.lineTo(0.022 * s, 0); chev.lineTo(0.012 * s, 0); chev.lineTo(0, -0.017 * s); chev.lineTo(-0.012 * s, 0); chev.lineTo(-0.022 * s, 0); chev.lineTo(0, -0.03 * s);
+  const chevG = new THREE.ShapeGeometry(chev); chevG.rotateX(-Math.PI / 2);
+  add(drone, chevG, M.strap, 0, 0.0442 * s, -0.052 * s, false).material = M.strap;
+  // GPS mast at the rear
+  tube(drone, V3(0, 0.044 * s, 0.062 * s), V3(0, 0.13 * s, 0.062 * s), 0.003 * s, M.metal);
+  add(drone, new THREE.CylinderGeometry(0.03 * s, 0.03 * s, 0.012 * s, 28), M.gps, 0, 0.136 * s, 0.062 * s);
+  add(drone, new THREE.ConeGeometry(0.008 * s, 0.018 * s, 3), M.strap, 0, 0.143 * s, 0.05 * s).rotation.x = -Math.PI / 2;
+  // landing gear: two splayed legs per side down to a skid
+  for (const side of [-1, 1]) {
+    for (const fz of [-1, 1]) tube(drone, V3(side * 0.055 * s, -0.002 * s, fz * 0.045 * s), V3(side * 0.1 * s, -0.196 * s, fz * 0.07 * s), 0.005 * s, M.carbon);
+    tube(drone, V3(side * 0.1 * s, -0.198 * s, -0.15 * s), V3(side * 0.1 * s, -0.198 * s, 0.15 * s), 0.006 * s, M.carbon);
+    for (const fz of [-1, 1]) add(drone, new THREE.CylinderGeometry(0.0085 * s, 0.0085 * s, 0.03 * s, 12), M.foam, side * 0.1 * s, -0.198 * s, fz * 0.135 * s).rotation.x = Math.PI / 2;
+  }
+  // arms, motors, props, LEDs, thrust arrows
+  MOTORS.forEach((m, i) => {
+    const x3 = m.sy * d, z3 = -m.sx * d, dir = V3(x3, 0, z3).normalize();
+    const root = dir.clone().multiplyScalar(0.05 * s).setY(0.021 * s), tip = V3(x3, 0.021 * s, z3);
+    tube(drone, root, tip, 0.008 * s, M.carbon);
+    add(drone, new THREE.BoxGeometry(0.03 * s, 0.03 * s, 0.03 * s), M.plate, root.x * 1.25, 0.021 * s, root.z * 1.25).rotation.y = Math.atan2(dir.x, dir.z);
+    add(drone, new THREE.BoxGeometry(0.042 * s, 0.006 * s, 0.042 * s), M.plate, x3, 0.033 * s, z3).rotation.y = Math.atan2(x3, z3);
+    add(drone, new THREE.CylinderGeometry(0.016 * s, 0.017 * s, 0.012 * s, 24), M.stator, x3, 0.042 * s, z3);
+    add(drone, new THREE.CylinderGeometry(0.0165 * s, 0.0165 * s, 0.017 * s, 24), M.metal, x3, 0.0565 * s, z3);
+    add(drone, new THREE.CylinderGeometry(0.008 * s, 0.011 * s, 0.006 * s, 16), m.dir > 0 ? M.capA : M.capB, x3, 0.068 * s, z3);
+    // rotor: hub + two blades, spun in updateScene
+    const rotor = new THREE.Group(); rotor.position.set(x3, 0.074 * s, z3); drone.add(rotor);
+    add(rotor, new THREE.CylinderGeometry(0.009 * s, 0.009 * s, 0.01 * s, 16), M.blade, 0, 0, 0);
+    for (const k of [0, 1]) {
+      const b = add(rotor, bladeGeometry(R, s), M.blade, 0, 0, 0);
+      b.rotation.y = k * Math.PI; b.rotation.x = m.dir * 0.18 * (k ? -1 : 1);
+      const tipm = add(rotor, new THREE.BoxGeometry(0.02 * s, 0.0015 * s, 0.011 * s), M.bladeTip, Math.cos(k * Math.PI) * (R - 0.012 * s), 0.0005 * s, 0, false);
+      tipm.position.z = -Math.sin(k * Math.PI) * (R - 0.012 * s);
+    }
+    rotor.rotation.y = i * 0.9;
+    rotor.userData.dir = m.dir; rotors.push(rotor);
+    const blur = add(drone, new THREE.CircleGeometry(R, 48), m.dir > 0 ? M.blurA : M.blurB, x3, 0.0745 * s, z3, false);
+    blur.rotation.x = -Math.PI / 2; blur.material = (m.dir > 0 ? M.blurA : M.blurB).clone(); blurDiscs.push(blur);
+    // navigation LEDs under the motor mounts: front-left red, front-right green, rear white
+    const led = m.sx > 0 ? (m.sy < 0 ? M.ledR : M.ledG) : M.ledW;
+    add(drone, new THREE.SphereGeometry(0.0065 * s, 10, 8), led, x3 - dir.x * 0.012 * s, 0.025 * s, z3 - dir.z * 0.012 * s, false);
+    // thrust arrow: shaft + head, scaled by motor thrust
+    const arrow = new THREE.Group(); arrow.position.set(x3, 0.08 * s, z3);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.003 * s, 0.003 * s, 1, 8), M.thrust); shaft.position.y = 0.5;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.012 * s, 0.03 * s, 12), M.thrust);
+    arrow.add(shaft); arrow.add(head); arrow.userData = { shaft, head }; drone.add(arrow); thrustArrows.push(arrow);
+  });
+  // ghost: the commanded attitude as translucent prop rings and arms, drawn on top of the drone
+  MOTORS.forEach(m => {
+    const x3 = m.sy * d, z3 = -m.sx * d;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(R * 0.93, R * 1.02, 48), M.ghost); ring.rotation.x = -Math.PI / 2; ring.position.set(x3, 0.074 * s, z3); ring.renderOrder = 10; ghost.add(ring);
+    const armG = new THREE.BoxGeometry(0.008 * s, 0.008 * s, Math.hypot(x3, z3)); const arm = new THREE.Mesh(armG, M.ghost);
+    arm.position.set(x3 / 2, 0.04 * s, z3 / 2); arm.rotation.y = Math.atan2(x3, z3); arm.renderOrder = 10; ghost.add(arm);
+  });
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.02 * s, 0.06 * s, 12), M.ghost); nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0.04 * s, -L * 0.75); nose.renderOrder = 10; ghost.add(nose);
+  // shadow camera sized to the airframe
+  const ext = Math.max(1.2, L * 5);
+  Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 0.5, far: 80 }); sun.shadow.camera.updateProjectionMatrix();
+  pad.scale.setScalar(Math.max(0.9, L * 4.5));
+}
+
+// ---------- markers: position setpoint, drop line to the ground, flight trail ----------
+const spMarker = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 8, 40), new THREE.MeshBasicMaterial({ color: 0x1f4e8c, transparent: true, opacity: 0.7 }));
+spMarker.rotation.x = Math.PI / 2; scene.add(spMarker);
+const spPole = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 1, 0)]), new THREE.LineDashedMaterial({ color: 0x1f4e8c, dashSize: 0.1, gapSize: 0.08, transparent: true, opacity: 0.6 }));
+scene.add(spPole);
+const dropLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 1, 0)]), new THREE.LineDashedMaterial({ color: 0x888888, dashSize: 0.15, gapSize: 0.12, transparent: true, opacity: 0.55 }));
+scene.add(dropLine);
+const TRAIL_N = 600, trail = [];
+const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 3), 3));
+const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0xc9442a, transparent: true, opacity: 0.75 }));
+trailLine.frustumCulled = false; scene.add(trailLine);
+
+function applySceneColors() {
+  const c = s => new THREE.Color(s);
+  M.capA.color = c(col.c2); M.capB.color = c(col.c3); M.blurA.color = c(col.c2); M.blurB.color = c(col.c3);
+  blurDiscs.forEach((b, i) => b.material.color = c(MOTORS[i].dir > 0 ? col.c2 : col.c3));
+  M.thrust.color = c(col.act); M.ghost.color = c(col.sp);
+  spMarker.material.color = c(col.sp); spPole.material.color = c(col.sp); dropLine.material.color = c(col.muted);
+  trailLine.material.color = c(col.act);
+  buildEnvironment();
+}
+function refreshThrustColors() { M.thrust.color = new THREE.Color(col.act); }
+function defaultDist() { return Math.max(activeSim.V.arm * 7, 0.9); }
+
+// ---------- camera: presets that face the tested axis, or free orbit ----------
+const cam = { az: 0.7, el: 0.32, dist: 1.8, target: new THREE.Vector3(0, 3, 0), mode: 'auto' };
+const CAM_PRESETS = { chase: { az: 0.75, el: 0.3 }, behind: { az: 0, el: 0.17 }, side: { az: Math.PI / 2, el: 0.17 }, top: { az: 0, el: 1.53 } };
+const viewCtl = document.createElement('div'); viewCtl.className = 'viewctl';
+viewCtl.innerHTML = `<div class="seg small" role="group" aria-label="Camera">
+    <button data-cam="auto" title="Faces the axis under test">Auto</button><button data-cam="behind">Behind</button><button data-cam="side">Side</button><button data-cam="top">Top</button><button data-cam="free">Free</button></div>
+  <label class="check"><input type="checkbox" id="vcGhost" checked> Command outline</label>
+  <label class="check"><input type="checkbox" id="vcThrust" checked> Thrust</label>`;
+viewCtl.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => setCamMode(b.dataset.cam)));
+function setCamMode(m) { cam.mode = m; viewCtl.querySelectorAll('[data-cam]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cam === m)); }
+setCamMode('auto');
+function wantedPreset() {
+  if (cam.mode === 'free') return null;
+  if (cam.mode !== 'auto') return CAM_PRESETS[cam.mode];
+  if (mode === 'general') return CAM_PRESETS.chase;
+  return CAM_PRESETS[['behind', 'side', 'top'][ST().axis]];
+}
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; renderer.domElement.setPointerCapture(e.pointerId); });
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (cam.mode !== 'free') setCamMode('free');
+  cam.az -= (e.clientX - drag.x) * 0.008; cam.el = Math.min(Math.max(cam.el + (e.clientY - drag.y) * 0.006, -0.05), 1.53);
+  drag = { x: e.clientX, y: e.clientY };
+});
+renderer.domElement.addEventListener('pointerup', () => drag = null);
+renderer.domElement.addEventListener('pointercancel', () => drag = null);
+renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.min(Math.max(cam.dist * Math.exp(e.deltaY * 0.001), 0.3), 120); }, { passive: false });
+
+const ned3 = p => new THREE.Vector3(p[1], -p[2], -p[0]);
+const tmpM = new THREE.Matrix4();
+let trailTick = 0, lastSimT = 0;
+function quatToThree(q, out) {
+  // three = C R C^T, C maps NED -> three (x=E, y=-D, z=-N)
+  const R = qToR(q), C = [[0, 1, 0], [0, 0, -1], [-1, 0, 0]], Mx = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { let s = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) s += C[i][a] * R[a][b] * C[j][b]; Mx[i][j] = s; }
+  tmpM.set(Mx[0][0], Mx[0][1], Mx[0][2], 0, Mx[1][0], Mx[1][1], Mx[1][2], 0, Mx[2][0], Mx[2][1], Mx[2][2], 0, 0, 0, 0, 1);
+  out.setFromRotationMatrix(tmpM);
+}
+function updateScene() {
+  const S = activeSim;
+  quatToThree(S.q, drone.quaternion);
+  const pos = ned3(S.p); drone.position.copy(pos);
+  // commanded attitude outline, drawn around the drone
+  const showGhost = $('vcGhost') ? $('vcGhost').checked : true;
+  ghost.visible = showGhost && !(S.override && S.override.rate);
+  if (ghost.visible) { quatToThree(S.qSp, ghost.quaternion); ghost.position.copy(pos); }
+  // rotors spin with simulated time (stop when paused); blur discs fade in with motor speed
+  let dts = S.t - lastSimT; if (dts < 0 || dts > 0.2) dts = 0; lastSimT = S.t;
+  rotors.forEach((r, i) => { const sp = S.s[i] || 0; r.rotation.y += r.userData.dir * (8 + 38 * sp) * dts; });
+  blurDiscs.forEach((b, i) => b.material.opacity = 0.04 + 0.16 * (S.s[i] || 0));
+  const showThrust = $('vcThrust') ? $('vcThrust').checked : true, L = S.V.arm;
+  thrustArrows.forEach((a, i) => {
+    a.visible = showThrust && !!S.thrustN;
+    if (!a.visible) return;
+    const len = Math.max(0.01, (S.thrustN[i] / S.V.tmax) * L * 0.9);
+    a.userData.shaft.scale.y = len; a.userData.shaft.position.y = len / 2; a.userData.head.position.y = len + 0.015 * L / 0.246;
+  });
+  // ground and pad: ground recentred under the drone in whole 10 m tiles so the grid stays fixed in the world
+  ground.position.set(Math.round(pos.x / 10) * 10, 0, Math.round(pos.z / 10) * 10);
+  posts.position.set(Math.round(pos.x / POST_SP) * POST_SP, 0, Math.round(pos.z / POST_SP) * POST_SP); caps.position.copy(posts.position);
+  const dl = dropLine.geometry.attributes.position.array; dl[0] = pos.x; dl[1] = 0; dl[2] = pos.z; dl[3] = pos.x; dl[4] = pos.y; dl[5] = pos.z;
+  dropLine.geometry.attributes.position.needsUpdate = true; dropLine.computeLineDistances();
+  const sp = ned3(S.sp.pos); spMarker.position.copy(sp); spMarker.scale.setScalar(L * 0.5);
+  const pa = spPole.geometry.attributes.position.array;
+  pa[0] = sp.x; pa[1] = 0; pa[2] = sp.z; pa[3] = sp.x; pa[4] = sp.y; pa[5] = sp.z;
+  spPole.geometry.attributes.position.needsUpdate = true; spPole.computeLineDistances();
+  spMarker.visible = spPole.visible = mode === 'general' && sp.distanceTo(pos) > L * 1.5;
+  if (++trailTick % 2 === 0) { trail.push(pos.x, pos.y, pos.z); if (trail.length > TRAIL_N * 3) trail.splice(0, 3); }
+  const arr = trailGeo.attributes.position.array; arr.set(trail); trailGeo.setDrawRange(0, trail.length / 3); trailGeo.attributes.position.needsUpdate = true;
+  // sun and its shadow camera follow the drone
+  sun.position.set(pos.x + 4, pos.y + 12, pos.z + 6); sun.target.position.copy(pos);
+  // camera
+  const want = wantedPreset();
+  if (want) {
+    let da = want.az - cam.az; da = Math.atan2(Math.sin(da), Math.cos(da));
+    cam.az += da * 0.12; cam.el += (want.el - cam.el) * 0.12;
+  }
+  if (mode !== 'general') cam.target.copy(pos); else cam.target.lerp(pos, 0.15);
+  camera.position.set(cam.target.x + cam.dist * Math.cos(cam.el) * Math.sin(cam.az), cam.target.y + cam.dist * Math.sin(cam.el), cam.target.z + cam.dist * Math.cos(cam.el) * Math.cos(cam.az));
+  if (camera.position.y < 0.05) camera.position.y = 0.05;
+  camera.lookAt(cam.target);
+  const host = renderer.domElement.parentElement; if (!host) return;
+  const w = host.clientWidth, h = host.clientHeight;
+  if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio()) || renderer.domElement.height !== Math.round(h * renderer.getPixelRatio())) {
+    renderer.setSize(w, h, false); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix();
+  }
+  renderer.render(scene, camera);
+}
+
+// theme changes
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); applySceneColors(); });
+new MutationObserver(() => { readColors(); applySceneColors(); exDirty = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+// ================= Exercise modules (Meeting 3 exercise, Homework 1) =================
+const SIM_VERSION = '2.0';
+const COURSE_GAINS = { ...PRESETS.x500.gains };
+const COURSE_VEHICLE = { ...PRESETS.x500.vehicle };
+const EX_AXES = [
+  { name: 'Roll', edit: [
+      { k: 'attR', p: 'MC_ROLL_P', loop: 'Angle loop', hint: 'Target roll rate per unit of angle error (rad/s per rad)', min: 1, max: 40, step: 1 },
+      { k: 'rrP', p: 'MC_ROLLRATE_P', loop: 'Rate loop', hint: 'Roll moment per unit of rate error', min: 0.05, max: 0.5, step: 0.05 }],
+    fixed: [['rrI', 'MC_ROLLRATE_I'], ['rrD', 'MC_ROLLRATE_D']],
+    suggest: { k: 'attR', to: 20 } },
+  { name: 'Pitch', edit: [
+      { k: 'attP', p: 'MC_PITCH_P', loop: 'Angle loop', hint: 'Target pitch rate per unit of angle error (rad/s per rad)', min: 1, max: 40, step: 1 },
+      { k: 'prP', p: 'MC_PITCHRATE_P', loop: 'Rate loop', hint: 'Pitch moment per unit of rate error', min: 0.05, max: 0.5, step: 0.05 }],
+    fixed: [['prI', 'MC_PITCHRATE_I'], ['prD', 'MC_PITCHRATE_D']],
+    suggest: { k: 'prP', to: 0.1 } },
+  { name: 'Yaw', edit: [
+      { k: 'attY', p: 'MC_YAW_P', loop: 'Angle loop', hint: 'Target yaw rate per unit of heading error (rad/s per rad)', min: 1, max: 20, step: 1 },
+      { k: 'yrP', p: 'MC_YAWRATE_P', loop: 'Rate loop', hint: 'Yaw moment per unit of rate error', min: 0.2, max: 3, step: 0.1 }],
+    fixed: [['yrI', 'MC_YAWRATE_I'], ['yrD', 'MC_YAWRATE_D']],
+    suggest: { k: 'attY', to: 2 } }
+];
+const EX_MODULES = {
+  meeting3: { id: 'meeting3', prefix: 'M3', title: 'Meeting 3 exercise',
+    blurb: 'For each axis: run the baseline, press Reset, change one gain, then run the comparison with the same step.' },
+  homework1: { id: 'homework1', prefix: 'HW1', title: 'Homework 1',
+    blurb: 'Placeholder. Uses the same setup as the Meeting 3 exercise until Homework 1 is finalised. Runs here are kept separately from Meeting 3.' }
+};
+const EX_T_STEP = 1.0, EX_WINDOW = 10, EX_HZ = 100, EX_BAND = 5, EX_ALT = 10;
+const PNAME = { attR: 'MC_ROLL_P', attP: 'MC_PITCH_P', attY: 'MC_YAW_P', rrP: 'MC_ROLLRATE_P', rrI: 'MC_ROLLRATE_I', rrD: 'MC_ROLLRATE_D',
+  prP: 'MC_PITCHRATE_P', prI: 'MC_PITCHRATE_I', prD: 'MC_PITCHRATE_D', yrP: 'MC_YAWRATE_P', yrI: 'MC_YAWRATE_I', yrD: 'MC_YAWRATE_D' };
+const VNAME = { mass: ['mass_kg', 'Mass', 'kg'], arm: ['arm_m', 'Arm length', 'm, centre to motor'], Ixx: ['Ixx_kgm2', 'Roll inertia Ixx', 'kg·m²'],
+  Iyy: ['Iyy_kgm2', 'Pitch inertia Iyy', 'kg·m²'], Izz: ['Izz_kgm2', 'Yaw inertia Izz', 'kg·m²'], tmax: ['max_thrust_per_motor_N', 'Max thrust per motor', 'N'],
+  km: ['yaw_moment_coeff_m', 'Yaw moment coefficient', 'm, yaw torque per N of thrust'], tau: ['motor_time_constant_s', 'Motor time constant', 's'],
+  delay: ['actuator_latency_s', 'Actuator latency', 's'], thrFac: ['thrust_curve_fac', 'Thrust curve compensation (THR_MDL_FAC)', '0 linear to 1 quadratic'], drag: ['linear_drag_N_per_mps', 'Linear drag', 'N per m/s'], gyroNoise: ['gyro_noise_dps', 'Gyro noise', '°/s RMS'] };
+const AXIS_KEYS = a => [...EX_AXES[a].edit.map(e => e.k), ...EX_AXES[a].fixed.map(f => f[0])];
+const SLOT_NAME = { b: 'Baseline', c: 'Comparison' };
+
+const exState = {}, exSims = {};
+let exId = 'meeting3', running = null, exDirty = true, zoomMode = 'step';
+function freshState() { return { group: '', axis: 0, gains: { ...COURSE_GAINS }, vehicle: { ...COURSE_VEHICLE }, stepDeg: 10, runs: {} }; }
+function loadState(id) {
+  try {
+    const raw = localStorage.getItem('pidbench.v2.' + id);
+    if (raw) { const o = JSON.parse(raw); const st = Object.assign(freshState(), o); st.gains = { ...COURSE_GAINS, ...o.gains }; st.vehicle = { ...COURSE_VEHICLE, ...o.vehicle }; return st; }
+  } catch (e) { /* storage unavailable: start fresh */ }
+  return freshState();
+}
+let saveTimer = null;
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem('pidbench.v2.' + exId, JSON.stringify(exState[exId])); } catch (e) { /* ignore */ } }, 200);
+}
+const ST = () => exState[exId];
+const XS = () => exSims[exId];
+function ensureEx(id) {
+  if (!exState[id]) exState[id] = loadState(id);
+  if (!exSims[id]) { const s = new Sim('x500'); s.startAlt = EX_ALT; s.V = { ...exState[id].vehicle }; s.G = { ...exState[id].gains }; s.reset(); s.setFilterCutoffs(); exSims[id] = s; }
+}
+
+const fmtG = v => (v == null ? '—' : String(+(+v).toPrecision(4)));
+const fmtS = s => (s == null ? '' : `${s.toFixed(2)} s`);
+const settleText = run => !run ? '—' : run.status === 'unstable' ? 'unstable, run stopped' : run.metrics.settled ? fmtS(run.metrics.settleTime) : `not settled within the ${run.window} s window`;
+function runLabel(st, axis, slot) {
+  const g = (st.group || '').trim().replace(/[^A-Za-z0-9_-]+/g, '') || 'Group';
+  return `${EX_MODULES[exId].prefix}-${g}-${EX_AXES[axis].name}-${SLOT_NAME[slot]}`;
+}
+function gainChanges(axis, from, to) {
+  return AXIS_KEYS(axis).filter(k => Math.abs((from[k] ?? 0) - (to[k] ?? 0)) > 1e-12).map(k => ({ k, p: PNAME[k], from: from[k], to: to[k] }));
+}
+const changeText = ch => ch.map(c => `${c.p} ${fmtG(c.from)} → ${fmtG(c.to)}`).join(', ');
+function setupDiffers(run, st) {
+  return Math.abs(run.stepDeg - st.stepDeg) > 1e-9 || Object.keys(COURSE_VEHICLE).some(k => Math.abs((run.vehicle[k] ?? 0) - (st.vehicle[k] ?? 0)) > 1e-12);
+}
+
+// ---------- side panel ----------
+const xGainInputs = {};
+function renderGains() {
+  const st = ST(), ax = EX_AXES[st.axis];
+  $('xGainTitle').textContent = `${ax.name} gains`;
+  const box = $('xGains'); box.innerHTML = '';
+  for (const e of ax.edit) {
+    const d = document.createElement('div'); d.className = 'grow'; d.dataset.k = e.k;
+    d.innerHTML = `<div class="gl"><b>${e.p}</b><span>${e.loop}</span></div>
+      <div class="gv"><input type="range" min="${e.min}" max="${e.max}" step="${e.step}" aria-label="${e.p}">
+      <input type="number" id="xg-${e.k}" min="${e.min}" max="${e.max}" step="any" aria-label="${e.p} value"></div>
+      <div class="ghint">${e.hint}. Allowed ${fmtG(e.min)} to ${fmtG(e.max)}.</div>`;
+    const rng = d.querySelector('input[type=range]'), num = d.querySelector('input[type=number]');
+    const set = v => { if (!isFinite(v)) return; v = Math.min(Math.max(v, e.min), e.max); v = +v.toPrecision(4); st.gains[e.k] = v; num.value = fmtG(v); rng.value = v; saveState(); renderDiff(); };
+    rng.addEventListener('input', () => set(+rng.value));
+    num.addEventListener('change', () => set(+num.value));
+    xGainInputs[e.k] = { rng, num, row: d };
+    box.appendChild(d);
+  }
+  $('xFixed').innerHTML = 'Held fixed in this exercise: ' + ax.fixed.map(([k, p]) => `${p} <b>${fmtG(st.gains[k])}</b>`).join(' · ');
+  const sg = ax.suggest, e = ax.edit.find(x => x.k === sg.k);
+  $('xSuggest').innerHTML = `<span>Suggested comparison: <b>${e.p}</b> ${fmtG(COURSE_GAINS[sg.k])} → <b>${fmtG(sg.to)}</b></span><button class="btn small" id="xApply">Apply</button>`;
+  $('xApply').addEventListener('click', () => {
+    if (running) return;
+    const base = st.runs[st.axis + 'b'];
+    AXIS_KEYS(st.axis).forEach(k => st.gains[k] = base ? base.gains[k] : COURSE_GAINS[k]);
+    st.gains[sg.k] = sg.to; syncExGains(); saveState(); renderDiff();
+    setStatus(`Applied: ${e.p} set to ${fmtG(sg.to)}, other ${ax.name.toLowerCase()} gains at baseline. Run the comparison when ready.`);
+  });
+  syncExGains();
+}
+function syncExGains() {
+  const st = ST();
+  for (const k in xGainInputs) { if (!(k in st.gains)) continue; xGainInputs[k].num.value = fmtG(st.gains[k]); xGainInputs[k].rng.value = st.gains[k]; }
+  renderDiff();
+}
+function renderDiff() {
+  const st = ST(), base = st.runs[st.axis + 'b'], el = $('xDiff');
+  const ref = base ? base.gains : COURSE_GAINS;
+  const ch = gainChanges(st.axis, ref, st.gains);
+  for (const k in xGainInputs) if (xGainInputs[k].row.isConnected) xGainInputs[k].row.classList.toggle('changed', ch.some(c => c.k === k));
+  el.className = 'diffline';
+  if (!base) { el.textContent = ch.length ? `Differs from the course baseline: ${changeText(ch)}` : 'At the course baseline gains.'; if (ch.length) el.classList.add('warn'); }
+  else if (ch.length === 0) el.textContent = 'Same gains as the recorded baseline. Change one gain to make a comparison.';
+  else if (ch.length === 1) { el.textContent = `One gain changed from baseline: ${changeText(ch)}`; el.classList.add('ok'); }
+  else { el.textContent = `${ch.length} gains changed from baseline (${changeText(ch)}). Change only one.`; el.classList.add('warn'); }
+  updateButtons();
+}
+function renderCond() {
+  const st = ST(), ax = EX_AXES[st.axis];
+  const what = st.axis === 2 ? `${st.stepDeg}° heading step` : `${st.stepDeg}° ${ax.name.toLowerCase()} angle step`;
+  $('xCond').innerHTML = `<b>${what}</b> at ${EX_T_STEP.toFixed(2)} s, then a ${EX_WINDOW} s observation window, sampled at ${EX_HZ} Hz. Settling band ±${EX_BAND}% of the step.` +
+    (st.axis === 2 ? ' The yaw test commands a heading angle, not a yaw-stick turn rate.' : ' Altitude is held; horizontal position is not.');
+}
+function setStatus(msg, warn) { const el = $('xStatus'); el.textContent = msg || ''; el.className = 'status' + (warn ? ' warn' : ''); }
+function updateButtons() {
+  const st = ST(), busy = !!running, base = st.runs[st.axis + 'b'];
+  $('xRunB').disabled = busy; $('xRunC').disabled = busy || !base; $('xReset').disabled = busy;
+  $('xRunC').title = base ? '' : 'Record the baseline for this axis first';
+  document.querySelectorAll('#xAxis button, #xGains input, #xApply, #xSetup input, #xRestoreVeh, #xDlAll, #xDlSum, #xClear, #xGroup').forEach(b => b.disabled = busy);
+}
+function renderSetup() {
+  const st = ST(), box = $('xVeh'); box.innerHTML = '';
+  for (const k of Object.keys(COURSE_VEHICLE)) {
+    const [, name, unit] = VNAME[k] || [k, k, ''];
+    const d = document.createElement('div'); d.className = 'field';
+    d.innerHTML = `<label for="xv-${k}">${name}<i>${unit}</i></label><input type="number" id="xv-${k}" step="any" min="0">`;
+    const inp = d.querySelector('input'); inp.value = fmtG(st.vehicle[k]);
+    inp.addEventListener('change', () => {
+      const v = +inp.value; if (!isFinite(v) || v < 0) { inp.value = fmtG(st.vehicle[k]); return; }
+      st.vehicle[k] = v; XS().V = { ...st.vehicle }; if (k === 'arm') buildDrone(); saveState(); renderSetupWarn();
+    });
+    box.appendChild(d);
+  }
+  $('xStep').value = st.stepDeg;
+  const rows = [0, 1, 2].map(a => {
+    const ks = AXIS_KEYS(a);
+    return `<tr><td>${EX_AXES[a].name}</td>${ks.map(k => `<td>${fmtG(COURSE_GAINS[k])}</td>`).join('')}</tr>`;
+  }).join('');
+  $('xRef').innerHTML = `Course baseline gains (angle P, rate P, rate I, rate D). PX4’s stock values are 6.5, 0.15, 0.2, 0.003 for roll and pitch and 2.8, 0.2, 0.1, 0 for yaw.
+    <table><tr><th></th><th>Angle P</th><th>Rate P</th><th>Rate I</th><th>Rate D</th></tr>${rows}</table><span id="xSetupWarn"></span>`;
+  renderSetupWarn();
+}
+function renderSetupWarn() {
+  const st = ST(), el = $('xSetupWarn'); if (!el) return;
+  const diff = Object.keys(COURSE_VEHICLE).filter(k => Math.abs(st.vehicle[k] - COURSE_VEHICLE[k]) > 1e-12);
+  el.innerHTML = diff.length || st.stepDeg !== 10 ? `<br><b style="color:var(--warn)">Setup differs from the course default (${[...diff.map(k => VNAME[k][1].toLowerCase()), ...(st.stepDeg !== 10 ? ['step size'] : [])].join(', ')}).</b>` : '';
+}
+$('xStep').addEventListener('change', () => {
+  const st = ST(); let v = Math.round(+$('xStep').value); if (!isFinite(v) || v < 1) v = 1; if (v > 30) v = 30;
+  st.stepDeg = v; $('xStep').value = v; saveState(); renderCond(); renderSetupWarn(); exDirty = true;
+});
+$('xRestoreVeh').addEventListener('click', () => {
+  const st = ST(); st.vehicle = { ...COURSE_VEHICLE }; st.stepDeg = 10; XS().V = { ...st.vehicle }; buildDrone(); saveState(); renderSetup(); renderCond(); exDirty = true;
+});
+$('xGroup').addEventListener('input', () => { ST().group = $('xGroup').value; saveState(); renderRecord(); });
+document.querySelectorAll('#xAxis button').forEach(b => b.addEventListener('click', () => selectAxis(+b.dataset.v)));
+document.querySelectorAll('#xZoom button').forEach(b => b.addEventListener('click', () => { zoomMode = b.dataset.v; setPressed($('xZoom'), zoomMode); exDirty = true; }));
+function selectAxis(a) {
+  if (running) return;
+  const st = ST(); st.axis = a; saveState();
+  setPressed($('xAxis'), a); renderGains(); renderCond(); renderResults(); renderRecord(); exDirty = true;
+  const nm = EX_AXES[a].name;
+  $('xPlotTitle').textContent = a === 2 ? 'Heading change (°)' : `${nm} angle (°)`;
+  $('xRateTitle').textContent = `${nm} rate (°/s)`;
+  $('xResTitle').textContent = `${nm} results`;
+}
+
+// ---------- runs ----------
+function startRun(slot) {
+  const st = ST(), sim = XS();
+  if (running) return;
+  if (slot === 'c' && !st.runs[st.axis + 'b']) { setStatus('Record the baseline for this axis first.', true); return; }
+  if (slot === 'c') {
+    const ch = gainChanges(st.axis, st.runs[st.axis + 'b'].gains, st.gains);
+    if (ch.length === 0) { setStatus('No gain differs from the baseline. Change one gain, then run the comparison.', true); return; }
+  }
+  sim.V = { ...st.vehicle }; sim.G = { ...st.gains };
+  sim.startExercise(st.axis, st.stepDeg); sim.setFilterCutoffs();
+  running = { slot, axis: st.axis, id: exId };
+  trail.length = 0; cam.dist = defaultDist();
+  setStatus(`Recording the ${EX_AXES[st.axis].name.toLowerCase()} ${SLOT_NAME[slot].toLowerCase()}…`);
+  updateButtons(); exDirty = true;
+}
+function finishRun() {
+  const st = exState[running.id], sim = exSims[running.id], ex = sim.ex, { slot, axis } = running;
+  const base = st.runs[axis + 'b'];
+  const run = {
+    slot, axis, label: runLabel(st, axis, slot), gains: { ...ex.gains }, vehicle: { ...ex.vehicle }, stepDeg: ex.A,
+    tStep: ex.tStep, window: +(ex.tEnd - ex.tStep).toFixed(2), hz: EX_HZ, seed: ex.seed, rows: ex.rows,
+    metrics: ex.metrics, status: ex.unstable ? 'unstable' : 'complete', stoppedAt: ex.stoppedAt ?? null,
+    recorded: new Date().toISOString(),
+    change: slot === 'c' && base ? gainChanges(axis, base.gains, ex.gains) : []
+  };
+  st.runs[axis + slot] = run;
+  if (slot === 'b' && st.runs[axis + 'c']) {
+    const c = st.runs[axis + 'c']; c.change = gainChanges(axis, run.gains, c.gains);
+  }
+  running = null; sim.ex = null; saveState();
+  const nm = EX_AXES[axis].name;
+  if (run.status === 'unstable') setStatus(`The ${nm.toLowerCase()} ${SLOT_NAME[slot].toLowerCase()} went unstable and was stopped at ${run.stoppedAt.toFixed(2)} s. It is recorded as an incomplete run.`, true);
+  else setStatus(`${nm} ${SLOT_NAME[slot].toLowerCase()} recorded: overshoot ${run.metrics.overshoot.toFixed(1)}%, settling ${settleText(run)}.` + (slot === 'b' ? ' Press Reset, change one gain, then run the comparison.' : ''));
+  updateButtons(); renderDiff(); renderResults(); renderRecord(); exDirty = true;
+}
+$('xRunB').addEventListener('click', () => startRun('b'));
+$('xRunC').addEventListener('click', () => startRun('c'));
+$('xReset').addEventListener('click', () => {
+  if (running) return;
+  const st = ST(), base = st.runs[st.axis + 'b'];
+  AXIS_KEYS(st.axis).forEach(k => st.gains[k] = base ? base.gains[k] : COURSE_GAINS[k]);
+  const sim = XS(); sim.V = { ...st.vehicle }; sim.G = { ...st.gains }; sim.reset(); sim.setFilterCutoffs();
+  trail.length = 0; syncExGains(); saveState(); exDirty = true;
+  setStatus(base ? `${EX_AXES[st.axis].name} gains restored to the recorded baseline and the drone is back at level hover.` : `${EX_AXES[st.axis].name} gains restored to the course baseline and the drone is back at level hover.`);
+});
+
+// ---------- results + record ----------
+function renderResults() {
+  const st = ST(), a = st.axis, b = st.runs[a + 'b'], c = st.runs[a + 'c'];
+  const ed = EX_AXES[a].edit;
+  const cell = (run, f) => run ? f(run) : '—';
+  const m = (run, f) => run && run.status === 'complete' ? f(run.metrics) : (run ? '—' : '—');
+  const rows = [
+    ['Run', r => r.label],
+    ...ed.map(e => [e.p, r => fmtG(r.gains[e.k])]),
+    ['Peak angle', r => r.status === 'complete' ? `${r.metrics.peakDeg.toFixed(2)}°` : '—'],
+    ['Overshoot', r => r.status === 'complete' ? `${r.metrics.overshoot.toFixed(1)}%` : '—'],
+    ['Settling time', r => settleText(r)],
+    ['Value at end of window', r => r.status === 'complete' ? `${r.metrics.finalDeg.toFixed(2)}°` : '—']
+  ];
+  $('xMetrics').innerHTML = `<thead><tr><th></th><th><span class="sw" style="--c:var(--base)"></span>Baseline</th><th><span class="sw" style="--c:var(--cmp)"></span>Comparison</th></tr></thead><tbody>` +
+    rows.map(([name, f]) => `<tr><td>${name}</td><td class="${b ? '' : 'na'}">${cell(b, f)}</td><td class="${c ? '' : 'na'}">${cell(c, f)}</td></tr>`).join('') + '</tbody>';
+  const note = $('xNote'); note.className = 'note';
+  if (!b) note.textContent = 'No baseline yet for this axis. Run the baseline first.';
+  else if (!c) note.textContent = 'Baseline recorded. Press Reset, change one gain, then run the comparison.';
+  else {
+    const ch = c.change || [], warn = [];
+    if (ch.length !== 1) warn.push(ch.length === 0 ? 'The comparison uses the same gains as the baseline.' : `The comparison changes ${ch.length} gains (${changeText(ch)}); the exercise asks for one.`);
+    if (Math.abs(b.stepDeg - c.stepDeg) > 1e-9 || Object.keys(COURSE_VEHICLE).some(k => b.vehicle[k] !== c.vehicle[k])) warn.push('The step size or vehicle setup differs between the two runs, so they are not a matched pair.');
+    if (warn.length) { note.textContent = warn.join(' '); note.className = 'note warn'; }
+    else note.textContent = `Matched pair: same ${b.stepDeg}° step, start state and ${b.window} s window. Only change: ${changeText(ch)}.`;
+  }
+}
+function renderRecord() {
+  const st = ST();
+  const cell = (a, slot) => {
+    const r = st.runs[a + slot];
+    if (!r) return `<td class="na">—</td>`;
+    const sum = r.status === 'unstable' ? `<span class="bad">Unstable, stopped at ${r.stoppedAt.toFixed(2)} s</span>` :
+      `OS ${r.metrics.overshoot.toFixed(1)}% · ${r.metrics.settled ? 'settles ' + fmtS(r.metrics.settleTime) : 'not settled'}`;
+    const ch = slot === 'c' && r.change && r.change.length ? `<small>${changeText(r.change)}</small>` : `<small>${EX_AXES[a].edit.map(e => `${e.p} ${fmtG(r.gains[e.k])}`).join(', ')}</small>`;
+    return `<td><div class="cell"><span>${sum}</span>${ch}<button class="lnk" data-dl="${a}${slot}">Download CSV</button></div></td>`;
+  };
+  $('xRecord').innerHTML = `<thead><tr><th>Axis</th><th>Baseline</th><th>Comparison</th></tr></thead><tbody>` +
+    [0, 1, 2].map(a => `<tr class="${a === st.axis ? 'cur' : ''}"><td>${EX_AXES[a].name}</td>${cell(a, 'b')}${cell(a, 'c')}</tr>`).join('') + '</tbody>';
+  $('xRecord').querySelectorAll('[data-dl]').forEach(btn => btn.addEventListener('click', () => {
+    const r = st.runs[btn.dataset.dl]; if (r) saveFile(`${r.label}.csv`, runCsv(r, st));
+  }));
+  const n = Object.keys(st.runs).length;
+  $('xDlNote').textContent = `${n} of 6 runs recorded.` + (dlNs === null && window.claude ? ' Downloads are not available in this view, so the buttons copy the CSV text instead.' : '');
+  clearArmed = false; $('xClear').textContent = 'Clear record';
+}
+
+// ---------- CSV ----------
+const csvq = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function gainList(run) { return AXIS_KEYS(run.axis).map(k => `${PNAME[k]}=${fmtG(run.gains[k])}`).join('; '); }
+function vehList(run) { return Object.keys(COURSE_VEHICLE).map(k => `${VNAME[k][0]}=${fmtG(run.vehicle[k])}`).join('; '); }
+function runCsv(run, st) {
+  const m = run.metrics, A = run.stepDeg, band = Math.abs(A) * EX_BAND / 100;
+  const meta = [
+    ['source', 'Cascade PID bench teaching model (not PX4 SITL)'], ['sim_version', SIM_VERSION], ['module', EX_MODULES[exId].title],
+    ['group', st.group || ''], ['run_label', run.label], ['axis', EX_AXES[run.axis].name], ['condition', SLOT_NAME[run.slot].toLowerCase()],
+    ['signal', run.axis === 2 ? 'heading change in degrees; body rate in deg/s' : 'angle in degrees; body rate in deg/s'],
+    ['step_deg', A], ['step_time_s', run.tStep.toFixed(2)], ['window_s', `${run.window} (after the step)`], ['sample_rate_hz', run.hz],
+    ['settling_band_deg', `${(A - band).toFixed(2)} to ${(A + band).toFixed(2)} (plus or minus ${EX_BAND}% of the step)`],
+    ['status', run.status === 'unstable' ? `unstable, stopped at ${run.stoppedAt.toFixed(2)} s` : 'complete'],
+    ['overshoot_pct', m ? m.overshoot.toFixed(1) : ''], ['settling_time_s', m && m.settled ? m.settleTime.toFixed(2) : (m ? `not settled within the ${run.window} s window` : '')],
+    ['peak_deg', m ? m.peakDeg.toFixed(3) : ''], ['end_of_window_deg', m ? m.finalDeg.toFixed(3) : ''],
+    ['gain_change', run.change && run.change.length ? changeText(run.change).replace(/→/g, '->') : (run.slot === 'b' ? 'baseline' : 'none')],
+    ['gains', gainList(run)], ['vehicle', vehList(run)], ['start_state', `level hover at ${EX_ALT} m; altitude held; horizontal position not held`],
+    ['noise_seed', run.seed], ['recorded_at', run.recorded]
+  ];
+  const head = meta.map(([k, v]) => `# ${k},${csvq(v)}`).join('\n');
+  const body = run.rows.map(r => `${r[0].toFixed(2)},${r[1]},${r[2].toFixed(3)},${r[3].toFixed(3)},${r[4].toFixed(3)}`).join('\n');
+  return `${head}\ntime_s,command_deg,response_deg,rate_setpoint_dps,rate_dps\n${body}\n`;
+}
+function allCsv(st) {
+  const out = ['group,run_label,axis,condition,status,gain_change,time_s,command_deg,response_deg,rate_setpoint_dps,rate_dps'];
+  for (const key of ['0b', '0c', '1b', '1c', '2b', '2c']) {
+    const r = st.runs[key]; if (!r) continue;
+    const pre = [st.group || '', r.label, EX_AXES[r.axis].name, SLOT_NAME[r.slot].toLowerCase(), r.status,
+      r.change && r.change.length ? changeText(r.change).replace(/→/g, '->') : (r.slot === 'b' ? 'baseline' : 'none')].map(csvq).join(',');
+    for (const row of r.rows) out.push(`${pre},${row[0].toFixed(2)},${row[1]},${row[2].toFixed(3)},${row[3].toFixed(3)},${row[4].toFixed(3)}`);
+  }
+  return out.join('\n') + '\n';
+}
+function summaryCsv(st) {
+  const out = ['group,run_label,axis,condition,status,step_deg,changed_gain,from,to,overshoot_pct,settling_time_s,settled,peak_deg,end_of_window_deg,angle_P,rate_P,rate_I,rate_D,stopped_at_s,recorded_at'];
+  for (const key of ['0b', '0c', '1b', '1c', '2b', '2c']) {
+    const r = st.runs[key]; if (!r) continue;
+    const ks = AXIS_KEYS(r.axis), m = r.metrics, ch = r.change && r.change.length === 1 ? r.change[0] : null;
+    out.push([st.group || '', r.label, EX_AXES[r.axis].name, SLOT_NAME[r.slot].toLowerCase(), r.status, r.stepDeg,
+      ch ? ch.p : (r.change && r.change.length > 1 ? changeText(r.change).replace(/→/g, '->') : ''), ch ? fmtG(ch.from) : '', ch ? fmtG(ch.to) : '',
+      m ? m.overshoot.toFixed(1) : '', m && m.settled ? m.settleTime.toFixed(2) : '', m ? (m.settled ? 'yes' : 'no') : '',
+      m ? m.peakDeg.toFixed(3) : '', m ? m.finalDeg.toFixed(3) : '', ...ks.map(k => fmtG(r.gains[k])), r.stoppedAt != null ? r.stoppedAt.toFixed(2) : '', r.recorded].map(csvq).join(','));
+  }
+  return out.join('\n') + '\n';
+}
+let dlNs;   // undefined: not known yet; null: not available in this view
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('downloads').then(ns => { dlNs = ns; if (mode !== 'general') renderRecord(); }).catch(() => { dlNs = null; });
+}
+function copyText(text, what) {
+  const done = () => setDlNote(`${what} copied. Paste it into a spreadsheet or a .csv file.`);
+  try { navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, what)); } catch (e) { fallbackCopy(text, what); }
+}
+function fallbackCopy(text, what) {
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove();
+  setDlNote(ok ? `${what} copied. Paste it into a spreadsheet or a .csv file.` : 'Copying was blocked in this view. Open the page in its own tab to export.');
+}
+function setDlNote(t) { $('xDlNote').textContent = t; }
+async function saveFile(filename, text) {
+  if (dlNs) {
+    try { await dlNs.save({ filename, data: text }); setDlNote(`Saved ${filename}.`); }
+    catch (e) {
+      const code = e && e.code;
+      if (code === 'declined') setDlNote('Download cancelled.');
+      else if (code === 'rate_limited') setDlNote('Another download is waiting for confirmation. Try again in a moment.');
+      else { dlNs = null; copyText(text, filename); }
+    }
+    return;
+  }
+  if (!window.claude) {   // page saved and opened as a local file: a normal browser download works
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = filename;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    setDlNote(`Saved ${filename}.`); return;
+  }
+  copyText(text, filename);
+}
+const fileBase = () => `${EX_MODULES[exId].prefix}-${((ST().group || '').trim().replace(/[^A-Za-z0-9_-]+/g, '') || 'Group')}`;
+$('xDlAll').addEventListener('click', () => { const st = ST(); if (!Object.keys(st.runs).length) return setDlNote('No runs recorded yet.'); saveFile(`${fileBase()}-all-runs.csv`, allCsv(st)); });
+$('xDlSum').addEventListener('click', () => { const st = ST(); if (!Object.keys(st.runs).length) return setDlNote('No runs recorded yet.'); saveFile(`${fileBase()}-summary.csv`, summaryCsv(st)); });
+$('xCopySum').addEventListener('click', () => { const st = ST(); if (!Object.keys(st.runs).length) return setDlNote('No runs recorded yet.'); copyText(summaryCsv(st), 'Summary'); });
+let clearArmed = false;
+$('xClear').addEventListener('click', () => {
+  if (!clearArmed) { clearArmed = true; $('xClear').textContent = 'Click again to clear all 6 slots'; setTimeout(() => { if (clearArmed) { clearArmed = false; $('xClear').textContent = 'Clear record'; } }, 4000); return; }
+  const st = ST(); st.runs = {}; saveState(); renderRecord(); renderResults(); renderDiff(); exDirty = true; setDlNote('Record cleared.');
+});
+
+// ---------- plots ----------
+function exRuns() {
+  const st = ST(), a = st.axis, list = [];
+  for (const slot of ['b', 'c']) {
+    if (running && running.axis === a && running.slot === slot) {
+      const ex = XS().ex; if (ex) list.push({ slot, rows: ex.rows, live: true, stepDeg: ex.A, metrics: null });
+    } else if (st.runs[a + slot]) { const r = st.runs[a + slot]; list.push({ slot, rows: r.rows, live: false, stepDeg: r.stepDeg, metrics: r.metrics, status: r.status }); }
+  }
+  return list;
+}
+function xRange(list) {
+  if (zoomMode === 'full') return [0, EX_T_STEP + EX_WINDOW];
+  let end = 2.0;
+  for (const r of list) {
+    if (r.live) { const t = r.rows.length ? r.rows[r.rows.length - 1][0] : 0; end = Math.max(end, Math.min(t, 3)); }
+    else if (r.status === 'unstable') end = Math.max(end, r.rows.length ? r.rows[r.rows.length - 1][0] : 2);
+    else if (r.metrics && r.metrics.settled) end = Math.max(end, EX_T_STEP + 2.5 * Math.max(r.metrics.settleTime, 0.2));
+    else end = EX_T_STEP + EX_WINDOW;
+  }
+  return [0.5, Math.min(end, EX_T_STEP + EX_WINDOW)];
+}
+function drawExPlot(cv, kind) {
+  const ctx = cv.getContext('2d'), [W, H] = fitCanvas(cv, ctx);
+  ctx.clearRect(0, 0, W, H);
+  const L = 44, R = 10, T = 8, B = 20, pw = W - L - R, ph = H - T - B; if (pw < 40 || ph < 30) return;
+  const st = ST(), list = exRuns(), A = list.length ? list[list.length - 1].stepDeg : st.stepDeg;
+  const [x0, x1] = xRange(list);
+  const iy = kind === 'angle' ? 2 : 4, isp = kind === 'angle' ? 1 : 3;
+  let lo = 0, hi = 0;
+  if (kind === 'angle') { lo = Math.min(0, A) - Math.abs(A) * 0.1; hi = Math.max(0, A) + Math.abs(A) * 0.25; }
+  for (const r of list) for (const row of r.rows) if (row[0] >= x0 && row[0] <= x1) {
+    for (const v of kind === 'angle' ? [row[iy]] : [row[iy], row[isp]]) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  }
+  if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const X = t => L + (t - x0) / (x1 - x0) * pw, Y = v => T + (1 - (v - lo) / (hi - lo)) * ph;
+  ctx.font = '11px Inter, system-ui, sans-serif'; ctx.lineWidth = 1;
+  const yt = niceTicks(lo, hi, kind === 'angle' ? 5 : 3);
+  ctx.strokeStyle = col.rule; ctx.fillStyle = col.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (const v of yt.out) { const y = Math.round(Y(v)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.fillText(tickLabel(v, yt.step), L - 5, y); }
+  const xt = niceTicks(x0, x1, Math.max(3, Math.min(8, Math.floor(pw / 70))));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (const t of xt.out) { const x = X(t); if (x < L - 1 || x > L + pw + 1) continue; ctx.fillText(`${tickLabel(t, xt.step)} s`, Math.min(Math.max(x, L + 12), L + pw - 12), T + ph + 4); }
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  if (kind === 'angle') {
+    const band = Math.abs(A) * EX_BAND / 100;
+    ctx.fillStyle = col.band; ctx.fillRect(X(EX_T_STEP), Y(A + band), X(x1) - X(EX_T_STEP), Y(A - band) - Y(A + band));
+    // command
+    ctx.strokeStyle = col.ink; ctx.globalAlpha = 0.75; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.moveTo(X(x0), Y(0)); ctx.lineTo(X(EX_T_STEP), Y(0)); ctx.lineTo(X(EX_T_STEP), Y(A)); ctx.lineTo(X(x1), Y(A)); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  for (const r of list) {
+    const c = r.slot === 'b' ? col.base : col.cmp;
+    if (kind === 'rate') {
+      ctx.strokeStyle = c; ctx.globalAlpha = 0.7; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2; line(ctx, r.rows, isp, X, Y, x0, x1); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = c; ctx.lineWidth = r.live ? 2.4 : 2; line(ctx, r.rows, iy, X, Y, x0, x1);
+    if (kind === 'angle' && r.metrics && r.status !== 'unstable') {
+      const m = r.metrics;
+      if (m.overshoot > 0.5 && m.tPeak != null) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(m.tPeak), Y(m.peakDeg), 3.5, 0, Math.PI * 2); ctx.fill(); }
+      if (m.settled) {
+        const x = Math.round(X(m.settleAt)) + 0.5; ctx.strokeStyle = c; ctx.setLineDash([2, 3]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+  }
+  ctx.restore();
+  if (kind === 'angle' && !list.length) {
+    ctx.fillStyle = col.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '13px Inter, system-ui, sans-serif';
+    ctx.fillText(`Run the baseline to record the ${EX_AXES[st.axis].name.toLowerCase()} response here.`, L + pw / 2, T + ph * 0.72);
+  }
+}
+function line(ctx, rows, idx, X, Y, x0, x1) {
+  ctx.beginPath(); let pen = false;
+  for (const row of rows) { if (row[0] < x0 - 0.02 || row[0] > x1 + 0.02) { pen = false; continue; } const x = X(row[0]), y = Y(row[idx]); if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y); }
+  ctx.stroke();
+}
+function renderLegend() {
+  $('xLegend').innerHTML = `<span class="dash" style="--c: var(--ink)">Command</span><span style="--c: var(--base)">Baseline</span><span style="--c: var(--cmp)">Comparison</span><span class="band">±${EX_BAND}% settling band</span><span style="--c: var(--muted)" class="dash">Dotted line: settling time</span>`;
+}
+let xHudTick = 0;
+function exHud() {
+  if (++xHudTick % 6) return;
+  const s = XS(), e = eulerFromQ(s.q).map(x => x / DEG), ex = s.ex;
+  const t = ex && !ex.done ? (ex.rows.length ? ex.rows[ex.rows.length - 1][0] : 0) : null;
+  $('xHud').innerHTML = `<span>Run time</span><b>${t == null ? '—' : t.toFixed(2) + ' s'}</b><span>Roll</span><b>${e[0].toFixed(1)}°</b><span>Pitch</span><b>${e[1].toFixed(1)}°</b><span>Heading</span><b>${e[2].toFixed(1)}°</b>` +
+    `<span>Altitude</span><b>${(-s.p[2]).toFixed(1)} m</b><span>Drift from start</span><b>${Math.hypot(s.p[0], s.p[1]).toFixed(1)} m</b>`;
+  $('xProg').style.width = t == null ? '0%' : `${Math.min(100, t / (EX_T_STEP + EX_WINDOW) * 100)}%`;
+}
+function exDraw() {
+  if (running || exDirty) { drawExPlot($('xPlot'), 'angle'); drawExPlot($('xRate'), 'rate'); exDirty = false; }
+  exHud();
+}
+function renderEx() {
+  const st = ST(), M = EX_MODULES[exId];
+  $('xTitle').textContent = M.title; $('xBlurb').textContent = M.blurb; $('xGroup').value = st.group || '';
+  setPressed($('xZoom'), zoomMode); renderLegend(); renderSetup(); selectAxis(st.axis); setStatus('');
+}
+window.addEventListener('resize', () => { exDirty = true; });
+
+// ================= module router + main loop =================
+let mode = null;
+const MOD_IDS = ['meeting3', 'homework1', 'general'];
+function setMode(m) {
+  if (!MOD_IDS.includes(m)) m = 'meeting3';
+  if (m === mode) return;
+  if (running) { finishRunAbort(); }
+  mode = m;
+  document.querySelectorAll('.modules a').forEach(a => { if (a.dataset.mod === m) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('mod-general').hidden = m !== 'general';
+  $('mod-ex').hidden = m === 'general';
+  if (m === 'general') { activeSim = gsim; $('view').prepend(renderer.domElement); $('view').appendChild(viewCtl); }
+  else { exId = m; ensureEx(m); activeSim = XS(); $('xView').prepend(renderer.domElement); $('xView').appendChild(viewCtl); renderEx(); }
+  trail.length = 0; buildDrone(); cam.dist = defaultDist(); cam.target.copy(ned3(activeSim.p));
+  document.title = 'Cascade PID bench';
+}
+function finishRunAbort() {
+  // leaving a module mid-run discards the partial run
+  const s = exSims[running.id]; if (s) { s.ex = null; s.reset(); }
+  running = null; updateButtons();
+}
+window.addEventListener('hashchange', () => setMode((location.hash || '').slice(1)));
+
+let last = performance.now(), accT = 0;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  if (mode === 'general') {
+    if (!paused && !gsim.crashed) {
+      accT += dt * speed; const n = Math.floor(accT / DT); accT -= n * DT;
+      const wasTest = !!gsim.test;
+      gsim.step(n);
+      if (wasTest && !gsim.test) metricsDirty = true;
+      if ($('autoRep').checked && !gsim.test && gsim.t - gsim.lastTestEnd > GAP[testType]) runTest();
+    }
+    CHARTS.forEach(drawStrip);
+    drawStep(); updateMetrics(); updateChain(); updateHud();
+  } else if (mode) {
+    const s = XS();
+    accT += dt; const n = Math.floor(accT / DT); accT -= n * DT;
+    s.step(n);
+    if (running && s.ex && s.ex.done) finishRun();
+    exDraw();
+  }
+  updateScene();
+  requestAnimationFrame(frame);
+}
+
+buildGains(); buildVehicle(); buildCharts(); buildAxisButtons(); syncAll(); applySceneColors();
+setMode((location.hash || '').slice(1) || 'meeting3');
+requestAnimationFrame(frame);
+
+})();
+
+</script>
+
+</body></html>

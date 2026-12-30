@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- Module 2: the PM (smoke particle) sensor, a 50 g box on top of the drone.
+     plugins/cameras/Attach.cc fixes it to the drone; plugins/pm_sensor makes its readings. -->
+<sdf version="1.9">
+  <model name="module2_pm_sensor">
+    <link name="link">
+      <inertial>
+        <mass>0.05</mass>
+        <inertia><ixx>3e-5</ixx><iyy>3e-5</iyy><izz>4e-5</izz></inertia>
+      </inertial>
+      <visual name="box">
+        <geometry><box><size>0.09 0.06 0.04</size></box></geometry>
+        <material><diffuse>0.95 0.45 0.05 1</diffuse><ambient>0.95 0.45 0.05 1</ambient></material>
+      </visual>
+      <visual name="inlet">
+        <pose>0.03 0 0.035 0 0 0</pose>
+        <geometry><cylinder><radius>0.008</radius><length>0.03</length></cylinder></geometry>
+        <material><diffuse>0.1 0.1 0.1 1</diffuse><ambient>0.1 0.1 0.1 1</ambient></material>
+      </visual>
+      <!-- so it rests on the ground when there is no drone -->
+      <collision name="box"><geometry><box><size>0.09 0.06 0.04</size></box></geometry></collision>
+    </link>
+  </model>
+</sdf>

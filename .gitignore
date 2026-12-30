@@ -1,0 +1,53 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+.vscode/
+.idea/
+
+# Office / LibreOffice lock and temp files (created while a deck or workbook is open)
+~$*
+.~lock.*#
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Secrets
+.env
+.env.*
+
+# Python (Module 2 logging / stitching scripts)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Course website build output (site/build.sh writes _site/)
+/_site/
+
+# PX4 / Gazebo / ROS 2 build and run output
+build/
+install/
+log/
+*.ulg
+
+# Slide decks (Jiarong's materials; kept locally, not in the repo), every module
+module*/slides/
+*.pptx
+*.ppt
+*.key
+*.pptx.pdf
+*[Ss]lides*.pdf
+
+# Course material: stays on this computer. This repository is public.
+/module1/
+/notes/
+/CLAUDE.md
+/module2/planning.md
+/module2/sim/drones/cad/
+*.pdf
+*.docx
+*.xlsx

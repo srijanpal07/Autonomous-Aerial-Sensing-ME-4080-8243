@@ -1,0 +1,36 @@
+{
+  "_about": "The class quad with all its numbers. Make this drone:  ./module2 build_drone --finished",
+  "_status": "measured = by us; datasheet = from the maker or the CAD; estimate = still to be checked",
+  "name": "Class quad, 325 mm, 7 inch",
+
+  "mass_kg":               {"value": 1.493,   "status": "measured",  "from": "scale: 948 g without battery + 545 g battery; with propellers and propeller guards, without Jetson, camera and gimbal"},
+  "inertia_roll_kgm2":     {"value": 0.011,   "status": "estimate",  "from": "CAD model and the masses of the parts (tools/read_cad.py)"},
+  "inertia_pitch_kgm2":    {"value": 0.0134,  "status": "estimate",  "from": "CAD model and the masses of the parts"},
+  "inertia_yaw_kgm2":      {"value": 0.0167,  "status": "estimate",  "from": "CAD model and the masses of the parts"},
+
+  "motor_forward_m":       {"value": 0.115,   "status": "datasheet", "from": "CAD: centre of the drone to a motor, along the nose"},
+  "motor_sideways_m":      {"value": 0.115,   "status": "datasheet", "from": "CAD: centre of the drone to a motor, to the side; 325 mm diagonal"},
+  "motor_height_m":        {"value": -0.066,  "status": "estimate",  "from": "CAD: propellers above the centre of mass; minus = below it"},
+  "propeller_diameter_m":  {"value": 0.178,   "status": "datasheet", "from": "Gemfan 7035: 7 inch, 3 blades; only for the look"},
+
+  "motor_max_thrust_n":    {"value": 18.5,    "status": "estimate",  "from": "one motor at full throttle; the maker measured 20.2 N with the Gemfan 7040, ours has less pitch"},
+  "motor_max_speed_rad_s": {"value": 2900,    "status": "estimate",  "from": "from 1300 KV, voltage, current and resistance in the maker's test"},
+  "moment_constant_m":     {"value": 0.012,   "status": "estimate",  "from": "yaw torque (Nm) = this x thrust (N); from the electrical power in the maker's test"},
+  "motor_spin_up_s":       {"value": 0.0125,  "status": "estimate",  "from": "as the x500, not known for our motor"},
+  "motor_spin_down_s":     {"value": 0.025,   "status": "estimate",  "from": "as the x500, not known for our motor"},
+
+  "rate_gain_p":           {"value": 0.1,     "status": "estimate",  "from": "found by flying it in the simulation; the real drone needs its own tuning"},
+  "rate_gain_i":           {"value": 0.2,     "status": "estimate",  "from": "PX4's normal value"},
+  "rate_gain_d":           {"value": 0.002,   "status": "estimate",  "from": "found by flying it in the simulation"},
+
+  "_places": "metres from the centre of mass: forward, left, up",
+  "gimbal_place":    {"forward_left_up_m": [0, 0, -0.045],     "from": "under the frame; the camera hangs 0.2 m lower"},
+  "pm_sensor_place": {"forward_left_up_m": [0.018, 0, 0.094],  "from": "on top of the battery"},
+  "landing_gear_m":  {"value": 0.28, "status": "estimate", "from": "centre of mass above the ground. The real drone stands on its propeller guards (0.09); the camera needs more room, so the simulated one has longer legs. They weigh nothing"},
+
+  "_look": "3D model from the CAD (tools/read_cad.py). It does not change how the drone flies",
+  "body_mesh":      {"file": "model://class_quad/meshes/body.obj", "move_up_m": -0.041},
+  "body_solid":     {"size_m": [0.43, 0.43, 0.05], "up_m": -0.065},
+  "legs":           {"sideways_m": 0.195, "top_up_m": -0.088},
+  "propeller_mesh": {"ccw": "model://class_quad/meshes/prop_ccw.obj", "cw": "model://class_quad/meshes/prop_cw.obj", "diameter_at_scale_1_m": 0.179}
+}
