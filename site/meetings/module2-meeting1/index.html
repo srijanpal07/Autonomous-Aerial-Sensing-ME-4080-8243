@@ -277,7 +277,7 @@ gz sim worlds/saved/G2/my_scene.sdf</pre></div>
   <p><b>Do you have to type all of them again?</b> In the same terminal, <code>cd</code> is not needed again. <code>GZ_SIM_RESOURCE_PATH</code> is, because PX4's folder is new in it. For practice, we run them all.</p>
   <ol class="steps">
     <li>Open the <span class="ui">Resource Spawner</span> (⋮). Under <span class="ui">Local resources</span> there are now two folders. Click the second one, <code>…/PX4-Autopilot/…</code>.</li>
-    <li>Search for <code>x500_gimbal</code>, click it, then click on the launch pad. <span class="ui">Pose</span>: 0, 0, 0.3.</li>
+    <li>Search for <code>x500_gimbal</code>, click it, then click on the launch pad. <span class="ui">Pose</span>: 0, 0, 0.3. Do not leave Z at 0: the drone is then stuck in the launch pad and cannot take off.</li>
     <li><b>Press ▶.</b> The drone drops onto the pad, and Z then shows about 0.09. PX4 runs on Gazebo's clock and waits as long as the world is paused.
       <details class="more"><summary>The drone does not move?</summary><div>
     <ul>
@@ -447,8 +447,9 @@ PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=empty PX4_GZ_MODEL_NAME=x500_gimbal \
     <li><a href="#fly-qgc">With QGroundControl</a></li>
     <li><a href="#fly-script">With a script</a></li>
   </ol>
-  <details class="more"><summary>"Not Ready" or the drone flies home by itself</summary><div>
+  <details class="more"><summary>"Not Ready", no takeoff, or the drone flies home by itself</summary><div>
     <ul>
+      <li><b>Motors at full throttle, but no takeoff:</b> the drone was saved too low and is stuck in the launch pad. Stop with <span class="ui">Ctrl+C</span>, open the scene as in step 6, set the drone to 0, 0, 0.3, press ▶ and save again.</li>
       <li>Click "Not Ready" in the top bar to see the reason. Right after start, wait up to a minute for GPS and sensors to settle.</li>
       <li>Keep QGroundControl open. If no ground station is connected for about 10 s, PX4 returns the drone home and lands (the same safety rule as on the real drone).</li>
     </ul>
