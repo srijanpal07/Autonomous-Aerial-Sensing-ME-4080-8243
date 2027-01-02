@@ -129,6 +129,8 @@ run_px4() {
   export PX4_PARAM_MPC_XY_CRUISE=8       # m/s, speed of missions and of the return (5)
   export PX4_PARAM_MPC_Z_V_AUTO_DN=3 PX4_PARAM_MPC_Z_VEL_MAX_DN=3    # m/s, way down (1.5)
   export PX4_PARAM_RTL_RETURN_ALT=30     # m, height of the return; the trees are 17.5 m (60)
+  export PX4_PARAM_MPC_JERK_MAX=30 PX4_PARAM_MPC_XY_MAN_EXPO=0.3    # transmitter: the drone answers the sticks
+  export PX4_PARAM_MPC_Z_MAN_EXPO=0.3 PX4_PARAM_MPC_YAW_EXPO=0.3    # sooner, top speed unchanged (8, 0.6, 0.6, 0.6)
   # STANDALONE = Gazebo is already running: connect to it, do not start another one.
   PX4_GZ_STANDALONE=1 PX4_GZ_WORLD="$1" PX4_GZ_MODEL_NAME="$2" PX4_SYS_AUTOSTART=$airframe \
     "$PX4_BUILD/bin/px4" -d "$PX4_BUILD/etc"
@@ -139,7 +141,7 @@ cmd_start_qgc() {
   local app
   if pgrep -f '/usr/bin/QGroundControl' >/dev/null; then echo "QGroundControl is already open. To start it again, close it first."; exit 1; fi
   app=$(qgc_file) || exit 1
-  run_script qgc_settings.py                         # flight view, units, camera video
+  run_script qgc_settings.py                         # flight view, units, camera video, map position
   mkdir -p "$SIM"/missions/saved/{G1,G2,G3,G4,GTA}   # the groups save their plans here
   chmod a-w "$SIM"/missions/*.plan                   # the supplied plans cannot be overwritten by mistake
   # An OpenTX / EdgeTX transmitter on USB: QGroundControl takes it for a game controller and its throttle

@@ -21,9 +21,9 @@
     <spherical_coordinates>
       <surface_model>EARTH_WGS84</surface_model>
       <world_frame_orientation>ENU</world_frame_orientation>
-      <latitude_deg>46.7046</latitude_deg>
-      <longitude_deg>-92.5257</longitude_deg>
-      <elevation>385.0</elevation>
+      <latitude_deg>44.726056</latitude_deg>
+      <longitude_deg>-93.048472</longitude_deg>
+      <elevation>283.0</elevation>
     </spherical_coordinates>
 
     <light name="sun" type="directional">

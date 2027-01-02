@@ -18,7 +18,7 @@ On this machine the container's home is `~/m2sim-home` (on the laptops `~/module
 
 QGroundControl 5.0.8: always start it with `./module2 start_qgc`. The program is in `qgc/` (not in git, 181 MB); the
 first time it is copied from the home or Downloads folder, or downloaded, and its checksum is checked. Before each
-start `scripts/qgc_settings.py` sets the flight view (table `FLIGHT_VIEW`), metres and the camera video; everything
+start `scripts/qgc_settings.py` sets the flight view (table `FLIGHT_VIEW`), metres, the camera video and the map position (launch pad); everything
 else in QGroundControl's settings stays, e.g. the calibration. For a transmitter on USB the launcher sets
 `SDL_GAMECONTROLLERCONFIG`; without it the throttle has no lower half and the calibration gets stuck.
 It connects automatically (UDP 14550). Run only one.
@@ -45,7 +45,7 @@ topic or file name of a meeting changes, change it there too.
 | `./module2 new_world` | Gazebo window with the `empty` world, to build and save a scene |
 | `./module2 open_world NAME` | Gazebo window with a supplied or saved world (`G2/my_scene` = `worlds/saved/G2/my_scene.sdf`). Without a name it lists them. Saved worlds get `model://` links when the window closes |
 | `./module2 start_px4` | PX4 (in this terminal) for the drone added from the Model library |
-| `./module2 start_qgc` | QGroundControl with the class settings (flight view, units, video, missions, transmitter) |
+| `./module2 start_qgc` | QGroundControl with the class settings (flight view, units, video, map position, missions, transmitter) |
 | `./module2 start_sim [NAME]` | Gazebo + drone on the pad + PX4. Default `forest` |
 | `./module2 fly_square` | Script: take off, square, land (`--alt`, `--side`) |
 | `./module2 view_follow [near\|far\|top]`, `./module2 view_free` | Gazebo view follows the drone (default near) / released |
@@ -63,7 +63,9 @@ launcher that used them is in git history (commit dd0a1e2).
 - `worlds/forest_fire.sdf` – forest + fire and smoke plume at 90 m E, 130 m N (plume drifts toward 60°)
 - `worlds/saved/G1` … `G4` – worlds saved by the student groups, one folder per group; `GTA` – TA test worlds (not in git)
 - Model library for students: `module2_terrain` (add first), `module2_launch_pad`, `module2_fire`, `pine_tree`, `oak_tree`, `forest_patch_pine`, `forest_patch_mixed`, `forest_patch_large`
-- Location: placeholder near UMN Cloquet Forestry Center (`tools/make_world.py`, `LAT/LON`)
+- Location of the launch pad: 44°43'33.8"N 93°02'54.5"W (44.726056, -93.048472), near Rosemount, MN, 283 m above sea level.
+  Set in `tools/make_world.py` (`LAT, LON, ELEV`); then run that file, `make_plume.py` and `make_missions.py`.
+  Worlds and missions saved before such a change keep the old location
 
 Regenerate after changing settings (inside the container):
 `python3 tools/make_terrain.py && python3 tools/make_models.py && python3 tools/make_fire.py && python3 tools/make_world.py`

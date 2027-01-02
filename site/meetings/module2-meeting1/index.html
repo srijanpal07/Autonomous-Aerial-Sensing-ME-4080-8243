@@ -395,8 +395,10 @@ gz sim -r --gui-config gui/module2_gui.config "$1" &amp;
 # 4. QGroundControl with the course settings (transmitter, camera picture)
 ./module2 start_qgc &amp;
 
-# 5. PX4
+# 5. PX4 (the two export lines: quicker answer to the sticks)
 cd $PX4/build/px4_sitl_default/rootfs
+export PX4_PARAM_MPC_JERK_MAX=30 PX4_PARAM_MPC_XY_MAN_EXPO=0.3
+export PX4_PARAM_MPC_Z_MAN_EXPO=0.3 PX4_PARAM_MPC_YAW_EXPO=0.3
 PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=empty PX4_GZ_MODEL_NAME=x500_gimbal \
   PX4_SYS_AUTOSTART=4019 ../bin/px4 ../etc</pre>
   <table class="ref">
@@ -406,7 +408,7 @@ PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=empty PX4_GZ_MODEL_NAME=x500_gimbal \
       <tr><td>2. Gazebo settings</td><td><a href="#add-drone">Step 6: Add the drone</a>, the three <code>export</code> lines</td><td>Nothing</td></tr>
       <tr><td>3. Gazebo with your scene</td><td><a href="#add-drone">Step 6: Add the drone</a>, last line and ▶</td><td><code>-r</code>: the world starts playing. <code>--gui-config</code>: opens our window layout, with the Resource Spawner (here called Model library) already there. <code>&quot;$1&quot;</code>: the scene you typed after <code>./module2_intro</code>. <code>&amp;</code>: go on with the next line while Gazebo runs</td></tr>
       <tr><td>4. QGroundControl</td><td><a href="#qgroundcontrol">Step 8: QGroundControl</a>, the double click</td><td>Opens it with the settings of this course: transmitter, flight values and camera picture</td></tr>
-      <tr><td>5. PX4</td><td><a href="#start-px4">Step 7: Start PX4</a></td><td>Nothing</td></tr>
+      <tr><td>5. PX4</td><td><a href="#start-px4">Step 7: Start PX4</a></td><td>The two <code>export</code> lines: the drone answers the sticks of the transmitter sooner</td></tr>
     </tbody>
   </table>
   <p>Lines that start with <code>#</code> are comments for the reader. The first line, <code>#!/bin/bash</code>, says that this file is run by the same program that reads your commands in the terminal. <code>trap</code> makes sure that Gazebo closes too when you stop PX4 with <span class="ui">Ctrl+C</span>.</p>
@@ -457,18 +459,31 @@ PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=empty PX4_GZ_MODEL_NAME=x500_gimbal \
 
   <h3 id="fly-transmitter">1. Manually with a transmitter</h3>
   <p>You fly with the sticks. The transmitter plugs into the laptop by USB, and QGroundControl passes the stick positions on to PX4.</p>
+  <figure>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px">
+      <svg viewBox="20 0 330 230" role="img" aria-label="Left stick: throttle up to climb and down to descend, yaw left and right to turn." style="flex:1 1 280px;max-width:340px;height:auto" fill="currentColor" font-size="16" font-family="inherit">
+        <defs><marker id="stick-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
+        <circle cx="185" cy="130" r="62" fill="#2b2f33" stroke="#8a9096" stroke-width="5"/><path d="M185 112L185 80" stroke="#fff" stroke-width="3" marker-end="url(#stick-arrow)"/><path d="M185 148L185 180" stroke="#fff" stroke-width="3" marker-end="url(#stick-arrow)"/><path d="M167 130L135 130" stroke="#fff" stroke-width="3" marker-end="url(#stick-arrow)"/><path d="M203 130L235 130" stroke="#fff" stroke-width="3" marker-end="url(#stick-arrow)"/><circle cx="185" cy="130" r="14" fill="#d9dcdf"/><text x="185" y="54" text-anchor="middle"><tspan font-weight="700">Throttle</tspan> climb</text><text x="185" y="218" text-anchor="middle"><tspan font-weight="700">Throttle</tspan> descend</text><text x="111" y="126" text-anchor="end"><tspan font-weight="700">Yaw</tspan><tspan x="111" dy="19">turn left</tspan></text><text x="259" y="126" text-anchor="start"><tspan font-weight="700">Yaw</tspan><tspan x="259" dy="19">turn right</tspan></text><text x="185" y="22" text-anchor="middle" font-weight="700" font-size="18">Left stick</text>
+      </svg>
+      <svg viewBox="370 0 330 230" role="img" aria-label="Right stick: pitch up to fly forward and down to fly backward, roll left and right to move sideways." style="flex:1 1 280px;max-width:340px;height:auto" fill="currentColor" font-size="16" font-family="inherit">
+        <circle cx="535" cy="130" r="62" fill="#2b2f33" stroke="#8a9096" stroke-width="5"/><path d="M535 112L535 80" stroke="#fff" stroke-width="3" marker-end="url(#stick-arrow)"/><path d="M535 148L535 180" stroke="#fff" stroke-width="3" marker-end="url(#stick-arrow)"/><path d="M517 130L485 130" stroke="#fff" stroke-width="3" marker-end="url(#stick-arrow)"/><path d="M553 130L585 130" stroke="#fff" stroke-width="3" marker-end="url(#stick-arrow)"/><circle cx="535" cy="130" r="14" fill="#d9dcdf"/><text x="535" y="54" text-anchor="middle"><tspan font-weight="700">Pitch</tspan> forward</text><text x="535" y="218" text-anchor="middle"><tspan font-weight="700">Pitch</tspan> backward</text><text x="461" y="126" text-anchor="end"><tspan font-weight="700">Roll</tspan><tspan x="461" dy="19">move left</tspan></text><text x="609" y="126" text-anchor="start"><tspan font-weight="700">Roll</tspan><tspan x="609" dy="19">move right</tspan></text><text x="535" y="22" text-anchor="middle" font-weight="700" font-size="18">Right stick</text>
+      </svg>
+    </div>
+    <figcaption>What each stick does, seen from the drone. The throttle stays where you leave it; the other directions spring back to the middle.</figcaption>
+  </figure>
   <ul>
     <li><b>Connect:</b> plug in the transmitter, switch it on and choose USB joystick mode on its screen.</li>
     <li><b>Calibrate (first time only):</b> <span class="ui">Q icon</span> → <span class="ui">Vehicle Configuration</span> → <span class="ui">Joystick</span> → <span class="ui">Calibration</span> → <span class="ui">Start</span>, and move the sticks as shown. For "center", put the throttle in the middle by hand. Then <span class="ui">General</span> → tick <span class="ui">Enable joystick input</span>.</li>
     <li><b>Flight mode:</b> back in the fly view, click the mode name in the top bar → <span class="ui">Position</span>. In this mode the drone holds its place when the sticks are centred.</li>
     <li><b>Start the motors:</b> hold the throttle fully down and yaw fully right for about 1 s.</li>
     <li><b>Take off:</b> within 10 s, push the throttle above the middle. Put it back in the middle to hover.</li>
-    <li><b>Fly:</b> pitch and roll move the drone, yaw turns it, throttle climbs or descends.</li>
+    <li><b>Fly:</b> start with the nose pointing away from you, and move one stick at a time. Let go of the right stick to stop. The drone needs a moment to speed up and to stop.</li>
     <li><b>Land:</b> hold the throttle down until the drone is on the ground. The motors stop by themselves.</li>
   </ul>
-  <details class="more"><summary>Which stick does what, and what to do when it does not work</summary><div>
+  <details class="more"><summary>Something does not work?</summary><div>
     <ul>
-      <li><b>Sticks (Mode 2, the most common):</b> left stick = throttle (up/down) and yaw (left/right); right stick = pitch (up/down) and roll (left/right).</li>
+      <li><b>The sticks do something else?</b> The picture shows Mode 2, the most common layout. Check the mode in the menu of the transmitter.</li>
+      <li><b>The drone climbs or sinks by itself?</b> The throttle is not in the middle.</li>
       <li><b>No Joystick page in QGroundControl?</b> It only appears while a transmitter is plugged in and the drone is connected.</li>
       <li><b>"Arming denied: switch to manual mode first"?</b> The drone is still in another mode, e.g. <span class="ui">Hold</span>. Click the mode name in the top bar → <span class="ui">Position</span>.</li>
       <li><b>Calibration stuck at "Move the Throttle stick all the way down"?</b> QGroundControl was opened by double click. Close it and start it with <code>./module2_intro</code> or <code>./module2 start_qgc</code>.</li>

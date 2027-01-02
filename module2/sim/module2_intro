@@ -18,7 +18,9 @@ gz sim -r --gui-config gui/module2_gui.config "$1" &
 # 4. QGroundControl with the course settings (transmitter, camera picture)
 ./module2 start_qgc &
 
-# 5. PX4
+# 5. PX4 (the two export lines: quicker answer to the sticks)
 cd $PX4/build/px4_sitl_default/rootfs
+export PX4_PARAM_MPC_JERK_MAX=30 PX4_PARAM_MPC_XY_MAN_EXPO=0.3
+export PX4_PARAM_MPC_Z_MAN_EXPO=0.3 PX4_PARAM_MPC_YAW_EXPO=0.3
 PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=empty PX4_GZ_MODEL_NAME=x500_gimbal \
   PX4_SYS_AUTOSTART=4019 ../bin/px4 ../etc

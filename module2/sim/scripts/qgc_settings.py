@@ -1,9 +1,14 @@
-"""Module 2 – QGroundControl's settings for the class: flight view, units and camera video.
+"""Module 2 – QGroundControl's settings for the class: flight view, units, camera video and map position.
 
 ./module2 start_qgc runs this before every start, so QGroundControl looks the same on every laptop.
 Only the settings below are changed. Everything else stays, e.g. the calibration of the transmitter.
 """
+import json
 import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(HERE, "..", "config", "scenario.json")) as _f:
+    SCENARIO = json.load(_f)
 
 CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 SETTINGS = os.path.join(CONFIG, "QGroundControl", "QGroundControl.ini")
@@ -36,6 +41,8 @@ CLASS_SETTINGS = {
     "Units": {"horizontalDistanceUnits": 1, "verticalDistanceUnits": 1, "areaUnits": 1,   # metres,
               "speedUnits": 1, "temperatureUnits": 0},                                    # m/s, deg C
     "Video": {"videoSource": "UDP h.264 Video Stream", "udpUrl": "0.0.0.0:5600"},   # the drone's camera
+    "FlightMapPosition": {"Latitude": SCENARIO["origin_lat"], "Longitude": SCENARIO["origin_lon"],   # the map opens at
+                          "FlightMapZoom": 18},                                                       # the launch pad
 }
 
 

@@ -23,8 +23,9 @@ MODELS = os.path.join(ROOT, "models")
 WORLDS = os.path.join(ROOT, "worlds")
 
 SEED = 8243
-# Geographic origin of the world (launch pad). Placeholder: UMN Cloquet Forestry Center, MN.
-LAT, LON, ELEV = 46.7046, -92.5257, 385.0
+# Geographic origin of the world (launch pad): 44°43'33.8"N 93°02'54.5"W, near Rosemount, MN.
+# QGroundControl shows the map there. After a change: run this file, make_plume.py and make_missions.py.
+LAT, LON, ELEV = 44.726056, -93.048472, 283.0
 
 # Forest stands: (centre x, centre y, radius x, radius y, trees per hectare, pine fraction)
 # x = east, y = north (m). The launch pad at (0, 0) stays clear (CLEAR_R).
