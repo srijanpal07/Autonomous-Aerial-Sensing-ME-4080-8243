@@ -60,13 +60,8 @@ for t in "$SIM"/models/*/model.sdf.in; do
   if cmp -s "$t.$$" "${t%.in}"; then rm -f "$t.$$"; else mv -f "$t.$$" "${t%.in}"; fi
 done
 
-# The course laptops have two graphics chips. Draw on the faster one, the NVIDIA card.
-# (Does nothing on a computer without one.)
-use_nvidia() {
-  local nvidia=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
-  nvidia-smi >/dev/null 2>&1 && [ -f "$nvidia" ] || return 0
-  export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __EGL_VENDOR_LIBRARY_FILENAMES="$nvidia"
-}
+# Draw on the NVIDIA card (does nothing on a computer without one).
+use_nvidia() { source "$SIM/config/nvidia.sh"; }
 
 
 # ==== 3. Commands: worlds =====================================================
@@ -81,7 +76,7 @@ cmd_new_world() {
 cmd_open_world() {
   [ -n "$1" ] || { echo "Which world?  ./module2 open_world NAME" >&2; list_worlds >&2; exit 1; }
   local file; file=$(world_file "$1") || exit 1
-  stop_all; fix_saved_worlds; build_plugins; check_drone; use_nvidia
+  stop_all; fix_saved_worlds; build_plugins; use_nvidia
   trap fix_saved_worlds EXIT                         # also when the window closes, after saving
   load_settings "$SETTINGS"
   gz sim -r --gui-config "$(gui_config "$file")" "$file"        # -r: start running, not paused
@@ -100,7 +95,7 @@ cmd_start_px4() {
   world=$(running_world)
   [ -n "$world" ] || { echo "No world open. First: ./module2 new_world  or  ./module2 open_world NAME"; exit 1; }
   drone=$(drone_in "$world")
-  [ -n "$drone" ] || { echo "No drone in '$world'. Add x500_gimbal (PX4 folder) or class_quad from the Model library, press play."; exit 1; }
+  [ -n "$drone" ] || { echo "No drone in '$world'. Add x500_gimbal (PX4 folder) or class_quad_gimbal from the Model library, press play."; exit 1; }
   # PX4 runs on Gazebo's clock. In a paused world it would stop halfway through its start and wait.
   if timeout 5 gz topic -e -n1 -t "/world/$world/stats" | grep -q 'paused: true'; then
     echo "The world was paused. Starting it: PX4 needs a running world."
@@ -114,7 +109,7 @@ cmd_start_px4() {
 run_px4() {
   local airframe=4001                                # PX4's settings for the x500 drone
   [[ $2 == x500_gimbal* ]] && airframe=4019          # ... for the x500 with gimbal camera
-  if [[ $2 == class_quad* ]]; then                   # ... for our own drone (Meeting 4): PX4 needs a copy
+  if [[ $2 == class_quad* ]]; then                   # ... for the class drone (Meeting 4): PX4 needs a copy
     airframe=22001
     cp "$SIM/drones/22001_gz_class_quad" "$PX4_BUILD/etc/init.d-posix/airframes/" || exit 1
   fi
@@ -159,12 +154,15 @@ leftshoulder:b6,rightshoulder:b7,platform:Linux"
 
 # ==== 5. Commands: everything in one step =====================================
 
-# start_sim [NAME] [--drone class_quad]: world + drone on the pad + PX4
+# start_sim [NAME] [--drone class_quad_gimbal]: world + drone on the pad + PX4
 cmd_start_sim() {
   local file world drone gazebo up=0.3               # up: start height; the launch pad is 0.1 m high
-  case "$DRONE" in ""|x500|x500_gimbal|class_quad) ;; *) echo "--drone: x500, x500_gimbal or class_quad" >&2; exit 1 ;; esac
+  case "$DRONE" in
+    ""|x500|x500_gimbal|class_quad|class_quad_gimbal) ;;
+    *) echo "--drone: x500, x500_gimbal, class_quad or class_quad_gimbal" >&2; exit 1 ;;
+  esac
   file=$(world_file "${1:-forest}") || exit 1
-  stop_all; build_plugins; check_drone; use_nvidia
+  stop_all; build_plugins; use_nvidia
 
   # Gazebo runs in the background; its messages go to logs/gazebo.log.
   gz sim -r --gui-config "$(gui_config "$file")" "$file" > "$SIM/logs/gazebo.log" 2>&1 &
@@ -173,12 +171,12 @@ cmd_start_sim() {
   wait_for_world
 
   world=$(running_world); drone=$(drone_in "$world")
-  [ -n "$drone" ] || { drone="${DRONE:-x500_gimbal}"; [ "$drone" = class_quad ] && up=0.45; add_model "$world" "$drone" 0 0 $up; }
-  if [[ $drone == class_quad* ]] && ! grep -q 'model://gimbal' "$file"; then
-    add_model "$world" gimbal 1 0 0.5                # it jumps onto the drone
+  [ -n "$drone" ] || { drone="${DRONE:-x500_gimbal}"; [[ $drone == class_quad* ]] && up=0.45; add_model "$world" "$drone" 0 0 $up; }
+  if [ "$drone" = class_quad ] && ! grep -q 'model://gimbal' "$file"; then
+    add_model "$world" gimbal 1 0 0.5                # it jumps onto the drone; class_quad_gimbal has it already
   fi
   if grep -q 'module2_plume' "$file"; then           # smoke world: everything for Meeting 2
-    grep -q 'module2_pm_sensor' "$file"   || add_model "$world" module2_pm_sensor 2 0 0.5
+    [[ $drone == class_quad_gimbal* ]] || grep -q 'module2_pm_sensor' "$file" || add_model "$world" module2_pm_sensor 2 0 0.5
     grep -q 'module2_camera_top' "$file"  || add_model "$world" module2_camera_top 145 130 190
     grep -q 'module2_camera_side' "$file" || add_model "$world" module2_camera_side 145 10 45
   fi
@@ -312,18 +310,6 @@ build_plugins() {
   cmake -S "$src" -B "$out" >/dev/null && cmake --build "$out" -j4 >/dev/null \
     || { echo "Plugin build failed (see: cmake --build build/plugins)" >&2; return 1; }
   touch "$built"
-}
-
-# Say so when the class quad's values were changed but not built (Meeting 4).
-check_drone() {
-  local list made
-  [ -f "$SIM/drones/class_quad.json" ] && [ -f "$SIM/models/class_quad/model.sdf" ] || run_script build_drone.py >/dev/null
-  made=$(grep -oP 'made from values \K\w+' "$SIM/models/class_quad/model.sdf")
-  for list in class_quad class_quad_finished; do      # built from the students' list, or from the finished one
-    [ $list = class_quad_finished ] && [ "$SIM/drones/class_quad.json" -nt "$SIM/models/class_quad/model.sdf" ] && continue
-    [ "$(md5sum < "$SIM/drones/$list.json" | cut -d' ' -f1)" = "$made" ] && return
-  done
-  echo "Note: drones/class_quad.json was changed. To use the new values:  ./module2 build_drone"
 }
 
 # Window layout for a world file. Extra panels: all with --panels, else those the world needs.
@@ -470,17 +456,16 @@ ${b}MEETING 2   Cameras, PM sensor and smoke${n}
 
 ${b}MEETING 3   Fly a sensing mission${n}
  Missions are planned and flown in QGroundControl. Record as in Meeting 2.
-  stitch GROUP             One large picture from the high flight's photos
+  stitch GROUP             One large picture from the high flight's photos,
+                           and a video of how it is made
       --recording NAME     an older recording (normally the newest)
   overlay GROUP            PM readings on the stitched picture  (--lines ns|ew)
                            Flight with a low and a high part (Meeting 4): two pictures
 
-${b}MEETING 4   Model the class quadcopter${n}
-  build_drone              Make class_quad from drones/class_quad.json
-      --check              only show the numbers
-      --finished           use the finished list, drones/class_quad_finished.json
-      --start-again        put the x500's numbers back into class_quad.json
-  start_sim smoke_plume --panels --drone class_quad
+${b}MEETING 4   The class drone${n}
+  ./module2_drone          Small launch file: smoke scene, one drone, QGroundControl, PX4.
+                           Two lines in it choose the drone: Gazebo's model, PX4's airframe number
+  start_sim smoke_plume --panels --drone class_quad_gimbal
                            Everything of Meeting 4 in place
 
 GROUP   G1, G2, G3 or G4
@@ -505,6 +490,10 @@ ${b}FOR TESTING${n}
   pm_live                  Live view of those readings
   pm_ref                   Reference sensor in Python, to check ours  (--noise)
   build                    Rebuild our Gazebo plugins (normally automatic)
+  build_drone              Write the class drone's files again after a change in
+                           drones/class_quad.json  (--check: write nothing)
+  check_drone              Do PX4 and Gazebo use the values in the drone's files?
+                           (while they run; in class this is checked by hand)
   get_qgc                  Download QGroundControl without starting it
 EOF
 }
@@ -557,7 +546,8 @@ case "$COMMAND" in
   pm_path)      run_script pm_path.py "$@" ;;
   pm_ref)       run_script pm_sensor.py "$@" ;;
 
-  # Meetings 3 and 4: photos of the high flight, our own drone
+  # Meetings 3 and 4: photos of the high flight, the class drone
+  check_drone)  run_script check_drone.py "$@" ;;
   build_drone)  run_script build_drone.py "$@" ;;
   stitch)       run_script stitch.py "$@" ;;
   overlay)      run_script overlay.py "$@" ;;

@@ -122,7 +122,7 @@ Regenerate after changing settings (inside the container):
 
 ```bash
 ./module2 start_qgc                     # its Open window starts in missions/ (supplied plans, write-protected)
-./module2 stitch G2                     # photos of the newest high flight → stitched.jpg (20 cm per pixel) and how_stitched.jpg, 8 s
+./module2 stitch G2                     # photos of the newest high flight → stitched.jpg (20 cm per pixel), how_stitched.jpg and the video stitching.webm, 10 s
 ./module2 overlay G2                    # PM readings of the newest north-south low flight on it → pm_overlay.png (--lines ew: east-west flight; both: both in one map)
 ```
 
@@ -133,29 +133,40 @@ Regenerate after changing settings (inside the container):
 - `scripts/survey_track.py` finds the survey lines in a recording from the flight path itself, so `pm_map`, `stitch` and `overlay`
   work for any mission flown on straight lines. Several recordings: the newest that fits; `--recording`, `--high`, `--low` choose others.
 - `stitch` places each photo by position, height and attitude (camera tilt includes the drone's pitch and roll); no feature matching.
+  `scripts/stitch_video.py` makes the video (GStreamer, VP8); without GStreamer, `stitch` only saves the two pictures.
   `overlay` draws each reading where the drone was one response time (1 s) earlier.
 - `run_px4` starts PX4 with quicker limits (acceleration, descent 3 m/s, return height 30 m), so flights take less class time.
 - Checked Dec 28: smoke axis in the photos and in the PM map 1 m apart on average.
 
-## Our own drone (Meeting 4)
+## The class drone (Meeting 4)
 
 ```bash
-./module2 build_drone                   # drones/class_quad.json → models/class_quad + drones/22001_gz_class_quad (--check: print only)
-./module2 build_drone --finished        # the same from the finished list, drones/class_quad_finished.json
-./module2 build_drone --start-again     # class_quad.json back to the x500's numbers (old list: class_quad_old.json)
-./module2 start_sim smoke_plume --panels --drone class_quad
+./module2_drone                         # small launch file: smoke scene, one drone, QGroundControl, PX4 (starts with the x500)
+./module2 start_sim smoke_plume --panels --drone class_quad_gimbal     # everything in place, one command
+./module2 check_drone                   # course team: do the running PX4 and Gazebo use the values in the drone's files? OK or WRONG for each value
+./module2 build_drone                   # course team: write the drone's files again after a change in drones/class_quad.json (--check: write nothing)
 ```
 
-- Three lists in `drones/`: `class_quad_start.json` (x500 numbers), `class_quad_finished.json` (our drone; **correct numbers here**, and
-  in the table on the Meeting 4 page), `class_quad.json` (the students' own copy; made by the launcher, not in git). Every value has a
-  `status`: x500 / measured / datasheet / estimate. Model, airframe and the students' copy are generated and not in git.
+- The drone is two files: `models/class_quad/model.sdf` for Gazebo and `drones/22001_gz_class_quad` (airframe) for PX4. Gazebo finds the
+  model by its folder name. PX4 finds the airframe by its number, and only in its own folder, so it needs a copy there:
+  `cp drones/22001_gz_class_quad ~/px4-module2/PX4-Autopilot/build/px4_sitl_default/etc/init.d-posix/airframes/`.
+  The large launcher `./module2` makes this copy by itself.
+- `module2_drone` has the two names at the top: `DRONE` and `AIRFRAME`. The groups work in a copy, `module2_drone_G2` (not in git).
+  With `DRONE=class_quad` and `AIRFRAME=4019` the link is missing on purpose: the motors stop at 1000 rad/s and the drone stays on the pad.
+- `models/class_quad_gimbal` is the same drone with gimbal camera and PM sensor as one model. It includes the other three models.
+- In class the values are checked by hand: PX4's in QGroundControl (Parameters), Gazebo's in the component inspector (click the drone in the
+  Entity Tree), and the motor speed in hover in QGroundControl's flight view. `./module2 check` uses `check_drone` for the same test.
+- `module2_drone` deletes PX4's `dataman` file at each start; otherwise PX4 keeps the mission of the last flight and goes on from its end.
+- `check_drone` also works for the x500, and in the air: there it compares the motor speed with the speed needed to hover. It reads Gazebo's
+  `state` service. `generate_world_sdf`, which "Save world as" uses too, must not be called in flight: the drone loses control and crashes.
+- The course team keeps all numbers in one list, `drones/class_quad.json`, each with a `status`: measured / datasheet / estimate.
+  `build_drone` writes the two files and `class_quad_gimbal` from it. Change the list, never the files, and commit both.
 - 3D model: `tools/read_cad.py` turns the CAD (`drones/cad/`, compressed; 141 MB unpacked) into `models/class_quad/meshes/` and estimates
   inertia and centre of mass. Needs `cadquery-ocp`, `fast-simplification`, `numpy<2.3`; run it again only when the CAD changes.
 - The propellers are below the arms, as in the CAD. No Jetson and no ODIN1 on it (the 1.493 kg do not include them). The long legs are only in the
   simulation, to make room for the gimbal camera.
-- `gimbal_place` and `pm_sensor_place` say where the parts go; `Attach.cc` reads them from the model.
+- `gimbal_place` and `pm_sensor_place` in the list say where the parts go; for a `class_quad`, `Attach.cc` reads them from the model.
 - The launch pad is 0.1 m high and the drone stands 0.28 m tall, so it starts at z = 0.45. Started lower, it is stuck in the pad and cannot lift off.
-- PX4 airframe 22001 is copied into the PX4 build when PX4 starts for a `class_quad`; the PX4 source is not changed.
 - `build_drone` refuses a drone that cannot lift its weight and warns below thrust / weight 1.6.
 - `missions/low_out_high_back.plan`: 25 m through the smoke, camera forward, then 80 m above it, camera down. `stitch` uses the rows with
   the camera down; `overlay` makes `pm_overlay_out.png` and `pm_overlay_back.png` from such a flight.

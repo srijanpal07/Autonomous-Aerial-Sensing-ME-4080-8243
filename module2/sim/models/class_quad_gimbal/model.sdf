@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The class drone with gimbal camera and PM sensor as one model. It joins three models that exist already,
+     the same way PX4 makes its x500_gimbal. PX4 uses the same settings file as for class_quad: 22001.
+
+     Course team: written by ./module2 build_drone. -->
+<sdf version="1.9">
+  <model name="class_quad_gimbal">
+
+    <!-- 1. the drone -->
+    <include merge="true"><uri>model://class_quad</uri></include>
+
+    <!-- 2. the gimbal with camera, fixed under the body -->
+    <include merge="true">
+      <uri>model://gimbal</uri>
+      <pose>0 0 0.235 0 0 3.14159</pose>
+    </include>
+    <joint name="gimbal_joint" type="fixed"><parent>base_link</parent><child>cgo3_mount_link</child></joint>
+
+    <!-- 3. the PM sensor, fixed on top of the battery -->
+    <include>
+      <uri>model://module2_pm_sensor</uri>
+      <pose>0.018 0 0.374 0 0 0</pose>
+    </include>
+    <joint name="pm_sensor_joint" type="fixed"><parent>base_link</parent><child>module2_pm_sensor::link</child></joint>
+
+  </model>
+</sdf>

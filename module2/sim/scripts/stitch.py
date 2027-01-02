@@ -3,6 +3,7 @@
     ./module2 stitch G2        newest recording of group G2 with the camera down
                                -> stitched.jpg      the large picture
                                -> how_stitched.jpg  single photos, where all photos belong, the result
+                               -> stitching.webm    video: photo after photo goes to its place
 
 Every photo is placed by its recorded position, height, heading, pitch and roll; nothing is matched
 by looking for the same objects in two photos (moving smoke and similar trees would confuse that).
@@ -203,9 +204,14 @@ def main():
           f"{edges[3] - edges[2]:.0f} m, {a.resolution:g} m per pixel")
     how = os.path.join(folder, "how_stitched.jpg")
     how_stitched(folder, d, plan, picture, edges, how)
-    for f in (out, how):
+    from stitch_video import stitch_video                    # here, because it uses the functions above
+    video = os.path.join(folder, "stitching.webm")
+    problem = stitch_video(folder, d, plan, picture, video)
+    for f in (out, how) if problem else (out, how, video):
         print("saved", os.path.relpath(f))
         open_picture(f)
+    if problem:
+        print("No video of the stitching:", problem)
 
 
 if __name__ == "__main__":

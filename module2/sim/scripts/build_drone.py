@@ -1,36 +1,30 @@
-"""Module 2 – make the class quad for Gazebo and PX4 from one settings file.
+"""Module 2 – write the class drone's files for Gazebo and PX4. For the course team; students only read and use them.
 
     ./module2 build_drone       reads drones/class_quad.json, writes
-                                  models/class_quad/model.sdf      the drone in Gazebo
-                                  drones/22001_gz_class_quad       the drone's settings for PX4
+                                  drones/22001_gz_class_quad        the drone's settings for PX4
+                                  models/class_quad/                the drone in Gazebo
+                                  models/class_quad_gimbal/         the same with gimbal camera and PM sensor
                                 and prints what the numbers mean for flying
 
 The same number is often needed in both programs (for example where the motors are). Writing both
-files from one list keeps them equal. The 3D model comes from the CAD (tools/read_cad.py).
+from one list keeps them equal. The 3D model comes from the CAD (tools/read_cad.py).
 
-Options:  --check        only print the numbers, write nothing
-          --finished     make the finished class quad (drones/class_quad_finished.json) instead of yours
-          --start-again  put the x500's numbers back into drones/class_quad.json
+Options:  --check   write nothing; print the numbers, and an error if the files do not match the list
 """
 import argparse
-import hashlib
 import json
 import math
 import os
-import shutil
 
 SIM = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-VALUES = os.path.join(SIM, "drones", "class_quad.json")                 # the students' own list
-START = os.path.join(SIM, "drones", "class_quad_start.json")            # what it looks like at the beginning
-FINISHED = os.path.join(SIM, "drones", "class_quad_finished.json")
-MODEL = os.path.join(SIM, "models", "class_quad")
+VALUES = os.path.join(SIM, "drones", "class_quad.json")
+MODELS = os.path.join(SIM, "models")
 AIRFRAME = os.path.join(SIM, "drones", "22001_gz_class_quad")
 G = 9.81
 IDLE = 150                                    # rad/s: PX4 never turns the motors slower than this in flight
 PROP_KG = 0.007
 DRAG = 0.0806                                  # drag of a propeller at full speed, N per m/s: as the x500
 LOAD_KG = 0.4 + 0.05                          # what the drone carries: gimbal camera and PM sensor (from their models)
-NOTE = "Written by ./module2 build_drone from drones/{}. Change that file, not this one."
 
 # motor: name of its place, forward, left, turning direction (PX4's order for a quadrotor in X)
 MOTORS = [("front right", 1, -1, "ccw"), ("rear left", -1, 1, "ccw"),
@@ -43,9 +37,9 @@ PLACES = {"gimbal_place": math.pi, "pm_sensor_place": 0.0}      # where parts ar
 CAMERA_LOW = 0.21                             # m, the gimbal camera's lowest point below the gimbal's place
 
 
-def read(values):
-    file = "drones/" + os.path.basename(values)
-    with open(values) as f:
+def read():
+    file = "drones/class_quad.json"
+    with open(VALUES) as f:
         try:
             raw = json.load(f)
         except json.JSONDecodeError as e:
@@ -60,7 +54,7 @@ def read(values):
                 k != "motor_height_m" and (x < 0 or (x == 0 and "gain" not in k))):
             raise SystemExit(f"{k}: {x!r} is not a number above 0")
     for k, x in raw.items():
-        if isinstance(x, dict) and "value" in x and x.get("status") not in ("measured", "datasheet", "estimate", "x500"):
+        if isinstance(x, dict) and "value" in x and x.get("status") not in ("measured", "datasheet", "estimate"):
             raise SystemExit(f"{k}: status must be measured, datasheet or estimate")
     for k in PLACES:
         at = raw.get(k, {}).get("forward_left_up_m")
@@ -68,12 +62,6 @@ def read(values):
             raise SystemExit(f"{k}: forward_left_up_m needs three numbers, for example [0, 0, 0.02]")
     v["thrust_constant"] = float(f"{v['motor_max_thrust_n'] / v['motor_max_speed_rad_s'] ** 2:.4g}")   # thrust = this x speed^2
     return raw, v
-
-
-def stamp(values):
-    """Short fingerprint of the settings file: the launcher sees when it was changed but not built."""
-    with open(values, "rb") as f:
-        return hashlib.md5(f.read()).hexdigest()
 
 
 def numbers(v):
@@ -105,11 +93,12 @@ def body_inertia(v):
     return [f"{i:.5f}" for i in out]
 
 
-def model_sdf(raw, v, values):
+def model_sdf(raw, v):
     x, y, z, gear = v["motor_forward_m"], v["motor_sideways_m"], v["motor_height_m"], v["landing_gear_m"]
     body, prop = raw["body_mesh"], raw["propeller_mesh"]
     hull, leg, (body_ixx, body_iyy, body_izz) = raw["body_solid"], raw["legs"], body_inertia(v)
     d = v["propeller_diameter_m"]
+    how = {k: x["status"] for k, x in raw.items() if isinstance(x, dict) and "status" in x}
     scale = d / prop["diameter_at_scale_1_m"]
     with open(os.path.join(SIM, "drones", "sensors.sdf")) as f:
         sensors = f.read()
@@ -133,7 +122,7 @@ def model_sdf(raw, v, values):
         links += f"""
     <!-- motor {i + 1}: {place}, turns {'counter-clockwise' if way == 'ccw' else 'clockwise'} seen from above -->
     <link name="rotor_{i}">
-      <pose>{fx * x} {fy * y} {z} 0 0 0</pose>
+      <pose>{fx * x} {fy * y} {z} 0 0 0</pose>      <!-- m: forward, to the left, up -->
       <inertial><mass>{PROP_KG}</mass><inertia><ixx>1e-06</ixx><iyy>{izz:.3e}</iyy><izz>{izz:.3e}</izz></inertia></inertial>
       <visual name="propeller"><geometry><mesh><scale>{scale:.4f} {scale:.4f} {scale:.4f}</scale>
         <uri>{prop[way]}</uri></mesh></geometry>
@@ -146,9 +135,9 @@ def model_sdf(raw, v, values):
     <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
       <jointName>rotor_{i}_joint</jointName> <linkName>rotor_{i}</linkName> <motorNumber>{i}</motorNumber>
       <turningDirection>{way}</turningDirection> <motorType>velocity</motorType>
-      <maxRotVelocity>{v['motor_max_speed_rad_s']}</maxRotVelocity>            <!-- fastest speed, rad/s -->
-      <motorConstant>{v['thrust_constant']}</motorConstant>       <!-- thrust = this x speed^2 -->
-      <momentConstant>{v['moment_constant_m']}</momentConstant>            <!-- yaw torque = this x thrust -->
+      <maxRotVelocity>{v['motor_max_speed_rad_s']}</maxRotVelocity>            <!-- fastest speed, rad/s ({how['motor_max_speed_rad_s']}) -->
+      <motorConstant>{v['thrust_constant']}</motorConstant>       <!-- thrust = this x speed^2 ({how['motor_max_thrust_n']}) -->
+      <momentConstant>{v['moment_constant_m']}</momentConstant>            <!-- yaw torque = this x thrust ({how['moment_constant_m']}) -->
       <timeConstantUp>{v['motor_spin_up_s']}</timeConstantUp> <timeConstantDown>{v['motor_spin_down_s']}</timeConstantDown>
       <commandSubTopic>command/motor_speed</commandSubTopic>
       <rotorDragCoefficient>{DRAG / v['motor_max_speed_rad_s']:.3g}</rotorDragCoefficient>
@@ -157,8 +146,10 @@ def model_sdf(raw, v, values):
     </plugin>
 """
     return f"""<?xml version="1.0" encoding="UTF-8"?>
-<!-- {NOTE.format(os.path.basename(values))} -->
-<!-- made from values {stamp(values)} -->
+<!-- The class drone in Gazebo: how heavy it is, where its motors are, how strong they are, how it looks.
+     PX4 has its own file for the same drone: drones/22001_gz_class_quad.
+
+     Course team: ./module2 build_drone writes both files from drones/class_quad.json. Change that list, not this file. -->
 <sdf version="1.9">
   <model name="class_quad">
     <pose>0 0 {gear} 0 0 0</pose>
@@ -167,7 +158,8 @@ def model_sdf(raw, v, values):
     <!-- the body: mass, inertia, 3D model, landing gear and PX4's sensors -->
     <link name="base_link">
       <inertial>
-        <mass>{v['mass_kg'] - 4 * PROP_KG:.3f}</mass>
+        <mass>{v['mass_kg'] - 4 * PROP_KG:.3f}</mass>      <!-- kg; with the four propellers {v['mass_kg']:g} ({how['mass_kg']}) -->
+        <!-- kg m^2, roll, pitch, yaw; with the propellers {v['inertia_roll_kgm2']:g}, {v['inertia_pitch_kgm2']:g}, {v['inertia_yaw_kgm2']:g} ({how['inertia_roll_kgm2']}) -->
         <inertia><ixx>{body_ixx}</ixx><iyy>{body_iyy}</iyy><izz>{body_izz}</izz>
           <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
@@ -181,7 +173,7 @@ def model_sdf(raw, v, values):
 """
 
 
-def airframe(raw, v, n, values):
+def airframe(raw, v, n):
     x, y = v["motor_forward_m"], v["motor_sideways_m"]
     place = ""
     for i, (name, fx, fy, way) in enumerate(MOTORS):
@@ -195,7 +187,11 @@ def airframe(raw, v, n, values):
 # @name {raw.get('name', 'Class quad')}
 # @type Quadrotor
 #
-# {NOTE.format(os.path.basename(values))}
+# The class drone in PX4: where its motors are, how fast they turn, how strongly PX4 corrects.
+# Gazebo has its own file for the same drone: models/class_quad/model.sdf.
+# PX4 finds this file by its number, 22001, in its own folder etc/init.d-posix/airframes.
+#
+# Course team: ./module2 build_drone writes both files from drones/class_quad.json. Change that list, not this file.
 
 . ${{R}}etc/init.d/rc.mc_defaults
 
@@ -237,12 +233,48 @@ param set-default NAV_DLL_ACT 2
 """
 
 
-CONFIG = """<?xml version="1.0"?>
+def with_gimbal_sdf(raw, v):
+    """class_quad, PX4's gimbal camera and the PM sensor as one model."""
+    def pose(place):
+        x, y, z = raw[place]["forward_left_up_m"]
+        return f"{x:g} {y:g} {z + v['landing_gear_m']:.3f} 0 0 {PLACES[place]:g}"      # from the ground, not from the body
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<!-- The class drone with gimbal camera and PM sensor as one model. It joins three models that exist already,
+     the same way PX4 makes its x500_gimbal. PX4 uses the same settings file as for class_quad: 22001.
+
+     Course team: written by ./module2 build_drone. -->
+<sdf version="1.9">
+  <model name="class_quad_gimbal">
+
+    <!-- 1. the drone -->
+    <include merge="true"><uri>model://class_quad</uri></include>
+
+    <!-- 2. the gimbal with camera, fixed under the body -->
+    <include merge="true">
+      <uri>model://gimbal</uri>
+      <pose>{pose("gimbal_place")}</pose>
+    </include>
+    <joint name="gimbal_joint" type="fixed"><parent>base_link</parent><child>cgo3_mount_link</child></joint>
+
+    <!-- 3. the PM sensor, fixed on top of the battery -->
+    <include>
+      <uri>model://module2_pm_sensor</uri>
+      <pose>{pose("pm_sensor_place")}</pose>
+    </include>
+    <joint name="pm_sensor_joint" type="fixed"><parent>base_link</parent><child>module2_pm_sensor::link</child></joint>
+
+  </model>
+</sdf>
+"""
+
+
+def config(name, text):
+    return f"""<?xml version="1.0"?>
 <model>
-  <name>class_quad</name>
+  <name>{name}</name>
   <version>1.0</version>
   <sdf version="1.9">model.sdf</sdf>
-  <description>Class quadcopter, made from drones/class_quad.json</description>
+  <description>{text}</description>
 </model>
 """
 
@@ -250,16 +282,8 @@ CONFIG = """<?xml version="1.0"?>
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--finished", action="store_true")
-    ap.add_argument("--start-again", action="store_true")
     a = ap.parse_args()
-    if a.start_again and os.path.exists(VALUES):
-        shutil.copy(VALUES, VALUES.replace(".json", "_old.json"))
-        print("Your old list is kept as drones/class_quad_old.json")
-    if a.start_again or not os.path.exists(VALUES):
-        shutil.copy(START, VALUES)
-    values = FINISHED if a.finished else VALUES
-    raw, v = read(values)
+    raw, v = read()
     n = numbers(v)
     print(f"{raw.get('name', 'class quad')}\n"
           f"  weight                 {n['weight']:6.1f} N   ({v['mass_kg'] + LOAD_KG:.2f} kg: drone "
@@ -277,15 +301,23 @@ def main():
     if room < 0.02:
         print(f"  Warning: the gimbal camera is {100 * room:.0f} cm above the ground. Make landing_gear_m at least "
               f"{v['landing_gear_m'] + 0.02 - room:.2f}.")
-    old, todo = ([k for k, x in raw.items() if isinstance(x, dict) and x.get("status") == s] for s in ("x500", "estimate"))
-    if old:
-        print(f"  still from the x500 ({len(old)}): {', '.join(old)}")
+    todo = [k for k, x in raw.items() if isinstance(x, dict) and x.get("status") == "estimate"]
     print(f"  estimates ({len(todo)}): {', '.join(todo) or 'none'}")
+    files = {
+        AIRFRAME: airframe(raw, v, n),
+        os.path.join(MODELS, "class_quad", "model.sdf"): model_sdf(raw, v),
+        os.path.join(MODELS, "class_quad", "model.config"): config("class_quad", "Class drone without camera and PM sensor"),
+        os.path.join(MODELS, "class_quad_gimbal", "model.sdf"): with_gimbal_sdf(raw, v),
+        os.path.join(MODELS, "class_quad_gimbal", "model.config"): config("class_quad_gimbal", "Class drone with gimbal camera and PM sensor"),
+    }
     if a.check:
+        other = [os.path.relpath(f, SIM) for f, text in files.items() if not os.path.exists(f) or open(f).read() != text]
+        if other:
+            raise SystemExit("Not made from this list: " + ", ".join(other) + ". Write them again:  ./module2 build_drone")
+        print("The files for Gazebo and PX4 match this list.")
         return
-    os.makedirs(MODEL, exist_ok=True)
-    for path, text in ((os.path.join(MODEL, "model.sdf"), model_sdf(raw, v, values)),
-                       (os.path.join(MODEL, "model.config"), CONFIG), (AIRFRAME, airframe(raw, v, n, values))):
+    for path, text in files.items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as f:
             f.write(text)
         print("wrote", os.path.relpath(path, SIM))

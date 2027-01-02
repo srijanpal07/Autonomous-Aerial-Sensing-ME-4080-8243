@@ -18,8 +18,8 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Module 2 Meeting 4: Model the class quadcopter · ME 4080 / 8243</title>
-<meta name="description" content="Module 2 Meeting 4: put the class quadcopter into Gazebo and PX4, fly it through and above the smoke in one mission, and a realistic smoke simulation in Isaac Sim.">
+<title>Module 2 Meeting 4: The class drone in the simulation · ME 4080 / 8243</title>
+<meta name="description" content="Module 2 Meeting 4: link the files of the class drone to Gazebo and PX4, check the values, fly it through and above the smoke in one mission, and a realistic smoke simulation in Isaac Sim.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,15 +44,17 @@
   <section class="page-intro">
     <p class="back"><a href="../#module2">← Module 2</a></p>
     <span class="section-code">Module 2 · Meeting 4</span>
-    <h1>Model the class quadcopter</h1>
+    <h1>The class drone in the simulation</h1>
     <span class="callout-label">Goal of this meeting</span>
-    <p>Until now you flew the ready-made drone <code>x500</code>. Today you replace it with our own class quadcopter: you give Gazebo and PX4 its numbers, put it into the smoke scene, and add the camera and the PM sensor. Then you fly one mission, low through the smoke on the way out and high above it on the way back. After that you see a second, more realistic simulation of drone and smoke in Isaac Sim.</p>
+    <p>Until now you flew the ready-made drone <code>x500</code>. Today you find out where its values are set in Gazebo and in PX4. Then you link our own class drone to both programs, check by hand that they really use its values, and fly it: low through the smoke on the way out and high above it on the way back. At the end you see a second, more realistic simulation of drone and smoke in Isaac Sim.</p>
     <span class="callout-label">Steps</span>
     <ol>
-      <li><a href="#start">Open the smoke scene</a></li>
-      <li><a href="#two-programs">What makes a drone in the simulation</a></li>
-      <li><a href="#numbers">Give the drone its numbers</a></li>
-      <li><a href="#fit-out">Put the drone into the scene</a></li>
+      <li><a href="#default-drone">Find the values of the default drone</a></li>
+      <li><a href="#class-files">Open the files of the class drone</a></li>
+      <li><a href="#not-linked">Start the class drone without the link</a></li>
+      <li><a href="#link">Link the files</a></li>
+      <li><a href="#check">Check the values by hand</a></li>
+      <li><a href="#fit-out">Add the camera and the PM sensor</a></li>
       <li><a href="#fly">Fly one mission: low out, high back</a></li>
       <li><a href="#overlay">Stitch the photos and put the readings on top</a></li>
       <li><a href="#isaac">Isaac Sim: realistic smoke and site</a></li>
@@ -65,138 +67,256 @@
     Open a terminal (<span class="ui">Ctrl+Alt+T</span>) and go to the simulation folder:
     <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim</pre></div>
     New terminal tab: <span class="ui">Ctrl+Shift+T</span> (then run the <code>cd</code> again). Paste: <span class="ui">Ctrl+Shift+V</span>.
+    <p><b>Laptops with Ubuntu 22.04:</b> as in Meeting 1, enter the container first, in <b>every new terminal</b>:</p>
+    <div class="cmd"><pre>~/.local/bin/distrobox enter module2sim</pre></div>
   </div>
 
-  <!-- ================= 1 Start ================= -->
-  <h2 id="start">1. Open the smoke scene</h2>
-  <p>The same forest, fire and smoke as in Meeting 3, but this time without a drone:</p>
-  <div class="cmd"><pre>./module2 open_world smoke_plume --panels</pre></div>
-  <p>Leave Gazebo open and the smoke settings as they are. The launch pad is empty; the class quadcopter comes there in section 4.</p>
-
-  <!-- ================= 2 Two programs ================= -->
-  <h2 id="two-programs">2. What makes a drone in the simulation</h2>
-  <figure>
-    <img src="img/two_drones.jpg" width="1400" height="600" alt="Two drones on the launch pad: the larger x500 on the left and the class quadcopter with round propeller guards on the right, both with a gimbal camera and the orange PM sensor.">
-    <figcaption>The drone you know, <code>x500_gimbal</code> (left), and our class quadcopter, <code>class_quad</code> (right), both with gimbal camera and PM sensor (orange box).</figcaption>
-  </figure>
-  <p>Two programs need to know the drone, and each has its own file:</p>
+  <!-- ================= 1 Default drone ================= -->
+  <h2 id="default-drone">1. Find the values of the default drone</h2>
+  <p>Two programs need to know the drone, and each has its own files:</p>
   <table class="ref">
     <thead><tr><th>Program</th><th>What it does</th><th>What it needs to know</th><th>File</th></tr></thead>
     <tbody>
-      <tr><td>Gazebo</td><td>The world: how the drone moves</td><td>Mass, inertia, motors, propeller thrust, sensors, the 3D look</td><td>The model, <code>models/class_quad/model.sdf</code></td></tr>
-      <tr><td>PX4</td><td>The flight controller: what the motors do</td><td>Where the motors are, which way they turn, throttle for hovering, controller gains</td><td>The airframe, <code>drones/22001_gz_class_quad</code></td></tr>
+      <tr><td>Gazebo</td><td>The world: how the drone moves</td><td>Mass, inertia, motors, propeller thrust, sensors, the 3D look</td><td>The <b>model</b>, <code>model.sdf</code></td></tr>
+      <tr><td>PX4</td><td>The flight controller: what the motors do</td><td>Where the motors are, which way they turn, throttle for hovering, controller gains</td><td>The <b>airframe</b>, a file with a number</td></tr>
     </tbody>
   </table>
-  <p>Some numbers are in both files, for example where the motors are. If they do not match, PX4 controls a different drone than the one in Gazebo, and it flies badly or tips over. So we keep all numbers in <b>one</b> list, <code>drones/class_quad.json</code>, and let a script write both files. The 3D look comes from the CAD model of our drone and is already there.</p>
-
-  <!-- ================= 3 Numbers ================= -->
-  <h2 id="numbers">3. Give the drone its numbers</h2>
-  <p>The list starts with the numbers of the x500. You replace them with those of our drone.</p>
   <ol class="steps">
-    <li>Open the list, in a second tab:
-      <div class="cmd"><pre>gedit drones/class_quad.json</pre></div>
-      One line looks like this:
-      <pre class="code">"mass_kg": {"value": 2.064, "status": "x500", "from": "with battery and propellers, ..."},</pre></li>
-    <li>Change <code>value</code> and <code>status</code> in these lines, then save. Everything that is not in the table stays as it is.
+    <li>Start the smoke scene with the x500. <code>module2_drone</code> is a small launch file like <code>module2_intro</code> from Meeting 1:
+      <div class="cmd"><pre>./module2_drone</pre></div>
+      Gazebo, QGroundControl and PX4 open with the drone you know.</li>
+    <li>Open the launch file in a second tab:
+      <div class="cmd"><pre>gedit module2_drone &amp;</pre></div>
+      Two lines at the top choose the drone. The rest is the same for every drone:
+      <pre class="code">DRONE=x500_gimbal        # Gazebo: the drone's folder in one of the models folders
+AIRFRAME=4019            # PX4: the number of the drone's file in PX4's airframes folder</pre></li>
+    <li>Open the two Gazebo files of the x500. Only read them, do not save:
+      <div class="cmd"><pre>cd ~/px4-module2/PX4-Autopilot
+gedit Tools/simulation/gz/models/x500_base/model.sdf &amp;
+gedit Tools/simulation/gz/models/x500/model.sdf &amp;</pre></div></li>
+    <li>Open its PX4 file:
+      <div class="cmd"><pre>gedit build/px4_sitl_default/etc/init.d-posix/airframes/4001_gz_x500 &amp;</pre></div></li>
+    <li>Find these values (<span class="ui">Ctrl+F</span>):
       <table class="ref">
-        <thead><tr><th>Name</th><th>x500</th><th>Class quad</th><th>New status</th><th>Used by</th><th>How we get it</th></tr></thead>
+        <thead><tr><th>Value</th><th>Gazebo</th><th>PX4, in <code>4001_gz_x500</code></th></tr></thead>
         <tbody>
-          <tr><td><code>mass_kg</code></td><td>2.064</td><td><b>1.493</b></td><td><code>measured</code></td><td>both</td><td>Scale. With battery and propellers, without camera and gimbal</td></tr>
-          <tr><td><code>inertia_roll_kgm2</code></td><td>0.0236</td><td><b>0.0110</b></td><td><code>estimate</code></td><td>Gazebo</td><td rowspan="3">How hard the drone is to turn. Calculated from the CAD model and the masses of the parts</td></tr>
-          <tr><td><code>inertia_pitch_kgm2</code></td><td>0.0236</td><td><b>0.0134</b></td><td><code>estimate</code></td><td>Gazebo</td></tr>
-          <tr><td><code>inertia_yaw_kgm2</code></td><td>0.0439</td><td><b>0.0167</b></td><td><code>estimate</code></td><td>Gazebo</td></tr>
-          <tr><td><code>motor_forward_m</code></td><td>0.174</td><td><b>0.115</b></td><td><code>datasheet</code></td><td>both</td><td rowspan="2">CAD, or a ruler: centre of the drone to a motor</td></tr>
-          <tr><td><code>motor_sideways_m</code></td><td>0.174</td><td><b>0.115</b></td><td><code>datasheet</code></td><td>both</td></tr>
-          <tr><td><code>motor_height_m</code></td><td>0.06</td><td><b>−0.066</b></td><td><code>estimate</code></td><td>Gazebo</td><td>CAD. Minus, because our propellers are below the arms and below the centre of mass</td></tr>
-          <tr><td><code>propeller_diameter_m</code></td><td>0.33</td><td><b>0.178</b></td><td><code>datasheet</code></td><td>Gazebo</td><td>7 inches</td></tr>
-          <tr><td><code>motor_max_thrust_n</code></td><td>8.55</td><td><b>18.5</b></td><td><code>estimate</code></td><td>both</td><td>Thrust test: one motor at full throttle</td></tr>
-          <tr><td><code>motor_max_speed_rad_s</code></td><td>1000</td><td><b>2900</b></td><td><code>estimate</code></td><td>both</td><td>The same test. Small propellers turn faster</td></tr>
-          <tr><td><code>moment_constant_m</code></td><td>0.016</td><td><b>0.012</b></td><td><code>estimate</code></td><td>both</td><td>Thrust test: torque ÷ thrust</td></tr>
-          <tr><td><code>rate_gain_p</code></td><td>0.15</td><td><b>0.10</b></td><td><code>estimate</code></td><td>PX4</td><td rowspan="2">Tuning, as in Module 1 Meeting 3</td></tr>
-          <tr><td><code>rate_gain_d</code></td><td>0.003</td><td><b>0.002</b></td><td><code>estimate</code></td><td>PX4</td></tr>
+          <tr><td>Mass of the body</td><td><code>x500_base</code>: <code>&lt;mass&gt;2.0</code></td><td>not there</td></tr>
+          <tr><td>Inertia (roll, pitch, yaw)</td><td><code>x500_base</code>: <code>&lt;ixx&gt;</code>, <code>&lt;iyy&gt;</code>, <code>&lt;izz&gt;</code> 0.0217, 0.0217, 0.04</td><td>not there</td></tr>
+          <tr><td>Position of motor 1</td><td><code>x500_base</code>: <code>rotor_0</code>, <code>&lt;pose&gt;</code> 0.174, −0.174</td><td><code>CA_ROTOR0_PX</code> 0.13, <code>CA_ROTOR0_PY</code> 0.22</td></tr>
+          <tr><td>Fastest motor speed (rad/s)</td><td><code>x500</code>: <code>&lt;maxRotVelocity&gt;</code> 1000</td><td><code>SIM_GZ_EC_MAX1</code> 1000</td></tr>
+          <tr><td>Thrust: this × speed²</td><td><code>x500</code>: <code>&lt;motorConstant&gt;</code> 8.55e-06</td><td>not there</td></tr>
+          <tr><td>Throttle in hover</td><td>not there</td><td><code>MPC_THR_HOVER</code> 0.60</td></tr>
         </tbody>
-      </table>
-      In the file, type the minus sign as a normal <code>-</code>, and keep the commas.</li>
-    <li>Write both files from the list:
-      <div class="cmd"><pre>./module2 build_drone</pre></div></li>
-    <li>Compare what it prints:
-      <pre class="code">Class quad
-  weight                   19.1 N   (1.94 kg: drone 1.49, camera and PM sensor 0.45)
-  motor to motor            325 mm  (diagonal)
-  most thrust              74.0 N   (4 x 18.5 N)
-  thrust / weight          3.88
-  motor speed in hover     1472 rad/s of 2900
-  throttle in hover          48 %</pre>
-      <ul>
-        <li><b>still from the x500:</b> if this line appears, those values are not changed yet.</li>
-        <li><b>weight:</b> the camera and the PM sensor count too, because the drone carries them.</li>
-        <li><b>thrust / weight:</b> at 1 the drone can only just hover. About 2 is good for a camera drone. Ours has plenty to spare.</li>
-        <li><b>throttle in hover:</b> PX4 starts from this value. If it is wrong, the drone jumps up or sags at take-off.</li>
-      </ul></li>
-    <li>Find the position of motor 1 (front right) in both files:
-      <div class="cmd"><pre>grep -A2 "motor 1" models/class_quad/model.sdf
-grep "ROTOR0_P" drones/22001_gz_class_quad</pre></div>
-      The second number has the opposite sign: in Gazebo the y-axis points to the left of the drone, in PX4 to the right.</li>
+      </table></li>
+    <li>Stop the simulation: <span class="ui">Ctrl+C</span> in the first tab.</li>
   </ol>
-  <details class="more"><summary>Stuck, or short of time?</summary><div>
-    <p>Build the drone from the finished list. Your own list stays as it is:</p>
-    <div class="cmd"><pre>./module2 build_drone --finished</pre></div>
-    <p>Start again with the numbers of the x500 (your list is kept as <code>drones/class_quad_old.json</code>):</p>
-    <div class="cmd"><pre>./module2 build_drone --start-again</pre></div>
-  </div></details>
-  <details class="more"><summary>Try another value</summary><div>
-    <ol class="steps">
-      <li>Change a value in <code>drones/class_quad.json</code> and save.</li>
-      <li>See what it means for flying, without writing anything: <code>./module2 build_drone --check</code>. With <code>motor_max_thrust_n</code> 7, thrust / weight drops to 1.47 and you get a warning. With 4 the drone cannot take off, and nothing is written.</li>
-      <li>Set the value back, or run <code>./module2 build_drone</code> to use it. A drone that is already in the world keeps its old values: close Gazebo and open the world again.</li>
-    </ol>
-  </div></details>
-  <details class="more"><summary>What the script writes, and how PX4 finds the new drone</summary><div>
+  <details class="more"><summary>Why 4001, when the launch file says 4019? And why do the motor positions differ?</summary><div>
     <ul>
-      <li><b>Gazebo</b> finds the model by its folder: every folder in <code>models/</code> is in the Model library.</li>
-      <li><b>PX4</b> finds an airframe by its number. Ours is 22001. <code>start_px4</code> sees that the drone is a <code>class_quad</code>, copies the file to PX4 and starts PX4 with this number. (The x500 with gimbal is number 4019.)</li>
-      <li><b>One motor in Gazebo</b> is a propeller link, a joint that lets it turn, and a motor plugin with <code>motorConstant</code> (thrust = this × speed²) and <code>turningDirection</code>. The script calculates <code>motorConstant</code> from the thrust and the speed at full throttle.</li>
+      <li><code>4019_gz_x500_gimbal</code> is a short file: it reads <code>4001_gz_x500</code> first and then adds the settings of the gimbal. The model <code>x500_gimbal</code> does the same with the model <code>x500</code>, and that one with <code>x500_base</code>.</li>
+      <li>PX4's own file for the x500 (0.13 and 0.22 m) does not match its Gazebo model (0.174 m) exactly. The x500 still flies well, because PX4 corrects the difference all the time. For our drone both files have the same numbers.</li>
+    </ul>
+  </div></details>
+
+  <!-- ================= 2 Class files ================= -->
+  <h2 id="class-files">2. Open the files of the class drone</h2>
+  <figure>
+    <img src="img/two_drones.jpg" width="1400" height="600" alt="Two drones on the launch pad: the larger x500 on the left and the class drone with round propeller guards on the right, both with a gimbal camera and the orange PM sensor.">
+    <figcaption>The x500 (left) and our class drone (right), both with gimbal camera and PM sensor (orange box).</figcaption>
+  </figure>
+  <p>Our drone has the same two kinds of files. They are ready in the simulation folder:</p>
+  <div class="cmd"><pre>cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim
+gedit models/class_quad/model.sdf &amp;
+gedit drones/22001_gz_class_quad &amp;</pre></div>
+  <p>Compare the values with those of the real drone:</p>
+  <table class="ref">
+    <thead><tr><th>Value</th><th>x500</th><th>Class drone</th><th>File</th><th>How we got it</th></tr></thead>
+    <tbody>
+      <tr><td>Mass, with propellers and battery</td><td>2.06 kg</td><td><b>1.493 kg</b></td><td>Gazebo</td><td>Measured on a scale</td></tr>
+      <tr><td>Inertia: roll, pitch, yaw (kg·m²)</td><td>0.024, 0.024, 0.044</td><td><b>0.011, 0.0134, 0.0167</b></td><td>Gazebo</td><td>Estimate: CAD model and masses of the parts</td></tr>
+      <tr><td>Motors, forward and to the side</td><td>0.174 m</td><td><b>0.115 m</b></td><td>both</td><td>CAD model; 325 mm from motor to motor, across</td></tr>
+      <tr><td>Motors, up</td><td>0.06 m</td><td><b>−0.066 m</b></td><td>Gazebo</td><td>CAD model. Minus: our propellers are below the arms</td></tr>
+      <tr><td>Fastest motor speed</td><td>1000 rad/s</td><td><b>2900 rad/s</b></td><td>both</td><td>Estimate from the maker's motor test. Small propellers turn faster</td></tr>
+      <tr><td>Most thrust of one motor</td><td>8.5 N</td><td><b>18.5 N</b></td><td>Gazebo</td><td>Estimate from the maker's motor test</td></tr>
+      <tr><td>Throttle in hover</td><td>60 %</td><td><b>48 %</b></td><td>PX4</td><td>Calculated from weight and thrust</td></tr>
+      <tr><td>Roll gain P</td><td>0.15</td><td><b>0.10</b></td><td>PX4</td><td>Found by flying it in the simulation</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>The mass in the file is 1.465 kg.</b> That is the body alone. The four propellers are parts of their own, 0.007 kg each: 1.465 + 4 × 0.007 = 1.493 kg.</li>
+    <li><b>The thrust is in the file as <code>motorConstant</code>,</b> 2.2e-06. Thrust = <code>motorConstant</code> × speed²: 2.2e-06 × 2900² = 18.5 N.</li>
+    <li><b>Motor 1 is at the front right.</b> The sideways number has the opposite sign in the two files: in Gazebo the y-axis points to the left of the drone, in PX4 to the right.</li>
+  </ul>
+  <details class="more"><summary>What else is in the files?</summary><div>
+    <ul>
+      <li><b>One motor in Gazebo</b> is a propeller link (<code>rotor_0</code>), a joint that lets it turn, and a motor plugin with the speed, the thrust and the <code>turningDirection</code>.</li>
       <li><b>One motor in PX4</b> is <code>CA_ROTOR0_PX</code>, <code>_PY</code> (position) and <code>_KM</code> (turning direction and torque), and <code>SIM_GZ_EC_MIN1</code>, <code>_MAX1</code> (slowest and fastest speed).</li>
-      <li><b>PX4's own sensors</b> (gyroscope, accelerometer, compass, barometer, GPS) are part of the Gazebo model too, from <code>drones/sensors.sdf</code>. Without them PX4 does not get ready to fly.</li>
+      <li><b>PX4's own sensors</b> (gyroscope, accelerometer, compass, barometer, GPS) are part of the Gazebo model too. Without them PX4 does not get ready to fly.</li>
+      <li><b>The 3D look</b> comes from the CAD model of our drone. It does not change how the drone flies.</li>
       <li><b>The gimbal under the frame and the legs</b> are only in the simulation. The real drone has its gimbal on top and lands on its propeller guards. From there a camera cannot take photos straight down, because the drone itself is in the picture. The legs make room for the camera and weigh nothing.</li>
     </ul>
   </div></details>
 
-  <!-- ================= 4 Fit-out ================= -->
-  <h2 id="fit-out">4. Put the drone into the scene</h2>
+  <!-- ================= 3 Not linked ================= -->
+  <h2 id="not-linked">3. Start the class drone without the link</h2>
+  <p>First only Gazebo gets the class drone. PX4 keeps the settings of the x500.</p>
   <ol class="steps">
-    <li>Add these from the <span class="ui">Model library</span> in Gazebo, in this order. Click the model, then click on the launch pad:
+    <li>Make a copy of the launch file for your group (here G2) and open it:
+      <div class="cmd"><pre>cp module2_drone module2_drone_G2
+gedit module2_drone_G2 &amp;</pre></div></li>
+    <li>Change <b>one</b> line and save. The airframe stays 4019:
+      <pre class="code">DRONE=class_quad
+AIRFRAME=4019</pre></li>
+    <li>Start it and wait for <span class="ui">Ready To Fly</span> in QGroundControl:
+      <div class="cmd"><pre>./module2_drone_G2</pre></div></li>
+    <li>In QGroundControl: <span class="ui">Takeoff</span> → slide to confirm. Watch the numbers at the bottom right.
+      <figure>
+        <img src="img/motors_unlinked.png" width="1072" height="134" alt="Flight values in QGroundControl: altitude 0 metres, throttle 100 percent, motors at 915 to 1000 rad/s.">
+        <figcaption>Full throttle, motor 1 at 1000 rad/s, and the altitude is still 0 m. QGroundControl says "Flying", but the drone stands on the launch pad.</figcaption>
+      </figure></li>
+    <li>Stop everything: <span class="ui">Ctrl+C</span> in the terminal.</li>
+  </ol>
+  <p><b>Why does it not lift off?</b> PX4 believes that the motors can turn at most 1000 rad/s, as on the x500. With our small propellers that gives 2.2e-06 × 1000² = 2.2 N for each motor, 8.8 N together. The drone weighs 1.493 kg × 9.81 = 14.6 N.</p>
+
+  <!-- ================= 4 Link ================= -->
+  <h2 id="link">4. Link the files</h2>
+  <table class="ref">
+    <thead><tr><th>Program</th><th>How it finds the drone</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Gazebo</td><td>By the <b>name of the folder</b>. It looks in all folders of <code>GZ_SIM_RESOURCE_PATH</code> (section 2 of the launch file). Our <code>models</code> folder is one of them</td><td>Nothing more: <code>DRONE=class_quad</code> is the link</td></tr>
+      <tr><td>PX4</td><td>By the <b>number at the beginning of the file name</b>. It looks only in its own folder <code>airframes</code></td><td>Copy the file there, and give PX4 the number</td></tr>
+    </tbody>
+  </table>
+  <ol class="steps">
+    <li>Copy the file of the class drone to PX4:
+      <div class="cmd"><pre>cp drones/22001_gz_class_quad \
+  ~/px4-module2/PX4-Autopilot/build/px4_sitl_default/etc/init.d-posix/airframes/</pre></div></li>
+    <li>Look whether it is there, next to the files of PX4:
+      <div class="cmd"><pre>ls ~/px4-module2/PX4-Autopilot/build/px4_sitl_default/etc/init.d-posix/airframes/</pre></div></li>
+    <li>Change the second line of your launch file and save:
+      <pre class="code">DRONE=class_quad
+AIRFRAME=22001</pre></li>
+    <li>Start it again:
+      <div class="cmd"><pre>./module2_drone_G2</pre></div>
+      In the terminal PX4 now says <code>SYS_AUTOSTART: 22001</code>. Do not take off yet.</li>
+  </ol>
+
+  <!-- ================= 5 Check ================= -->
+  <h2 id="check">5. Check the values by hand</h2>
+  <p>A wrong number often gives no error message. So look in both running programs and compare with the two files you opened in section 2.</p>
+
+  <h3 id="check-px4">PX4: in QGroundControl</h3>
+  <ol class="steps">
+    <li><span class="ui">Q</span> → <span class="ui">Vehicle Configuration</span> → <span class="ui">Parameters</span>.</li>
+    <li>Type a name into the <span class="ui">Search</span> box. Before the next one: <span class="ui">Clear</span>.
       <table class="ref">
-        <thead><tr><th>Part</th><th>Folder in the library</th><th>Model</th><th>Pose (x, y, z)</th></tr></thead>
+        <thead><tr><th>Search</th><th>Without the link (x500)</th><th>Class drone</th></tr></thead>
         <tbody>
-          <tr><td>Drone</td><td><code>…/module2/sim/models</code></td><td><code>class_quad</code></td><td>0, 0, 0.45</td></tr>
-          <tr><td>Gimbal with camera</td><td><code>…/PX4-Autopilot/…</code></td><td><code>gimbal</code></td><td>none, it jumps under the drone</td></tr>
-          <tr><td>PM sensor</td><td><code>…/module2/sim/models</code></td><td><code>module2_pm_sensor</code></td><td>none, it jumps onto the drone</td></tr>
-          <tr><td>Top camera</td><td><code>…/module2/sim/models</code></td><td><code>module2_camera_top</code></td><td>145, 130, 190</td></tr>
+          <tr><td><code>SYS_AUTOSTART</code></td><td>4019</td><td><b>22001</b></td></tr>
+          <tr><td><code>CA_ROTOR0</code>: <code>_PX</code>, <code>_PY</code></td><td>0.13 m, 0.22 m</td><td><b>0.12 m, 0.12 m</b> (0.115, rounded)</td></tr>
+          <tr><td><code>CA_ROTOR0</code>: <code>_KM</code></td><td>0.050</td><td><b>0.012</b></td></tr>
+          <tr><td><code>SIM_GZ_EC_MAX</code>: 1 to 4</td><td>1000</td><td><b>2900</b></td></tr>
+          <tr><td><code>MPC_THR_HOVER</code></td><td>60 %</td><td><b>48 %</b></td></tr>
+          <tr><td><code>MC_ROLLRATE_P</code></td><td>0.150</td><td><b>0.100</b></td></tr>
         </tbody>
       </table>
       <figure>
-        <img src="img/class_quad.jpg" width="1200" height="800" alt="The class quadcopter with round propeller guards, red motors, orange and black propellers, blue battery, the orange PM sensor on top and the gimbal camera below.">
-        <figcaption>The finished drone: PM sensor on top of the battery, gimbal camera under the frame. The orange propellers are at the front.</figcaption>
+        <img src="img/parameters.png" width="1050" height="588" alt="The Parameters page of QGroundControl with the motor position 0.12 metres and the fastest motor speed 2900.">
+        <figcaption>Two searches, one below the other. Red: different from PX4's standard value.</figcaption>
       </figure></li>
-    <li>The world must be playing (❚❚ at the bottom left of Gazebo). Start PX4 in the second tab:
-      <div class="cmd"><pre>./module2 start_px4</pre></div></li>
-    <li>Start QGroundControl in a third tab:
-      <div class="cmd"><pre>./module2 start_qgc</pre></div></li>
-    <li>Check that PX4 has the right drone: QGroundControl → <span class="ui">Q</span> → <span class="ui">Vehicle Configuration</span> → <span class="ui">Actuators</span>. The motor positions must be 0.12 forward and 0.12 to the side (0.115, rounded), and the maximum of ESC 1 to 4 must be 2900. If you see 0.17 and 1000, PX4 still has the numbers of the x500.
+    <li>The same as a picture: <span class="ui">Actuators</span>, in the list on the left.
       <figure>
         <img src="img/actuators.png" width="786" height="582" alt="The Actuators page of QGroundControl with four motors, their positions, turning directions and a drawing of the drone.">
-        <figcaption>PX4's picture of the class quad: four motors, their positions in metres, turning directions, and slowest and fastest speed.</figcaption>
+        <figcaption>PX4's picture of the class drone: four motors, their positions in metres, turning directions, and slowest and fastest speed.</figcaption>
       </figure></li>
   </ol>
-  <details class="more"><summary>Short of time? Everything in one command</summary><div>
-    <p>Close Gazebo first. This opens the smoke scene with the class quad, gimbal camera, PM sensor, PX4 and the fixed cameras already in place:</p>
-    <div class="cmd"><pre>./module2 start_sim smoke_plume --panels --drone class_quad</pre></div>
-    <p>Then start QGroundControl.</p>
+
+  <h3 id="check-gazebo">Gazebo: in its own window</h3>
+  <p>Click a name in the <span class="ui">Entity Tree</span>. Its values appear above it, in the component inspector. <span class="ui">+</span> opens a row. Go by the names: Gazebo changes the order of the rows. A double click on <code>class_quad</code> shows its parts.</p>
+  <table class="ref">
+    <thead><tr><th>Click</th><th>Open the row</th><th>Value</th><th>Class drone</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="4"><code>class_quad</code></td><td>Source File Path</td><td>file</td><td><b>…/class_quad/model.sdf</b></td></tr>
+      <tr><td rowspan="3">System Plugin Info, then the first motor</td><td><code>maxRotVelocity</code></td><td><b>2900</b></td></tr>
+      <tr><td><code>motorConstant</code></td><td><b>2.2e&#8209;06</b></td></tr>
+      <tr><td><code>momentConstant</code></td><td><b>0.012</b></td></tr>
+      <tr><td rowspan="2"><code>base_link</code></td><td rowspan="2">Inertial</td><td>mass</td><td><b>1.47 kg</b> (1.465, rounded)</td></tr>
+      <tr><td>inertia</td><td><b>0.01051, 0.01291, 0.01596</b></td></tr>
+      <tr><td><code>rotor_0</code></td><td>Pose</td><td>X, Y, Z</td><td><b>0.115, −0.115, −0.066 m</b></td></tr>
+    </tbody>
+  </table>
+  <div class="pair">
+  <figure>
+    <img src="img/inspector_body.png" width="741" height="362" alt="Gazebo's component inspector for base_link: mass 1.47 kilograms and the inertia.">
+    <figcaption><code>base_link</code>: mass and inertia of the body.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/inspector_rotor.png" width="741" height="362" alt="Gazebo's component inspector for rotor_0: X 0.115, Y minus 0.115, Z minus 0.066.">
+    <figcaption><code>rotor_0</code>: position of motor 1.</figcaption>
+  </figure>
+  </div>
+  <figure>
+    <img src="img/inspector_motor.png" width="741" height="366" alt="Gazebo's component inspector for class_quad: the motor plugin with fastest speed 2900 and motor constant 2.2e-06.">
+    <figcaption><code>class_quad</code>: the motor plugin of motor 1.</figcaption>
+  </figure>
+
+  <h3 id="check-flight">Both together: in hover</h3>
+  <ol class="steps">
+    <li>Calculate how fast the motors must turn to carry the drone. Each motor carries a quarter of the weight, 14.6 N ÷ 4 = 3.66 N:
+      <pre class="code">speed = √(thrust ÷ motorConstant) = √(3.66 ÷ 2.2e-06) = 1290 rad/s</pre></li>
+    <li><span class="ui">Takeoff</span> → slide to confirm. Wait until the drone stands still in the air, then read <span class="ui">M1</span> to <span class="ui">M4</span> at the bottom right:
+      <figure>
+        <img src="img/motors_linked.png" width="1142" height="134" alt="Flight values in QGroundControl: altitude 2.5 metres, the four motors at 1287 to 1289 rad/s.">
+        <figcaption>The linked class drone in hover: all four motors close to 1290 rad/s.</figcaption>
+      </figure></li>
+    <li><span class="ui">Land</span>.</li>
+  </ol>
+  <details class="more"><summary>A value is not right?</summary><div>
+    <ul>
+      <li><b>All PX4 values are those of the x500:</b> <code>AIRFRAME</code> is still 4019, or the file was not saved. Change it, save, start again.</li>
+      <li><b>One PX4 value is different:</b> somebody changed it in QGroundControl. PX4 remembers such a change and uses it instead of the file. <span class="ui">Parameters</span> → <span class="ui">Tools</span> → <span class="ui">Reset all to firmware's defaults</span>, then start the launch file again.</li>
+      <li><b>A Gazebo value is different:</b> the file was changed after the start. Stop with <span class="ui">Ctrl+C</span> and start again.</li>
+    </ul>
   </div></details>
 
-  <!-- ================= 5 Fly ================= -->
-  <h2 id="fly">5. Fly one mission: low out, high back</h2>
+  <!-- ================= 6 Fit-out ================= -->
+  <h2 id="fit-out">6. Add the camera and the PM sensor</h2>
+  <ol class="steps">
+    <li>The drone is on the launch pad, and the world is playing. Add these from the <span class="ui">Model library</span>: click the model, then click on the launch pad.
+      <table class="ref">
+        <thead><tr><th>Part</th><th>Folder in the library</th><th>Model</th><th>Where it goes</th></tr></thead>
+        <tbody>
+          <tr><td>Gimbal with camera</td><td><code>…/PX4-Autopilot/…</code></td><td><code>gimbal</code></td><td>It jumps under the drone</td></tr>
+          <tr><td>PM sensor</td><td><code>…/module2/sim/models</code></td><td><code>module2_pm_sensor</code></td><td>It jumps onto the battery</td></tr>
+        </tbody>
+      </table>
+      <figure>
+        <img src="img/class_quad.jpg" width="1200" height="800" alt="The class drone with round propeller guards, red motors, orange and black propellers, blue battery, the orange PM sensor on top and the gimbal camera below.">
+        <figcaption>The finished drone: PM sensor on top of the battery, gimbal camera under the frame. The orange propellers are at the front.</figcaption>
+      </figure>
+      QGroundControl now shows the picture of the drone's camera, at the bottom left.</li>
+    <li>After a restart both parts are gone, and Gazebo can only save a whole world, not one drone. So the finished drone is a model of its own, <code>class_quad_gimbal</code>. Open it:
+      <div class="cmd"><pre>gedit models/class_quad_gimbal/model.sdf &amp;</pre></div>
+      It has no values of its own. It takes three models that exist already and joins them:
+      <pre class="code">&lt;include merge="true"&gt;&lt;uri&gt;model://class_quad&lt;/uri&gt;&lt;/include&gt;
+&lt;include merge="true"&gt;&lt;uri&gt;model://gimbal&lt;/uri&gt; ... &lt;/include&gt;
+&lt;include&gt;&lt;uri&gt;model://module2_pm_sensor&lt;/uri&gt; ... &lt;/include&gt;</pre></li>
+    <li>Stop with <span class="ui">Ctrl+C</span>, change the first line of your launch file, and save. The airframe stays the same, because the motors are the same:
+      <pre class="code">DRONE=class_quad_gimbal
+AIRFRAME=22001</pre></li>
+    <li>Start it again:
+      <div class="cmd"><pre>./module2_drone_G2</pre></div>
+      All parts are there from the start.</li>
+  </ol>
+  <p><b>What changes in hover?</b> The drone now carries 0.45 kg more, 1.94 kg together. The motors must turn faster, at 1470 rad/s on average. The front motors (<span class="ui">M1</span>, <span class="ui">M3</span>) turn at about 1500 and the rear ones at about 1440, because the camera sits a little in front of the centre. The throttle is now 48 %, the value in PX4's file: it counts camera and sensor. Without them it was 41 %.</p>
+  <details class="more"><summary>Short of time? Everything in one command</summary><div>
+    <p>Stop your launch file first. This opens the smoke scene with the finished drone, PX4, the panels and the fixed cameras. It also copies the file to PX4 and gives it the right number:</p>
+    <div class="cmd"><pre>./module2 start_sim smoke_plume --panels --drone class_quad_gimbal</pre></div>
+    <p>Then start QGroundControl in a new tab:</p>
+    <div class="cmd"><pre>./module2 start_qgc</pre></div>
+  </div></details>
+
+  <!-- ================= 7 Fly ================= -->
+  <h2 id="fly">7. Fly one mission: low out, high back</h2>
   <p>In Meeting 3 the PM readings and the photos came from two flights. Now one flight does both. The supplied mission is <code>low_out_high_back.plan</code> in <code>module2/sim/missions</code>:</p>
   <table class="ref">
     <thead><tr><th>Part</th><th>Height</th><th>Lines</th><th>Camera</th><th>Collects</th></tr></thead>
@@ -207,12 +327,11 @@ grep "ROTOR0_P" drones/22001_gz_class_quad</pre></div>
   </table>
   <figure>
     <img src="img/mission.jpg" width="1500" height="640" alt="The mission from above, the way out with eleven lines through the smoke and the way back with five lines, and the height during the flight.">
-    <figcaption>The mission, drawn from a recorded flight of the class quad.</figcaption>
+    <figcaption>The mission, drawn from a recorded flight of the class drone.</figcaption>
   </figure>
   <ol class="steps">
     <li>Open the live views, in a new tab:
       <div class="cmd"><pre>./module2 view_camera drone
-./module2 view_camera top
 ./module2 view_pm</pre></div></li>
     <li>In QGroundControl: <span class="ui">Q</span> → <span class="ui">Plan Flight</span> → <span class="ui">File</span> → <span class="ui">Open…</span> → double-click <code>low_out_high_back.plan</code>. Find the item in the list where the camera turns down.</li>
     <li><span class="ui">Upload Required</span> → <span class="ui">Exit Plan</span>.</li>
@@ -222,10 +341,10 @@ grep "ROTOR0_P" drones/22001_gz_class_quad</pre></div>
     <li>After landing, stop the recording:
       <div class="cmd"><pre>./module2 stop_record</pre></div></li>
   </ol>
-  <p><b>What is different from the x500?</b> The class quad is smaller, lighter and turns more easily, so its motors do other things. The mission is the same as for any drone: the plan says where to fly, and PX4 works out how.</p>
+  <p><b>What is different from the x500?</b> The class drone is smaller, lighter and turns more easily, so its motors do other things. The mission is the same as for any drone: the plan says where to fly, and PX4 works out how.</p>
 
-  <!-- ================= 6 Overlay ================= -->
-  <h2 id="overlay">6. Stitch the photos and put the readings on top</h2>
+  <!-- ================= 8 Overlay ================= -->
+  <h2 id="overlay">8. Stitch the photos and put the readings on top</h2>
   <ol class="steps">
     <li>Stitch the photos of the way back, as in Meeting 3:
       <div class="cmd"><pre>./module2 stitch G2</pre></div></li>
@@ -242,23 +361,21 @@ grep "ROTOR0_P" drones/22001_gz_class_quad</pre></div>
     <figcaption>Way back, 80 m: the drone flies above the smoke, and the readings show clean air everywhere.</figcaption>
   </figure>
   <p><b>The photos show smoke, but the readings of the way back do not. Why?</b> The camera sees the smoke from above. The PM sensor measures only the air at the drone, and the smoke tops out at about 40 m. Neither one alone tells you everything: the photos show where the smoke is, the low readings show how much is in it.</p>
-  <p>When you are finished:</p>
-  <div class="cmd"><pre>./module2 stop_all</pre></div>
+  <p>When you are finished: <span class="ui">Ctrl+C</span> in the terminal of the launch file.</p>
   <details class="more"><summary>Something does not work?</summary><div>
     <ul>
-      <li><b>JSON error with a line number:</b> a comma or quote is missing on that line or the one before.</li>
-      <li><b>"drones/class_quad.json was changed":</b> run <code>./module2 build_drone</code>, then open the world again.</li>
-      <li><b>The drone looks or flies as before the change:</b> close Gazebo and open the world again.</li>
-      <li><b>PX4 says "No drone in …":</b> add <code>class_quad</code> to the world first and press play.</li>
-      <li><b>The motors run but the drone does not lift off:</b> it stands inside the launch pad. Stop PX4 (<span class="ui">Ctrl+C</span>), delete the drone, gimbal and PM sensor, add them again and set the drone's z to 0.45.</li>
-      <li><b>The drone tips over at take-off:</b> motor positions or turning directions in the two files do not match. Do not edit them by hand; run <code>./module2 build_drone</code>.</li>
+      <li><b>PX4 says "no autostart file found" and everything closes:</b> the file <code>22001_gz_class_quad</code> is not in PX4's folder. Copy it (section 4).</li>
+      <li><b>No drone on the launch pad, and PX4 says "Accel Sensor 0 missing":</b> the name in <code>DRONE</code> is not a folder in <code>models</code>. Check the spelling; no spaces around <code>=</code>.</li>
+      <li><b>The motors run at 1000 rad/s but the drone does not lift off:</b> PX4 still has the x500 (section 3). Set <code>AIRFRAME=22001</code>.</li>
+      <li><b>The drone tips over at take-off:</b> motor positions in the two files do not match. Get the original files back: <code>git checkout models/class_quad drones</code>, copy the PX4 file again, and restart.</li>
+      <li><b>QGroundControl is already open:</b> close its window, then start the launch file again.</li>
       <li><b>The gimbal does not jump to the drone:</b> add the drone first, and only one drone.</li>
       <li><b>overlay makes only one picture:</b> it found a newer flight. Choose yours: <code>./module2 overlay G2 --high out_and_back --low out_and_back</code>.</li>
     </ul>
   </div></details>
 
-  <!-- ================= 7 Isaac ================= -->
-  <h2 id="isaac">7. Isaac Sim: realistic smoke and site</h2>
+  <!-- ================= 9 Isaac ================= -->
+  <h2 id="isaac">9. Isaac Sim: realistic smoke and site</h2>
   <p>Gazebo is light and quick, so it is good for learning and for testing missions. NVIDIA Isaac Sim looks much more real: the smoke is a computed flow of air with eddies, and the light is ray-traced. This matters when a camera and image recognition are tested. The same drone task is built there for a real test site, UMore Park in Rosemount, Minnesota, with its wind turbine and met tower.</p>
   <p>The live demo shows the site, the smoke, the views of different cameras, and a flight around the plume. A trained network marks the smoke in the drone's camera picture.</p>
   <figure>
@@ -334,16 +451,14 @@ cd autonomous-drone-for-dynamic-smoke-plume-tracking</pre></div></li>
   <table class="ref">
     <thead><tr><th>Command</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td><code>./module2 open_world smoke_plume --panels</code></td><td>Forest, fire and smoke without a drone, with both panels</td></tr>
-      <tr><td><code>./module2 build_drone</code></td><td>Make the class quad for Gazebo and PX4 from <code>drones/class_quad.json</code>. <code>--check</code>: only show the numbers. <code>--finished</code>: use the finished list</td></tr>
-      <tr><td><code>./module2 start_px4</code></td><td>PX4 for the drone in the world; it picks the right airframe</td></tr>
-      <tr><td><code>./module2 start_qgc</code></td><td>QGroundControl, with the supplied missions</td></tr>
-      <tr><td><code>./module2 start_sim smoke_plume --panels --drone class_quad</code></td><td>Everything of this meeting already in place</td></tr>
-      <tr><td><code>./module2 view_camera NAME</code></td><td>Live video: <code>drone</code>, <code>top</code> or <code>side</code></td></tr>
+      <tr><td><code>./module2_drone</code></td><td>Smoke scene with the x500, QGroundControl and PX4. Stop: <span class="ui">Ctrl+C</span></td></tr>
+      <tr><td><code>./module2_drone_G2</code></td><td>Your own copy, with the drone and the airframe that you set in it</td></tr>
+      <tr><td><code>./module2 start_sim smoke_plume --panels --drone class_quad_gimbal</code></td><td>Everything of this meeting already in place, with panels and fixed cameras. Then <code>./module2 start_qgc</code></td></tr>
+      <tr><td><code>./module2 view_camera NAME</code></td><td>Live video: <code>drone</code> or <code>follow</code>; after <code>start_sim</code> also <code>top</code> and <code>side</code></td></tr>
       <tr><td><code>./module2 view_pm</code></td><td>Live PM readings in the web browser</td></tr>
       <tr><td><code>./module2 record_all GROUP --name NAME</code></td><td>Record photos, PM readings, position and attitude once per second</td></tr>
       <tr><td><code>./module2 stop_record</code></td><td>Stop and save the recording</td></tr>
-      <tr><td><code>./module2 stitch GROUP</code></td><td>One large picture from the photos taken straight down</td></tr>
+      <tr><td><code>./module2 stitch GROUP</code></td><td>One large picture from the photos taken straight down, and a video of how it is made</td></tr>
       <tr><td><code>./module2 overlay GROUP</code></td><td>PM readings on the stitched picture: one picture for the way out, one for the way back</td></tr>
       <tr><td><code>./module2 stop_all</code></td><td>Stop Gazebo, PX4 and scripts</td></tr>
     </tbody>

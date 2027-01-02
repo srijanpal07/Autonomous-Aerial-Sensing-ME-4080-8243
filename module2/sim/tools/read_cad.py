@@ -6,7 +6,7 @@
 
 Reads   drones/cad/CourseDrone_325_Master.step.xz   (as exported from Fusion, only compressed)
 Writes  models/class_quad/meshes/body.obj, prop_ccw.obj, prop_cw.obj
-Prints  centre of mass and inertia, to be copied to drones/class_quad_finished.json
+Prints  centre of mass and inertia, to be copied to drones/class_quad.json
 
 Only needed again when the CAD changes. Left out: Jetson, ODIN1 and their mounts, because the mass in
 7in_Quadrotor_Specifications.xlsx is without them. Added: the flight battery, which is not in the CAD.

@@ -6,8 +6,8 @@
     ./module2 check --meeting 1        only this part again, after a repair (1, or 2 = Meetings 2 to 4)
 
 It does what the students do, only shorter: open a world, add the drone, start PX4 and QGroundControl,
-fly, look through the cameras, measure the smoke, record, fly one mission with the class quad, stitch
-and overlay. It leaves the students' files as they are. Its own go to logs/check/:
+fly, look through the cameras, measure the smoke, record, fly one mission with the class drone, stitch
+and overlay. Its own files go to logs/check/:
 report.txt (copy it to notes/course-laptops.md), the pictures it made and the messages of the programs.
 
 ok = works.  LOOK = works, but read the line.  FAILED = fix this first; the line says where to look.
@@ -37,9 +37,6 @@ OUT = os.path.join(SIM, "logs", "check")
 PX4 = os.environ.get("PX4_DIR", os.path.expanduser("~/px4-module2/PX4-Autopilot"))
 BUILD = os.path.join(PX4, "build", "px4_sitl_default")
 QGC = os.path.join(SIM, "qgc", "QGroundControl-x86_64.AppImage")
-STUDENT_DRONE = [os.path.join(SIM, "models", "class_quad", "model.sdf"),
-                 os.path.join(SIM, "models", "class_quad", "model.config"),
-                 os.path.join(SIM, "drones", "22001_gz_class_quad")]
 GOOD, SLOW = 0.8, 0.4                         # simulation speed, 1 = real time
 SETUP = "setup/LAPTOP_SETUP.md"
 ENV = dict(os.environ, MODULE2_NO_OPEN="1", MODULE2_RECORDINGS=os.path.join(OUT, "recordings"), PYTHONUNBUFFERED="1")
@@ -228,8 +225,8 @@ def check_installed():
         except (OSError, ValueError, KeyError, AssertionError):
             plans.append(p)
     R.test(not plans, "Supplied missions (6)", "Missions missing or damaged: " + ", ".join(plans), "git checkout module2/sim/missions")
-    drone = subprocess.run([sys.executable, os.path.join(HERE, "build_drone.py"), "--check", "--finished"], capture_output=True, text=True)
-    R.test(drone.returncode == 0, "Class quad: list of numbers", "Class quad: " + drone.stderr.strip()[-200:])
+    drone = subprocess.run([sys.executable, os.path.join(HERE, "build_drone.py"), "--check"], capture_output=True, text=True)
+    R.test(drone.returncode == 0, "Class drone: files for Gazebo and PX4", "Class drone: " + drone.stderr.strip()[-200:], "git checkout module2/sim/drones module2/sim/models")
 
 
 # ---- a running simulation -----------------------------------------------------------------------
@@ -531,14 +528,15 @@ def check_smoke_and_sensor(sim):
 def check_meetings234(load):
     if not pids("/usr/bin/QGroundControl"):
         start_qgc()                                   # PX4 wants a ground station; normally open from Meeting 1
-    R.part("Meetings 2, 3 and 4: cameras, smoke, PM sensor, one mission with the class quad")
-    good, text = command("build_drone", "--finished", timeout=30)
-    R.test(good, "Class quad made from its list of numbers", "Class quad: " + last_line(text), stop=True)
-    sim = Sim("smoke", "start_sim", "smoke_plume", "--panels", "--drone", "class_quad")
+    R.part("Meetings 2, 3 and 4: cameras, smoke, PM sensor, one mission with the class drone")
+    sim = Sim("smoke", "start_sim", "smoke_plume", "--panels", "--drone", "class_quad_gimbal")
     try:
         R.ok("Gazebo opens the smoke scene")
-        R.test(px4_ready(sim.log), "PX4 runs with the class quad: ready for takeoff", "PX4 did not become ready for takeoff",
+        R.test(px4_ready(sim.log), "PX4 runs with the class drone: ready for takeoff", "PX4 did not become ready for takeoff",
                f"Messages in {os.path.relpath(sim.log, SIM)}", stop=True)
+        good, text = command("check_drone", timeout=30)
+        R.test(good, "PX4 and Gazebo use the values of the class drone (check_drone)", "check_drone: " + last_line(text),
+               "All values: logs/check/commands.log")
         check_cameras(sim)
         check_smoke_and_sensor(sim)
 
@@ -551,7 +549,7 @@ def check_meetings234(load):
             flown = ""
         except (Exception, SystemExit) as e:
             flown = f"{type(e).__name__} {e}"
-        R.test(not flown, f"The class quad flies the mission and lands ({(time.time() - t0) / 60:.1f} min)", f"The mission did not finish: {flown[:150]}")
+        R.test(not flown, f"The class drone flies the mission and lands ({(time.time() - t0) / 60:.1f} min)", f"The mission did not finish: {flown[:150]}")
         say_speed("Simulation speed with smoke, four cameras and recording", sim.speed_since(n))
         good, text = command("stop_record", timeout=60)
         if flown:
@@ -589,7 +587,7 @@ def check_recording(text):
            f"The camera did not look down on the way back (lowest angle {d['camera_tilt_deg'].min():.0f} deg)")
     for cmd, files, what in (("pm_path", ["pm_path.png"], "Flight path coloured by the reading"),
                              ("pm_map", ["pm_map.png"], "Smoke map"),
-                             ("stitch", ["stitched.jpg", "how_stitched.jpg"], "Photos stitched to one picture"),
+                             ("stitch", ["stitched.jpg", "how_stitched.jpg", "stitching.webm"], "Photos stitched to one picture, with the video"),
                              ("overlay", ["pm_overlay_out.png", "pm_overlay_back.png"], "PM readings on the picture, way out and way back")):
         t0 = time.time()
         good, text = command(cmd, "GTA", timeout=180)
@@ -644,9 +642,6 @@ def main():
     elif R.count["FAILED"] and not os.path.exists(os.path.join(BUILD, "bin", "px4")):
         R.say("\nThe flights were skipped: something is not installed.")
     else:
-        keep = os.path.join(OUT, "students_drone")
-        os.makedirs(keep)
-        saved = [(f, shutil.copy2(f, keep)) for f in STUDENT_DRONE if os.path.exists(f)]
         load = Load()
         load.start()
         signal.signal(signal.SIGTERM, signal.default_int_handler)         # as Ctrl+C
@@ -657,12 +652,6 @@ def main():
                 attempt(check_meetings234, load)
         finally:                                                      # also after Ctrl+C
             close_qgc()
-            for f in STUDENT_DRONE:
-                if os.path.exists(f):
-                    os.remove(f)
-            for f, copy in saved:
-                shutil.copy2(copy, f)
-            shutil.rmtree(keep)
         R.say("\nNot tested: the mouse in the Gazebo window, a transmitter on USB, Isaac Sim.")
     n = R.count
     R.say(f"\n{n['ok']} ok, {n['LOOK']} to look at, {n['FAILED']} failed.  ({(time.time() - began) / 60:.1f} min)")

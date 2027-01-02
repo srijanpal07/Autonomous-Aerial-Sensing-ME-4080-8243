@@ -100,7 +100,7 @@ cd ~/Repos/Autonomous-Aerial-Sensing-ME-4080-8243/module2/sim
 bash setup/install_all.sh
 ```
 It asks for the password once and then works alone, 20 min to 1 h: Gazebo Harmonic, video tools, Terminator, PX4 v1.16.2 (download and
-build), Python tools, our Gazebo plugins, the class quad, QGroundControl. If it stops, the last lines say where; run it again and it
+build), Python tools, our Gazebo plugins, QGroundControl. If it stops, the last lines say where; run it again and it
 continues. All messages: `logs/install.log`. Then restart the laptop.
 
 Terminator is now the terminal that Ctrl+Alt+T opens: Ctrl+Shift+O splits it into top and bottom, Ctrl+Shift+E into left and right,

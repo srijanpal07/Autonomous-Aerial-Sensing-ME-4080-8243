@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The class drone in Gazebo: how heavy it is, where its motors are, how strong they are, how it looks.
+     PX4 has its own file for the same drone: drones/22001_gz_class_quad.
+
+     Course team: ./module2 build_drone writes both files from drones/class_quad.json. Change that list, not this file. -->
+<sdf version="1.9">
+  <model name="class_quad">
+    <pose>0 0 0.28 0 0 0</pose>
+    <self_collide>false</self_collide>
+
+    <!-- the body: mass, inertia, 3D model, landing gear and PX4's sensors -->
+    <link name="base_link">
+      <inertial>
+        <mass>1.465</mass>      <!-- kg; with the four propellers 1.493 (measured) -->
+        <!-- kg m^2, roll, pitch, yaw; with the propellers 0.011, 0.0134, 0.0167 (estimate) -->
+        <inertia><ixx>0.01051</ixx><iyy>0.01291</iyy><izz>0.01596</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="body"><pose>0 0 -0.041 0 0 0</pose>
+        <geometry><mesh><uri>model://class_quad/meshes/body.obj</uri></mesh></geometry></visual>
+      <collision name="body_solid"><pose>0 0 -0.065 0 0 0</pose>
+        <geometry><box><size>0.43 0.43 0.05</size></box></geometry></collision>
+      <visual name="skid_left"><pose>0 0.195 -0.274 0 0 0</pose><geometry><box><size>0.24 0.012 0.012</size></box></geometry>
+        <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      <collision name="skid_left_solid"><pose>0 0.195 -0.274 0 0 0</pose><geometry><box><size>0.24 0.012 0.012</size></box></geometry></collision>
+      <visual name="leg_left_front"><pose>0.05 0.195 -0.184 0 0 0</pose><geometry><box><size>0.010 0.010 0.192</size></box></geometry>
+        <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      <visual name="leg_left_rear"><pose>-0.05 0.195 -0.184 0 0 0</pose><geometry><box><size>0.010 0.010 0.192</size></box></geometry>
+        <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      <visual name="skid_right"><pose>0 -0.195 -0.274 0 0 0</pose><geometry><box><size>0.24 0.012 0.012</size></box></geometry>
+        <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      <collision name="skid_right_solid"><pose>0 -0.195 -0.274 0 0 0</pose><geometry><box><size>0.24 0.012 0.012</size></box></geometry></collision>
+      <visual name="leg_right_front"><pose>0.05 -0.195 -0.184 0 0 0</pose><geometry><box><size>0.010 0.010 0.192</size></box></geometry>
+        <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      <visual name="leg_right_rear"><pose>-0.05 -0.195 -0.184 0 0 0</pose><geometry><box><size>0.010 0.010 0.192</size></box></geometry>
+        <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      <visual name="gimbal_place"><pose>0 0 -0.045 0 0 3.14159</pose><geometry><box><size>0.001 0.001 0.001</size></box></geometry></visual>
+      <visual name="pm_sensor_place"><pose>0.018 0 0.094 0 0 0.00000</pose><geometry><box><size>0.001 0.001 0.001</size></box></geometry></visual>
+      <sensor name="air_pressure_sensor" type="air_pressure">
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <air_pressure>
+          <pressure>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.01</stddev>
+            </noise>
+          </pressure>
+        </air_pressure>
+      </sensor>
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <always_on>1</always_on>
+        <update_rate>100</update_rate>
+        <magnetometer>
+          <!-- TODO: update to fix units and coordinate system when we move past Harmonic -->
+          <!-- See https://github.com/gazebosim/gz-sim/pull/2460 -->
+          <!-- 3mgauss RMS: NOTE: noise is in tesla but sensor reports data in gauss -->
+          <!-- Noise modeled after IIS2MDC -->
+          <x>
+            <noise type="gaussian">
+              <stddev>0.0001</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <stddev>0.0001</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <stddev>0.0001</stddev>
+            </noise>
+          </z>
+        </magnetometer>
+      </sensor>
+      <sensor name="navsat_sensor" type="navsat">
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+      </sensor>
+      <sensor name="imu_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>250</update_rate>
+        <imu>
+          <angular_velocity>
+            <x>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.00018665</stddev>
+                <dynamic_bias_stddev>3.8785e-05</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>1000</dynamic_bias_correlation_time>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.00018665</stddev>
+                <dynamic_bias_stddev>3.8785e-05</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>1000</dynamic_bias_correlation_time>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.00018665</stddev>
+                <dynamic_bias_stddev>3.8785e-05</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>1000</dynamic_bias_correlation_time>
+              </noise>
+            </z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.00186</stddev>
+                <dynamic_bias_stddev>0.006</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>300</dynamic_bias_correlation_time>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.00186</stddev>
+                <dynamic_bias_stddev>0.006</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>300</dynamic_bias_correlation_time>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.00186</stddev>
+                <dynamic_bias_stddev>0.006</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>300</dynamic_bias_correlation_time>
+              </noise>
+            </z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </link>
+
+    <!-- motor 1: front right, turns counter-clockwise seen from above -->
+    <link name="rotor_0">
+      <pose>0.115 -0.115 -0.066 0 0 0</pose>      <!-- m: forward, to the left, up -->
+      <inertial><mass>0.007</mass><inertia><ixx>1e-06</ixx><iyy>1.848e-05</iyy><izz>1.848e-05</izz></inertia></inertial>
+      <visual name="propeller"><geometry><mesh><scale>0.9944 0.9944 0.9944</scale>
+        <uri>model://class_quad/meshes/prop_ccw.obj</uri></mesh></geometry>
+        <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_0_joint" type="revolute"><parent>base_link</parent><child>rotor_0</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit></axis></joint>
+
+    <!-- motor 2: rear left, turns counter-clockwise seen from above -->
+    <link name="rotor_1">
+      <pose>-0.115 0.115 -0.066 0 0 0</pose>      <!-- m: forward, to the left, up -->
+      <inertial><mass>0.007</mass><inertia><ixx>1e-06</ixx><iyy>1.848e-05</iyy><izz>1.848e-05</izz></inertia></inertial>
+      <visual name="propeller"><geometry><mesh><scale>0.9944 0.9944 0.9944</scale>
+        <uri>model://class_quad/meshes/prop_ccw.obj</uri></mesh></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_1_joint" type="revolute"><parent>base_link</parent><child>rotor_1</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit></axis></joint>
+
+    <!-- motor 3: front left, turns clockwise seen from above -->
+    <link name="rotor_2">
+      <pose>0.115 0.115 -0.066 0 0 0</pose>      <!-- m: forward, to the left, up -->
+      <inertial><mass>0.007</mass><inertia><ixx>1e-06</ixx><iyy>1.848e-05</iyy><izz>1.848e-05</izz></inertia></inertial>
+      <visual name="propeller"><geometry><mesh><scale>0.9944 0.9944 0.9944</scale>
+        <uri>model://class_quad/meshes/prop_cw.obj</uri></mesh></geometry>
+        <material><ambient>0.85 0.45 0.1 1</ambient><diffuse>0.85 0.45 0.1 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_2_joint" type="revolute"><parent>base_link</parent><child>rotor_2</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit></axis></joint>
+
+    <!-- motor 4: rear right, turns clockwise seen from above -->
+    <link name="rotor_3">
+      <pose>-0.115 -0.115 -0.066 0 0 0</pose>      <!-- m: forward, to the left, up -->
+      <inertial><mass>0.007</mass><inertia><ixx>1e-06</ixx><iyy>1.848e-05</iyy><izz>1.848e-05</izz></inertia></inertial>
+      <visual name="propeller"><geometry><mesh><scale>0.9944 0.9944 0.9944</scale>
+        <uri>model://class_quad/meshes/prop_cw.obj</uri></mesh></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_3_joint" type="revolute"><parent>base_link</parent><child>rotor_3</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit></axis></joint>
+
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_0_joint</jointName> <linkName>rotor_0</linkName> <motorNumber>0</motorNumber>
+      <turningDirection>ccw</turningDirection> <motorType>velocity</motorType>
+      <maxRotVelocity>2900</maxRotVelocity>            <!-- fastest speed, rad/s (estimate) -->
+      <motorConstant>2.2e-06</motorConstant>       <!-- thrust = this x speed^2 (estimate) -->
+      <momentConstant>0.012</momentConstant>            <!-- yaw torque = this x thrust (estimate) -->
+      <timeConstantUp>0.0125</timeConstantUp> <timeConstantDown>0.025</timeConstantDown>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <rotorDragCoefficient>2.78e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_1_joint</jointName> <linkName>rotor_1</linkName> <motorNumber>1</motorNumber>
+      <turningDirection>ccw</turningDirection> <motorType>velocity</motorType>
+      <maxRotVelocity>2900</maxRotVelocity>            <!-- fastest speed, rad/s (estimate) -->
+      <motorConstant>2.2e-06</motorConstant>       <!-- thrust = this x speed^2 (estimate) -->
+      <momentConstant>0.012</momentConstant>            <!-- yaw torque = this x thrust (estimate) -->
+      <timeConstantUp>0.0125</timeConstantUp> <timeConstantDown>0.025</timeConstantDown>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <rotorDragCoefficient>2.78e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_2_joint</jointName> <linkName>rotor_2</linkName> <motorNumber>2</motorNumber>
+      <turningDirection>cw</turningDirection> <motorType>velocity</motorType>
+      <maxRotVelocity>2900</maxRotVelocity>            <!-- fastest speed, rad/s (estimate) -->
+      <motorConstant>2.2e-06</motorConstant>       <!-- thrust = this x speed^2 (estimate) -->
+      <momentConstant>0.012</momentConstant>            <!-- yaw torque = this x thrust (estimate) -->
+      <timeConstantUp>0.0125</timeConstantUp> <timeConstantDown>0.025</timeConstantDown>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <rotorDragCoefficient>2.78e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_3_joint</jointName> <linkName>rotor_3</linkName> <motorNumber>3</motorNumber>
+      <turningDirection>cw</turningDirection> <motorType>velocity</motorType>
+      <maxRotVelocity>2900</maxRotVelocity>            <!-- fastest speed, rad/s (estimate) -->
+      <motorConstant>2.2e-06</motorConstant>       <!-- thrust = this x speed^2 (estimate) -->
+      <momentConstant>0.012</momentConstant>            <!-- yaw torque = this x thrust (estimate) -->
+      <timeConstantUp>0.0125</timeConstantUp> <timeConstantDown>0.025</timeConstantDown>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <rotorDragCoefficient>2.78e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+  </model>
+</sdf>

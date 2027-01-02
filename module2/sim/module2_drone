@@ -1,0 +1,40 @@
+#!/bin/bash
+# Opens the smoke scene with one drone on the launch pad, QGroundControl and PX4.
+# Your own copy: cp module2_drone module2_drone_G2     Use: ./module2_drone_G2     Stop: Ctrl+C
+
+DRONE=x500_gimbal        # Gazebo: the drone's folder in one of the models folders
+AIRFRAME=4019            # PX4: the number of the drone's file in PX4's airframes folder
+
+trap 'kill 0' EXIT       # at the end, close what this file started
+
+# 1. Folders
+cd "$(dirname "$0")"                     # the folder of this file, module2/sim
+PX4=$HOME/px4-module2/PX4-Autopilot
+WORLD=smoke_plume
+
+# 2. Gazebo settings: where the models and plugins are (ours and PX4's); draw on the NVIDIA card
+export GZ_SIM_RESOURCE_PATH=$PWD/models:$PX4/Tools/simulation/gz/models
+export GZ_SIM_SYSTEM_PLUGIN_PATH=$PX4/build/px4_sitl_default/src/modules/simulation/gz_plugins:$PWD/build/plugins/lib
+export GZ_GUI_PLUGIN_PATH=$PWD/build/plugins/lib
+export GZ_SIM_SERVER_CONFIG_PATH=$PWD/config/server.config
+export GZ_IP=127.0.0.1
+source config/nvidia.sh
+
+# 3. Gazebo with the smoke scene
+gz sim -r --gui-config gui/module2_gui.config worlds/$WORLD.sdf &
+until gz topic -l | grep -q "/world/$WORLD/clock"; do sleep 1; done
+
+# 4. The drone on the launch pad: the same as a click in the Model library
+gz service -s /world/$WORLD/create --reqtype gz.msgs.EntityFactory --reptype gz.msgs.Boolean --timeout 10000 \
+  --req "sdf_filename: 'model://$DRONE', name: '$DRONE', pose: {position: {z: 0.45}}"
+
+# 5. QGroundControl with the course settings
+./module2 start_qgc &
+
+# 6. PX4 for this drone (the two export lines: quicker answer to the sticks)
+cd $PX4/build/px4_sitl_default/rootfs
+rm -f dataman            # forget the last mission: PX4 would go on from its end
+export PX4_PARAM_MPC_JERK_MAX=30 PX4_PARAM_MPC_XY_MAN_EXPO=0.3
+export PX4_PARAM_MPC_Z_MAN_EXPO=0.3 PX4_PARAM_MPC_YAW_EXPO=0.3
+PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=$WORLD PX4_GZ_MODEL_NAME=$DRONE \
+  PX4_SYS_AUTOSTART=$AIRFRAME ../bin/px4 ../etc

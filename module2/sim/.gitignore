@@ -8,9 +8,5 @@ worlds/saved/GTA/
 missions/saved/GTA/
 recordings/
 qgc/
-drones/class_quad.json
-drones/class_quad_old.json
-drones/22001_gz_class_quad
 drones/cad/*.step
-models/class_quad/model.sdf
-models/class_quad/model.config
+module2_drone_G*

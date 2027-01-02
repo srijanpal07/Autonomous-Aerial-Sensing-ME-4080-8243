@@ -260,10 +260,11 @@
   <!-- ================= 5 Stitch ================= -->
   <h2 id="stitch">5. Stitch the photos</h2>
   <div class="cmd"><pre>./module2 stitch G2</pre></div>
-  <p>This puts the photos of the high flight together into one large picture. It takes a few seconds and saves two files in the folder of that recording:</p>
+  <p>This puts the photos of the high flight together into one large picture. It takes about 10 seconds and saves three files in the folder of that recording:</p>
   <ul>
     <li><code>stitched.jpg</code>: the large picture. North is up, and 1 pixel is 20 cm on the ground.</li>
     <li><code>how_stitched.jpg</code>: how it was made, with three single photos, the place of every photo, and the result.</li>
+    <li><code>stitching.webm</code>: a video of the stitching, photo by photo.</li>
   </ul>
   <figure>
     <img src="img/stitched.jpg" width="1000" height="1000" alt="One large picture of the forest from above, made of many photos, with the smoke plume drifting to the right.">
@@ -274,6 +275,10 @@
     <li><b>Why does the smoke look so smooth?</b> It moves between the photos and the forest does not, so the picture shows an average of the smoke over the flight.</li>
     <li><b>Why do trees at the edges lean?</b> Only the ground lines up exactly. Everything that stands higher is seen from the side.</li>
   </ul>
+  <figure>
+    <video controls preload="none" playsinline width="1644" height="700" poster="img/stitching.jpg"><source src="video/stitching.mp4" type="video/mp4"></video>
+    <figcaption>Stitching, photo by photo (18 s). Left: the photo, with its position, height, tilt and heading. Right: its place on the ground, in yellow. In this example the camera is zoomed in to 60°.</figcaption>
+  </figure>
 
   <h3 id="why-stitch">Why stitch at all?</h3>
   <p>The drone camera has a very wide view. From 80 m, a single photo already shows almost everything, so the stitched picture looks like one photo. With a camera that is zoomed in, each photo shows only a piece of the scene, but with more detail. Then you need stitching to see the whole. Two examples with the field of view at 60° instead of 115°:</p>
@@ -315,7 +320,7 @@
     <li>Record and fly:
       <div class="cmd"><pre>./module2 record_all G2 --name camera_down_50m</pre></div>
       After landing, <code>./module2 stop_record</code>.</li>
-    <li>Stitch, and compare <code>how_stitched.jpg</code> with the one of your 80 m flight:
+    <li>Stitch, and compare <code>how_stitched.jpg</code> and the video with those of your 80 m flight:
       <div class="cmd"><pre>./module2 stitch G2</pre></div></li>
     <li>Set the camera back: <span class="ui">↺</span> next to <span class="ui">Field of view</span>.</li>
   </ol>
@@ -352,7 +357,7 @@
       <tr><td><code>./module2 stop_record</code></td><td>Stop and save the recording</td></tr>
       <tr><td><code>./module2 pm_path GROUP</code></td><td>Flight path coloured by the PM reading</td></tr>
       <tr><td><code>./module2 pm_map GROUP</code></td><td>Smoke map of one low flight</td></tr>
-      <tr><td><code>./module2 stitch GROUP</code></td><td>One large picture from the photos of the high flight. <code>--resolution 0.1</code>: more detail</td></tr>
+      <tr><td><code>./module2 stitch GROUP</code></td><td>One large picture from the photos of the high flight, and a video of how it is made. <code>--resolution 0.1</code>: more detail</td></tr>
       <tr><td><code>./module2 overlay GROUP</code></td><td>PM readings of the north-south flight on the stitched picture. <code>--lines ew</code>: of the east-west flight</td></tr>
       <tr><td><code>./module2 stop_all</code></td><td>Stop Gazebo, PX4 and scripts</td></tr>
     </tbody>

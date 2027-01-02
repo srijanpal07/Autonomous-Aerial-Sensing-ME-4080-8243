@@ -79,9 +79,8 @@ python3 -m venv --system-site-packages .venv
 .venv/bin/pip install -r scripts/requirements.txt
 [ "$release" != 22.04 ] || bash setup/gazebo_messages_2204.sh
 
-say "5/6 Our Gazebo plugins and the class quad"
+say "5/6 Our Gazebo plugins"
 ./module2 build
-[ -f drones/class_quad.json ] || ./module2 build_drone
 
 say "6/6 QGroundControl"
 ./module2 get_qgc 2>&1 | { grep -vE '^ *[0-9]+K [ .]' || true; }        # without wget's thousands of progress lines

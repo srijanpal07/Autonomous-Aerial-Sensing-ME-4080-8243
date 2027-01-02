@@ -1,5 +1,5 @@
 {
-  "_about": "The class quad with all its numbers. Make this drone:  ./module2 build_drone --finished",
+  "_about": "All numbers of the class drone, for the course team. After a change:  ./module2 build_drone  writes the files for Gazebo and PX4",
   "_status": "measured = by us; datasheet = from the maker or the CAD; estimate = still to be checked",
   "name": "Class quad, 325 mm, 7 inch",
 
